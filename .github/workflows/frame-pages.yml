@@ -17,8 +17,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,6 +26,32 @@ jobs:
           python-version: '3.12'
       - name: Build and validate Frame packages
         run: python tools/build_frame.py
+      - name: Install Kodi GUI test runtime
+        run: |
+          for source in /etc/apt/sources.list.d/*; do
+            if [ -f "$source" ] && grep -q 'packages.microsoft.com' "$source"; then
+              sudo rm -f "$source"
+            fi
+          done
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y flatpak xvfb imagemagick ffmpeg
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak remote-add --user --if-not-exists flathub-beta https://dl.flathub.org/beta-repo/flathub-beta.flatpakrepo
+          flatpak install --user --noninteractive -y flathub org.freedesktop.Platform//26.08
+          flatpak install --user --noninteractive -y flathub-beta tv.kodi.Kodi//beta
+      - name: Test Frame in Kodi and profile against 0.1.76
+        run: |
+          mkdir -p artifacts/frame-gui
+          flatpak info --user tv.kodi.Kodi//beta > artifacts/frame-gui/kodi-version.txt
+          xvfb-run -a -s '-screen 0 1920x1080x24' python3 tools/test_frame_kodi.py
+      - name: Save Kodi screenshots, logs, and performance measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frame-kodi-gui-${{ github.sha }}
+          path: artifacts/frame-gui/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Assemble Kodi update feed
         run: python tools/build_repository.py --base https://greatcoder88.github.io/frame-kodi-skin
       - uses: actions/upload-pages-artifact@v3
