@@ -50,7 +50,7 @@ TAGLINES = {
 }
 PLOTS = {
     "The Shawshank Redemption: Special Collector's Edition": "A banker sentenced for a crime he did not commit builds an unlikely friendship and a quiet plan for freedom.",
-    "The Dark Knight": "Batman faces a criminal mastermind whose escalating attacks push Gotham and its heroes to their limits.",
+    "The Dark Knight": "Batman faces a criminal mastermind whose escalating attacks push Gotham and its heroes to their limits. A public campaign against the city’s criminal networks strains old alliances, while investigators race to uncover the pattern behind a series of carefully coordinated attacks.",
     "Interstellar": "A team of explorers travels beyond this galaxy to discover whether mankind has a future among the stars.",
     "Inception": "A skilled thief enters dreams to steal secrets, then takes on an impossible job: plant an idea.",
     "The Matrix": "A computer hacker discovers that reality is a simulation and joins a rebellion against the machines controlling it.",
@@ -83,6 +83,13 @@ def main():
     if action == "reload_frame_without_version":
         xbmcgui.Window(10000).clearProperty("skin.frame.installed_version")
         xbmc.executebuiltin("AlarmClock(FrameTestReload,ReloadSkin(),00:00:01,silent)")
+        xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+        return
+    if action in ("hide_hero_ratings", "restore_hero_ratings"):
+        if action == "hide_hero_ratings":
+            xbmc.executebuiltin("Skin.SetBool(Disable.AutoInfoRatings)")
+        else:
+            xbmc.executebuiltin("Skin.Reset(Disable.AutoInfoRatings)")
         xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
         return
     if action in ("begin_ratings", "hold_ratings"):

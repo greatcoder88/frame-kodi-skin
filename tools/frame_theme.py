@@ -110,6 +110,11 @@ def apply_typography(xml):
         )
         for name, face, size in fonts:
             set_fields(ET.SubElement(fontset, "font"), {"name": name, "filename": face, "size": size})
+        # Fit two complete synopsis lines and keep a third baseline outside
+        # the Home textbox, independently of the body font used elsewhere.
+        set_fields(ET.SubElement(fontset, "font"), {
+            "name": "FrameHeroSynopsis", "filename": label, "size": "28", "linespacing": "1.3",
+        })
     write_xml(tree, path)
 
 

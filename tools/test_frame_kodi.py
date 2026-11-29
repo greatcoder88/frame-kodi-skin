@@ -255,6 +255,31 @@ def screenshot(name):
     subprocess.run(["import", "-window", "root", str(ARTIFACTS / f"{name}.png")], check=True)
 
 
+def verified_resume_bar(name):
+    width, top = 236, 398
+    image = subprocess.check_output([
+        "convert", str(ARTIFACTS / f"{name}.png"),
+        "-crop", f"{width}x45+72+{top}", "+repage", "-depth", "8", "rgb:-",
+    ])
+    stride = width * 3
+    # Include antialiased edges in the green-biased default accent.
+    rows = (image[i:i + stride] for i in range(0, len(image), stride))
+    spans = [
+        sum(green > 155 and green > red + 35 and green > blue + 16
+            for red, green, blue in zip(row[::3], row[1::3], row[2::3]))
+        for row in rows
+    ]
+    highest = max(spans)
+    position = next((index for index, span in enumerate(spans) if span >= highest - 1), 0) + top
+    percent = "ListItem.PercentPlayed"
+    expected = width * int(rpc("XBMC.GetInfoLabels", labels=[percent])[percent]) / 100
+    if abs(expected - highest) > 5:
+        raise RuntimeError(f"Resume fill painted {highest}px, expected {expected:.1f}px")
+    if not 416 <= position <= 423:
+        raise RuntimeError(f"Resume bar left its fixed row at y={position}")
+    return position
+
+
 def has_focus(container):
     condition = f"Control.HasFocus({container})"
     return rpc("XBMC.GetInfoBooleans", booleans=[condition])[condition]
@@ -360,6 +385,18 @@ def verify_home(has_track_picker, redesigned, polished, loading_marker, check_la
                  and (values := rpc("XBMC.GetInfoLabels", labels=[progress, percent]))[progress]
                      == f"{values[percent]}% watched")
     screenshot("home-first-widget")
+    if hero_progress:
+        first_y = verified_resume_bar("home-first-widget")
+        rpc("Files.GetDirectory", directory="plugin://plugin.video.pov/?action=hide_hero_ratings", media="files")
+        ratings = "Control.IsVisible(8984)"
+        wait_for("Disabling ratings hides the entire ratings row",
+                 lambda: not rpc("XBMC.GetInfoBooleans", booleans=[ratings])[ratings])
+        screenshot("home-progress-no-ratings")
+        if abs(verified_resume_bar("home-progress-no-ratings") - first_y) > 1:
+            raise RuntimeError("Movie progress moved vertically when ratings were hidden")
+        rpc("Files.GetDirectory", directory="plugin://plugin.video.pov/?action=restore_hero_ratings", media="files")
+        wait_for("Restoring ratings shows the ratings row again",
+                 lambda: rpc("XBMC.GetInfoBooleans", booleans=[ratings])[ratings])
     measure_focus("home_poster", "Container(19011).ListItem.Label", "right", "left")
     press("right")
     wait_for("Right moves to a second movie card", lambda: focused_card(19011, "The Dark Knight"))
@@ -392,26 +429,7 @@ def verify_home(has_track_picker, redesigned, polished, loading_marker, check_la
                              and rpc("XBMC.GetInfoLabels", labels=[trakt])[trakt] == "8.7")
                 screenshot("home-smart-status")
                 if hero_progress:
-                    # Inspect the central scanline of the actual rendered fill.
-                    # This catches stretched endcaps that can leave labels correct.
-                    width = 236
-                    image = subprocess.check_output([
-                        "convert", str(ARTIFACTS / "home-smart-status.png"),
-                        "-crop", f"{width}x100+72+375", "+repage", "-depth", "8", "rgb:-",
-                    ])
-                    stride = width * 3
-                    # Antialiased pixels in the caps blend with the graphite
-                    # track. Identify them by their green-biased Frame accent.
-                    rows = (image[i:i + stride] for i in range(0, len(image), stride))
-                    painted = max(
-                        sum(green > 155 and green > red + 35 and green > blue + 16
-                            for red, green, blue in zip(row[::3], row[1::3], row[2::3]))
-                        for row in rows
-                    )
-                    percent = "ListItem.PercentPlayed"
-                    expected = width * int(rpc("XBMC.GetInfoLabels", labels=[percent])[percent]) / 100
-                    if abs(expected - painted) > 5:
-                        raise RuntimeError(f"Resume fill painted {painted}px, expected {expected:.1f}px")
+                    verified_resume_bar("home-smart-status")
             else:
                 wait_for("Rotten Tomatoes icon stays visible with a dash when its score is missing",
                          lambda: rpc("XBMC.GetInfoBooleans", booleans=[rt_badge])[rt_badge]
