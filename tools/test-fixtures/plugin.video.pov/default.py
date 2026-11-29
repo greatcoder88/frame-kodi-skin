@@ -88,15 +88,18 @@ def main():
     if action in ("begin_ratings", "hold_ratings"):
         window = xbmcgui.Window(10000)
         window.clearProperty("nimbus.frameRatingPath")
+        window.clearProperty("nimbus.traktRating")
         if action == "hold_ratings":
             for prop, infolabel in (("Path", "FilenameAndPath"), ("Label", "Label"), ("Year", "Year")):
                 window.setProperty(f"nimbus.frameRating{prop}", xbmc.getInfoLabel(f"ListItem.{infolabel}"))
             window.setProperty("nimbus.imdbRating", "7.1")
+            window.setProperty("nimbus.traktRating", "8.7")
             window.setProperty("nimbus.digital_release_date", "20 Nov 2026")
             window.setProperty("nimbus.digital_release_flag", "recently")
             xbmc.executebuiltin("Skin.SetBool(Enable.SmartStatus)")
         xbmc.executebuiltin("Skin.SetString(RatingSlot1,imdb)")
         xbmc.executebuiltin("Skin.SetString(RatingSlot2,rtc)")
+        xbmc.executebuiltin("Skin.SetString(RatingSlot3,trakt)")
         xbmc.executebuiltin("Skin.SetString(valid_api_key,true)")
         xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
         return
@@ -150,6 +153,13 @@ def main():
             video_info["season"] = 2
             video_info["episode"] = 5
         item.setInfo("video", video_info)
+        if is_tv and title == "Breaking Bad":
+            item.setProperty("WatchedEpisodes", "10")
+            item.setProperty("TotalEpisodes", "62")
+            item.setProperty("NextSeasonNumber", "2")
+            item.setProperty("NextEpisodeNumber", "4")
+        elif is_tv and title == "Dark":
+            item.setProperty("WatchedEpisodes", "1")
         item.getVideoInfoTag().setRating(9.0 if title == "The Dark Knight" else 8.4, 1200, "imdb", True)
         # Exercise both supported Rotten Tomatoes paths with deterministic fixture data.
         item.getVideoInfoTag().setRating(9.2, 1800, "tomatometerallcritics", False)

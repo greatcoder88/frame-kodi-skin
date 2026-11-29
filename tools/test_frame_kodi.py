@@ -267,7 +267,7 @@ def focused_card(container, prefix):
     return rpc("XBMC.GetInfoLabels", labels=[field])[field].startswith(prefix)
 
 
-def verify_home(has_track_picker, redesigned, polished, loading_marker, check_landscape_end):
+def verify_home(has_track_picker, redesigned, polished, loading_marker, check_landscape_end, hero_progress):
     wait_for("Kodi JSON-RPC is ready", lambda: rpc("JSONRPC.Ping") == "pong", timeout=100)
     for name in DEPENDENCIES:
         rpc("Addons.SetAddonEnabled", addonid=f"script.module.{name}", enabled=True)
@@ -352,6 +352,13 @@ def verify_home(has_track_picker, redesigned, polished, loading_marker, check_la
     fanart = "Control.IsVisible(8983)"
     wait_for("the focused movie's fanart is shown in the hero",
              lambda: rpc("XBMC.GetInfoBooleans", booleans=[fanart])[fanart])
+    if hero_progress:
+        progress, percent = "Control.GetLabel(8942)", "ListItem.PercentPlayed"
+        bar = "Control.IsVisible(8941)"
+        wait_for("A resume bar and the selected movie’s percentage appear in the hero",
+                 lambda: rpc("XBMC.GetInfoBooleans", booleans=[bar])[bar]
+                 and (values := rpc("XBMC.GetInfoLabels", labels=[progress, percent]))[progress]
+                     == f"{values[percent]}% watched")
     screenshot("home-first-widget")
     measure_focus("home_poster", "Container(19011).ListItem.Label", "right", "left")
     press("right")
@@ -378,6 +385,11 @@ def verify_home(has_track_picker, redesigned, polished, loading_marker, check_la
                 wait_for("Nimbus Smart Status shows the selected movie's digital release date",
                          lambda: "Recently released digitally" in rpc("XBMC.GetInfoLabels", labels=[digital_date])[digital_date]
                          and "20 Nov 2026" in rpc("XBMC.GetInfoLabels", labels=[digital_date])[digital_date])
+                if hero_progress:
+                    trakt, shown = "Control.GetLabel(8993)", "Control.IsVisible(8963)"
+                    wait_for("The user-selected Trakt rating appears even when Rotten Tomatoes is missing",
+                             lambda: rpc("XBMC.GetInfoBooleans", booleans=[shown])[shown]
+                             and rpc("XBMC.GetInfoLabels", labels=[trakt])[trakt] == "8.7")
                 screenshot("home-smart-status")
             else:
                 wait_for("Rotten Tomatoes icon stays visible with a dash when its score is missing",
@@ -415,6 +427,11 @@ def verify_home(has_track_picker, redesigned, polished, loading_marker, check_la
     wait_for("a title without fanart keeps its hero text and uses a neutral background", lambda: (
         rpc("XBMC.GetInfoBooleans", booleans=[feature, fanart]) == {feature: True, fanart: False}
     ))
+    if hero_progress:
+        next_up, watched = "Control.GetLabel(8943)", "Control.GetLabel(8944)"
+        wait_for("The TV hero shows next episode and watched count from the focused item",
+                 lambda: rpc("XBMC.GetInfoLabels", labels=[next_up, watched])
+                     == {next_up: "Next up · S2 E4", watched: "10 of 62 episodes watched"})
     screenshot("home-second-widget")
     measure_focus("home_landscape", "Container(19012).ListItem.Label", "right", "left")
     if check_landscape_end:
@@ -437,7 +454,7 @@ def verify_home(has_track_picker, redesigned, polished, loading_marker, check_la
              lambda: window_id() == 10000 and focused_card(19012, "Breaking Bad"))
 
 
-def verify_search_and_settings(redesigned, polished, provider_recovery):
+def verify_search_and_settings(redesigned, polished, provider_recovery, hero_progress):
     press("back")
     wait_for("Home side menu regains focus", lambda: has_focus(9000))
     press("up")
@@ -497,6 +514,10 @@ def verify_search_and_settings(redesigned, polished, provider_recovery):
             wait_for("TV focus keeps both shelves displayed, with movie resume metadata",
                      lambda: all(rpc("XBMC.GetInfoBooleans", booleans=shelves).values())
                      and int(rpc("XBMC.GetInfoLabels", labels=[resume])[resume] or 0) > 0)
+        if hero_progress:
+            watched = "Control.GetLabel(8944)"
+            wait_for("Search details show the watched count without an unknown total",
+                     lambda: rpc("XBMC.GetInfoLabels", labels=[watched])[watched] == "1 episode watched")
         screenshot("search-tv-result-details")
         press("up")
         wait_for("Returning to movies restores the movie details", lambda: has_focus(19011))
@@ -597,7 +618,7 @@ def verify_playback_osd(has_track_picker):
 
 
 
-def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loading_marker=None, provider_recovery=True, check_landscape_end=True):
+def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loading_marker=None, provider_recovery=True, check_landscape_end=True, hero_progress=True):
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     stage_profile(packages)
     trace_library = ARTIFACTS / "frame-swap-trace.so"
@@ -610,8 +631,8 @@ def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loa
                                  "tv.kodi.Kodi//beta", "--standalone", "--windowing=x11"],
                                 stdout=console, stderr=subprocess.STDOUT)
         try:
-            verify_home(has_track_picker, redesigned, polished, loading_marker, check_landscape_end)
-            verify_search_and_settings(redesigned, polished, provider_recovery)
+            verify_home(has_track_picker, redesigned, polished, loading_marker, check_landscape_end, hero_progress)
+            verify_search_and_settings(redesigned, polished, provider_recovery, hero_progress)
             measure_addon_browser()
             verify_source_picker()
             verify_playback_osd(has_track_picker)
@@ -654,7 +675,7 @@ def main():
         shutil.move(PROFILE, baseline / "candidate-profile")
         ARTIFACTS = ARTIFACTS / "baseline-0.1.76"
         METRICS.clear()
-        run_gui(packages)
+        run_gui(packages, hero_progress=False)
 
 
 if __name__ == "__main__":

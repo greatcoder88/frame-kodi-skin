@@ -101,8 +101,6 @@ def apply_typography(xml):
             ("FrameTVLabel", "Inter-SemiBold.ttf" if inter else label, "27"),
             ("FrameBody", label, "29"),
             ("FrameMetadata", label, "25"),
-            ("FrameBadge", "NotoMono-Regular.ttf", "18"),
-            ("FrameBadgeCaption", label, "14"),
             ("FrameTimer", "NotoMono-Regular.ttf", "21"),
             ("FrameTab", "Inter-SemiBold.ttf" if inter else label, "26"),
             ("FrameProgress", label, "21"),
@@ -242,15 +240,9 @@ def feature_metadata(theme):
     fields = {
         "Title": ("Label", ""), "Year": ("Year", ""),
         "Genre": ("Genre", ",  •  "), "Runtime": ("Duration", ",  •  "), "Plot": ("Plot", ""), "Logo": ("Art(clearlogo)", ""),
-        "Rating": ("Rating", ",★  "),
-        "Tomatometer": ("Property(Rating.tomatoes.Percent)", ",   ·   RT  ,%"),
     }
     for name, (field, prefix) in fields.items():
         variable = ET.SubElement(theme, "variable", {"name": f"FrameFeature{name}"})
-        if name == "Rating":
-            ET.SubElement(variable, "value", {
-                "condition": "ControlGroup(2000).HasFocus + Integer.IsGreater(ListItem.Votes(imdb),0)",
-            }).text = "$INFO[ListItem.Rating(imdb),IMDb  ]"
         ET.SubElement(variable, "value", {"condition": "ControlGroup(2000).HasFocus"}).text = (
             f"$INFO[ListItem.{field}{prefix}]"
         )
@@ -279,7 +271,7 @@ def search_detail_variables(theme):
 
 
 def apply_home_rating_slots(xml):
-    """Keep rating icons and slot geometry fixed while a title's scores resolve."""
+    """Group the user-selected rating sources without reserving empty slots."""
     path = xml / "Variables_Ratings.xml"
     tree = read_xml(path)
     root = tree.getroot()
@@ -294,11 +286,11 @@ def apply_home_rating_slots(xml):
     )
     has_key = "!String.IsEmpty(Skin.String(valid_api_key))"
     slots = ET.SubElement(root, "include", {"name": "FrameRatings"})
-    for name, value in {"width": "1100", "slot": "124", "gap": "14", "badge": "42",
-                        "offset": "50", "font": "FrameTab"}.items():
+    for name, value in {"width": "820", "slot": "100", "gap": "10", "badge": "35",
+                        "offset": "39", "font": "FrameProgress"}.items():
         ET.SubElement(slots, "param", {"name": name}).text = value
     rail = ET.SubElement(ET.SubElement(slots, "definition"), "control", {"type": "grouplist"})
-    set_fields(rail, {"orientation": "horizontal", "width": "$PARAM[width]", "height": "44",
+    set_fields(rail, {"orientation": "horizontal", "width": "$PARAM[width]", "height": "38",
                       "itemgap": "$PARAM[gap]", "align": "left"})
     search_slots = ET.SubElement(root, "include", {"name": "FrameSearchRatings"})
     search_rails = []
@@ -307,6 +299,7 @@ def apply_home_rating_slots(xml):
         set_fields(search_rail, {"top": str(y), "width": "505", "itemgap": "7"})
         search_slots.append(search_rail)
         search_rails.append(search_rail)
+    active_slots = []
     for slot in range(1, 7):
         label = ET.SubElement(root, "variable", {"name": f"FrameRating{slot}Value"})
         icon = ET.SubElement(root, "variable", {"name": f"FrameRating{slot}Image"})
@@ -333,18 +326,23 @@ def apply_home_rating_slots(xml):
         enabled = f"{has_key} + !String.IsEmpty(Skin.String(RatingSlot{slot})) + !String.IsEqual(Skin.String(RatingSlot{slot}),none)"
         if default:
             enabled = f"[{enabled}] | ![{has_key}]"
-        set_fields(cell, {"width": "$PARAM[slot]", "height": "42", "visible": f"[{enabled}] + [{' | '.join(resolved)}]"})
+        expression = f"FrameRatingSlot{slot}Visible"
+        ET.SubElement(root, "expression", {"name": expression}).text = f"[{enabled}] + [{' | '.join(resolved)}]"
+        visible = f"$EXP[{expression}]"
+        active_slots.append(visible)
+        set_fields(cell, {"width": "$PARAM[slot]", "height": "38", "visible": visible})
         badge = ET.SubElement(cell, "control", {"type": "image", "id": str(8970 + slot)})
-        set_fields(badge, {"left": "0", "top": "4", "width": "$PARAM[badge]", "height": "32", "aspectratio": "keep",
+        set_fields(badge, {"left": "0", "top": "6", "width": "$PARAM[badge]", "height": "26", "aspectratio": "keep",
                            "texture": f"$VAR[FrameRating{slot}Image]"})
         number = ET.SubElement(cell, "control", {"type": "label", "id": str(8990 + slot)})
-        set_fields(number, {"left": "$PARAM[offset]", "right": "0", "height": "42", "aligny": "center",
+        set_fields(number, {"left": "$PARAM[offset]", "right": "0", "height": "38", "aligny": "center",
                             "font": "$PARAM[font]", "label": f"$VAR[FrameRating{slot}Value]", "textcolor": "unfocused_text"})
         search_cell = deepcopy(cell)
         set_fields(search_cell, {"width": "115"})
         set_fields(search_cell.find("control[@type='image']"), {"width": "34"})
         set_fields(search_cell.find("control[@type='label']"), {"left": "40", "font": "FrameTVLabel"})
         search_rails[(slot - 1) // 4].append(search_cell)
+    ET.SubElement(root, "expression", {"name": "FrameHasRatings"}).text = " | ".join(active_slots)
     write_xml(tree, path)
 
 
@@ -778,30 +776,16 @@ def write_focus_glow(skin, name, width, height):
     write_rgba_png(skin / f"media/frame/focus-{name}.png", render_width, render_height, rows)
 
 
-def write_progress_badges(media):
-    diameter = 64
-    cover = bytearray()
-    ring = [[] for _ in range(diameter)]
-    for y in range(diameter):
-        cover.append(0)
-        for x in range(diameter):
-            dx, dy = x - 31.5, y - 31.5
-            distance = math.hypot(dx, dy)
-            edge = min(1, max(0, 32 - distance))
-            track = abs(distance - 27.5) < 1.4
-            color = (74, 85, 97) if track else (13, 19, 28)
-            cover.extend((*color, round(235 * edge)))
-            phase = (math.atan2(dx, -dy) / math.tau) % 1
-            alpha = round(255 * min(1, max(0, 2.0 - abs(distance - 27.5))))
-            ring[y].append((phase, alpha))
-    write_rgba_png(media / "watch-badge.png", diameter, diameter, cover)
-    for percent in range(101):
-        pixels = bytearray()
-        for row in ring:
-            pixels.append(0)
-            for phase, alpha in row:
-                pixels.extend((255, 255, 255, alpha if phase < percent / 100 else 0))
-        write_rgba_png(media / f"watch-ring-{percent}.png", diameter, diameter, pixels)
+def write_resume_textures(media):
+    for name, width in (("track", 16), ("cap", 4)):
+        rows = bytearray()
+        for y in range(8):
+            rows.append(0)
+            for x in range(width):
+                dx = max(3.5 - x, x - (width - 4.5), 0) if name == "track" else 3.5 - x
+                edge = min(1, max(0, 4.5 - math.hypot(dx, y - 3.5)))
+                rows.extend((255, 255, 255, round(255 * edge)))
+        write_rgba_png(media / f"resume-{name}.png", width, 8, rows)
 
 
 def write_sidebar_icons(media):
@@ -1119,6 +1103,8 @@ def apply_theme(skin, theme_source):
                            (31995, "Provider"), (31996, "Trakt"), (31997, "Clear"),
                            (31998, "No results. Try another title or search provider."),
                            (31999, "Install or enable a supported video add-on to search."),
+                           (31985, "of"), (31986, "episodes watched"),
+                           (31987, "episode watched"), (31988, "Next up"),
                            (31989, "watched")):
             translations.write(f'\nmsgctxt "#{key}"\nmsgid "{label}"\nmsgstr ""\n')
     apply_typography(xml)
@@ -1138,7 +1124,7 @@ def apply_theme(skin, theme_source):
     sidebar = bytes((0,)) + b"".join(bytes((15, 22, 32, 253 - round(253 * max(0, (x - 474) / 46))))
                                         for x in range(521))
     write_rgba_png(skin / "media/frame/sidebar-panel.png", 521, 1, sidebar)
-    write_progress_badges(skin / "media/frame")
+    write_resume_textures(skin / "media/frame")
     write_sidebar_icons(skin / "media/frame")
     write_playback_textures(skin)
     target = xml / theme_source.name
