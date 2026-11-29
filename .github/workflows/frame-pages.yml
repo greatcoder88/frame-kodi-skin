@@ -1,0 +1,47 @@
+name: Frame Kodi Repository
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/**'
+      - '.github/workflows/frame-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frame-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and validate Frame packages
+        run: python tools/build_frame.py
+      - name: Assemble Kodi update feed
+        run: python tools/build_repository.py --base https://greatcoder88.github.io/frame-kodi-skin
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: repository-site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the Kodi update feed
+        id: deployment
+        uses: actions/deploy-pages@v4

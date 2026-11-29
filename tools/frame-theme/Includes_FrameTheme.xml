@@ -1,0 +1,650 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<includes>
+  <include name="FrameDetailsActionItems">
+    <itemlayout width="370" height="75">
+      <control type="label">
+        <left>22</left>
+        <width>310</width>
+        <height>66</height>
+        <aligny>center</aligny>
+        <font>FrameTVLabel</font>
+        <textcolor>grey</textcolor>
+        <label>$INFO[ListItem.Label]</label>
+      </control>
+    </itemlayout>
+    <focusedlayout width="370" height="75">
+      <control type="image">
+        <width>328</width>
+        <height>64</height>
+        <texture border="24" colordiffuse="button_focus">masks/focus-long.png</texture>
+        <visible>Control.HasFocus(20000)</visible>
+      </control>
+      <control type="label">
+        <left>22</left>
+        <width>302</width>
+        <height>64</height>
+        <aligny>center</aligny>
+        <font>FrameTVLabel</font>
+        <textcolor>focused_text</textcolor>
+        <label>$INFO[ListItem.Label]</label>
+        <visible>Control.HasFocus(20000)</visible>
+      </control>
+      <control type="label">
+        <left>22</left>
+        <width>302</width>
+        <height>64</height>
+        <aligny>center</aligny>
+        <font>FrameTVLabel</font>
+        <textcolor>unfocused_text</textcolor>
+        <label>$INFO[ListItem.Label]</label>
+        <visible>!Control.HasFocus(20000)</visible>
+      </control>
+    </focusedlayout>
+  </include>
+  <variable name="FrameCardArt">
+    <value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
+    <value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+  </variable>
+  <include name="FrameLandscapeCard">
+    <param name="focused">false</param>
+    <definition>
+      <control type="group">
+        <width>420</width>
+        <height>268</height>
+        <control type="image">
+          <width>420</width>
+          <height>236</height>
+          <aspectratio scalediffuse="false">scale</aspectratio>
+          <texture diffuse="masks/flixscape-widget.png" background="true" fallback="frame/landscape-empty.png">$VAR[FrameCardArt]</texture>
+        </control>
+        <control type="image">
+          <left>141</left>
+          <top>10</top>
+          <width>138</width>
+          <height>216</height>
+          <aspectratio>keep</aspectratio>
+          <visible>String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(fanart)) + !String.IsEmpty(ListItem.Art(poster))</visible>
+          <texture background="true">$INFO[ListItem.Art(poster)]</texture>
+        </control>
+        <control type="label">
+          <left>3</left>
+          <top>243</top>
+          <width>414</width>
+          <height>32</height>
+          <aligny>center</aligny>
+          <font>FrameTVLabel</font>
+          <textcolor>unfocused_text</textcolor>
+          <label>$INFO[ListItem.Label]</label>
+        </control>
+        <include>FrameWatchStatus</include>
+        <include content="FrameCardFocusBorder">
+          <param name="width" value="432" />
+          <param name="height" value="248" />
+          <param name="mask" value="frame/focus-landscape.png" />
+          <param name="focused" value="$PARAM[focused]" />
+          <param name="list_id" value="$PARAM[list_id]" />
+        </include>
+      </control>
+    </definition>
+  </include>
+  <include name="FramePosterCard">
+    <param name="focused">false</param>
+    <definition>
+      <control type="group">
+        <width>276</width>
+        <height>409</height>
+        <control type="image">
+          <height>409</height>
+          <texture diffuse="masks/poster-big.png" background="true" fallback="frame/landscape-empty.png">$INFO[ListItem.Art(poster)]</texture>
+          <aspectratio scalediffuse="false">scale</aspectratio>
+        </control>
+        <control type="textbox">
+          <left>12</left>
+          <top>236</top>
+          <width>252</width>
+          <height>96</height>
+          <font>FrameTab</font>
+          <textcolor>unfocused_text</textcolor>
+          <label>$INFO[ListItem.Label]</label>
+          <visible>String.IsEmpty(ListItem.Art(poster))</visible>
+        </control>
+        <include>FrameWatchStatus</include>
+        <include content="FrameCardFocusBorder">
+          <param name="width" value="288" />
+          <param name="height" value="421" />
+          <param name="mask" value="frame/focus-poster.png" />
+          <param name="focused" value="$PARAM[focused]" />
+          <param name="list_id" value="$PARAM[list_id]" />
+        </include>
+      </control>
+    </definition>
+  </include>
+  <include name="FrameSectionHeader">
+    <definition>
+      <control type="group">
+        <depth>DepthBars</depth>
+        <control type="image">
+          <width>100%</width>
+          <height>68</height>
+          <texture colordiffuse="background">colors/white.png</texture>
+        </control>
+        <control type="label">
+          <left>58</left>
+          <top>5</top>
+          <width>850</width>
+          <height>62</height>
+          <aligny>center</aligny>
+          <font>font36_title</font>
+          <textcolor>unfocused_text</textcolor>
+          <label>$PARAM[title]</label>
+        </control>
+      </control>
+    </definition>
+  </include>
+  <include name="FrameSideMenuPanel">
+    <control type="group" id="8985">
+      <width>521</width>
+      <height>1080</height>
+      <visible>Control.HasFocus(9000) | ControlGroup(700).HasFocus</visible>
+      <control type="image">
+        <texture>frame/sidebar-panel.png</texture>
+      </control>
+      <control type="label">
+        <left>48</left><top>57</top><width>405</width><height>62</height>
+        <font>FramePanelTitle</font><aligny>center</aligny>
+        <textcolor>unfocused_text</textcolor><label>Frame</label>
+      </control>
+      <control type="image">
+        <left>48</left><top>135</top><width>405</width><height>1</height>
+        <texture colordiffuse="frame_selection">colors/white.png</texture>
+      </control>
+      <control type="image">
+        <left>48</left><top>870</top><width>405</width><height>1</height>
+        <texture colordiffuse="frame_selection">colors/white.png</texture>
+      </control>
+    </control>
+  </include>
+  <variable name="FrameNavigationIcon">
+    <value condition="String.IsEqual(ListItem.Property(id),movies)">DefaultMovies.png</value>
+    <value condition="String.IsEqual(ListItem.Property(id),tvshows)">DefaultTVShows.png</value>
+    <value condition="String.IsEqual(ListItem.Property(id),addons)">DefaultAddon.png</value>
+    <value condition="String.IsEqual(ListItem.Property(id),music)">DefaultMusic.png</value>
+    <value condition="String.IsEqual(ListItem.Property(id),pictures)">DefaultPicture.png</value>
+    <value condition="String.IsEqual(ListItem.Property(id),favorites)">icons/favourites.png</value>
+    <value>DefaultFolder.png</value>
+  </variable>
+  <include name="FrameNavigationRow">
+    <param name="focused">false</param>
+    <param name="foreground">unfocused_text</param>
+    <definition>
+      <control type="image">
+        <width>411</width><height>66</height><top>3</top>
+        <texture border="24" colordiffuse="button_focus2">masks/focus-long.png</texture>
+        <visible>$PARAM[focused]</visible>
+      </control>
+      <control type="image">
+        <width>411</width><height>66</height><top>3</top>
+        <texture border="24" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texture>
+        <animation effect="fade" start="19" end="19" time="0" condition="true">Conditional</animation>
+        <visible>$PARAM[focused] + Control.HasFocus(9000)</visible>
+      </control>
+      <control type="image">
+        <left>19</left><top>21</top><width>30</width><height>30</height>
+        <texture colordiffuse="$PARAM[foreground]" fallback="DefaultFolder.png">$VAR[FrameNavigationIcon]</texture>
+        <aspectratio>keep</aspectratio>
+      </control>
+      <control type="label">
+        <left>68</left><width>310</width><height>72</height><aligny>center</aligny>
+        <font>FrameTVLabel</font><textcolor>$PARAM[foreground]</textcolor>
+        <label>$INFO[ListItem.Label]</label>
+      </control>
+      <control type="image">
+        <left>0</left><top>17</top><width>4</width><height>38</height>
+        <texture colordiffuse="$VAR[FrameAccent]">colors/white.png</texture>
+        <visible>$PARAM[focused] + Control.HasFocus(9000)</visible>
+      </control>
+    </definition>
+  </include>
+  <include name="FrameSidebarShortcut">
+    <param name="visible">true</param>
+    <definition>
+      <control type="radiobutton" id="$PARAM[control_id]">
+        <width>81</width>
+        <height>96</height>
+        <align>center</align>
+        <aligny>top</aligny>
+        <textoffsety>62</textoffsety>
+        <font>FrameShortcut</font>
+        <textcolor>grey</textcolor>
+        <focusedcolor>unfocused_text</focusedcolor>
+        <label>$PARAM[label]</label>
+        <visible>$PARAM[visible]</visible>
+        <onclick>$PARAM[onclick]</onclick>
+        <texturefocus border="18" colordiffuse="button_focus2">masks/focus-long.png</texturefocus>
+        <texturenofocus />
+        <radioposx>22</radioposx>
+        <radioposy>12</radioposy>
+        <radiowidth>37</radiowidth>
+        <radioheight>37</radioheight>
+        <textureradioonfocus colordiffuse="$VAR[FrameAccent]">$PARAM[icon]</textureradioonfocus>
+        <textureradioofffocus colordiffuse="$VAR[FrameAccent]">$PARAM[icon]</textureradioofffocus>
+        <textureradioonnofocus colordiffuse="grey">$PARAM[icon]</textureradioonnofocus>
+        <textureradiooffnofocus colordiffuse="grey">$PARAM[icon]</textureradiooffnofocus>
+      </control>
+    </definition>
+  </include>
+  <include name="FrameSideMenuItems">
+    <itemlayout width="411" height="72">
+      <include content="FrameNavigationRow" />
+    </itemlayout>
+    <focusedlayout width="411" height="72">
+      <include content="FrameNavigationRow">
+        <param name="focused" value="true" />
+        <param name="foreground" value="$VAR[FrameAccent]" />
+      </include>
+    </focusedlayout>
+  </include>
+  <variable name="FrameDigitalReleaseStatus">
+    <value condition="String.IsEqual(Window(Home).Property(nimbus.digital_release_flag),recently)">$LOCALIZE[31990]</value>
+    <value condition="String.IsEqual(Window(Home).Property(nimbus.digital_release_flag),false)">$LOCALIZE[31991]</value>
+    <value>$LOCALIZE[31992]</value>
+  </variable>
+  <include name="FrameHomeFeature">
+    <control type="group" id="8980">
+      <left>0</left>
+      <top>0</top>
+      <width>1920</width>
+      <height>612</height>
+      <visible>$EXP[FrameFeatureVisible]</visible>
+      <control type="image" id="8983">
+        <width>1430</width>
+        <height>612</height>
+        <texture diffuse="frame/feature-mask.png" background="true">$VAR[FrameFeatureArt]</texture>
+        <aspectratio align="right" aligny="center" scalediffuse="false">scale</aspectratio>
+        <visible>$EXP[FrameFeatureHasFanart]</visible>
+        <fadetime>65</fadetime>
+        <left>490</left>
+      </control>
+      <control type="group">
+        <visible>![Control.HasFocus(9000) | ControlGroup(700).HasFocus]</visible>
+        <left>72</left>
+        <top>47</top>
+        <control type="image">
+          <top>2</top>
+          <width>660</width>
+          <height>154</height>
+          <aspectratio align="left" aligny="bottom">keep</aspectratio>
+          <texture background="true">$VAR[FrameFeatureLogo]</texture>
+          <visible>$EXP[FrameFeatureHasLogo]</visible>
+        </control>
+        <control type="textbox">
+          <width>920</width>
+          <height>168</height>
+          <font>FrameHeroTitle</font>
+          <aligny>bottom</aligny>
+          <textcolor>unfocused_text</textcolor>
+          <shadowcolor>C8000000</shadowcolor>
+          <label>$VAR[FrameFeatureTitle]</label>
+          <visible>!$EXP[FrameFeatureHasLogo]</visible>
+        </control>
+        <control type="label">
+          <top>174</top>
+          <width>795</width>
+          <height>42</height>
+          <font>FrameMetadata</font>
+          <textcolor>grey</textcolor>
+          <shadowcolor>C8000000</shadowcolor>
+          <label>$VAR[FrameFeatureYear]$VAR[FrameFeatureGenre]$VAR[FrameFeatureRuntime]</label>
+        </control>
+        <control type="textbox">
+          <top>223</top>
+          <width>750</width>
+          <height>113</height>
+          <font>FrameBody</font>
+          <textcolor>unfocused_text</textcolor>
+          <shadowcolor>C8000000</shadowcolor>
+          <label>$VAR[FrameFeaturePlot]</label>
+        </control>
+        <control type="group">
+          <top>351</top>
+          <width>1100</width>
+          <height>44</height>
+          <visible>!Skin.HasSetting(Disable.AutoInfoRatings)</visible>
+          <control type="label" id="8984">
+            <width>760</width>
+            <height>40</height>
+            <font>FrameTab</font>
+            <textcolor>unfocused_text</textcolor>
+            <label>$VAR[FrameFeatureRating]$VAR[FrameFeatureTomatometer]</label>
+            <visible>!ControlGroup(2000).HasFocus</visible>
+          </control>
+          <control type="group">
+            <visible>ControlGroup(2000).HasFocus</visible>
+            <include content="FrameRatings" />
+          </control>
+        </control>
+        <control type="group" id="8998">
+          <top>401</top>
+          <width>575</width>
+          <height>36</height>
+          <visible>Skin.HasSetting(Enable.SmartStatus) + ControlGroup(2000).HasFocus + $EXP[isMovie] + $EXP[FrameRatingCurrent] + !String.IsEmpty(Window(Home).Property(nimbus.digital_release_date)) + [String.IsEqual(Window(Home).Property(nimbus.digital_release_flag),true) | String.IsEqual(Window(Home).Property(nimbus.digital_release_flag),recently) | String.IsEqual(Window(Home).Property(nimbus.digital_release_flag),false)]</visible>
+          <control type="image">
+            <top>13</top>
+            <width>8</width>
+            <height>8</height>
+            <texture colordiffuse="$VAR[DigitalReleaseTextColor]">masks/focus-long.png</texture>
+          </control>
+          <control type="label" id="8999">
+            <left>20</left>
+            <right>0</right>
+            <height>36</height>
+            <aligny>center</aligny>
+            <font>FrameProgress</font>
+            <textcolor>unfocused_text</textcolor>
+            <label>$VAR[FrameDigitalReleaseStatus]  ·  $VAR[DigitalReleaseValue]</label>
+          </control>
+        </control>
+        <width>820</width>
+        <height>440</height>
+      </control>
+    </control>
+  </include>
+  <include name="FrameWatchStatus">
+    <control type="group">
+      <right>10</right>
+      <top>10</top>
+      <width>64</width>
+      <height>64</height>
+      <visible>!$EXP[FrameEpisodeCountAvailable] + [[ListItem.IsResumable + Integer.IsGreater(ListItem.PercentPlayed,0)] | Integer.IsGreater(ListItem.PlayCount,0) | String.IsEqual(ListItem.Overlay,OverlayWatched.png)]</visible>
+      <control type="image">
+        <texture>frame/watch-badge.png</texture>
+      </control>
+      <control type="image">
+        <texture colordiffuse="$VAR[FrameAccent]">$INFO[ListItem.PercentPlayed,frame/watch-ring-,.png]</texture>
+        <visible>ListItem.IsResumable + Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+      </control>
+      <control type="label">
+        <height>64</height>
+        <align>center</align>
+        <aligny>center</aligny>
+        <font>FrameBadge</font>
+        <textcolor>unfocused_text</textcolor>
+        <label>$INFO[ListItem.PercentPlayed,,%]</label>
+        <visible>ListItem.IsResumable + Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+      </control>
+      <control type="image">
+        <left>18</left>
+        <top>18</top>
+        <width>28</width>
+        <height>28</height>
+        <texture>OverlayWatched.png</texture>
+        <visible>![ListItem.IsResumable + Integer.IsGreater(ListItem.PercentPlayed,0)]</visible>
+      </control>
+    </control>
+    <control type="group">
+      <right>10</right><top>10</top><width>136</width><height>42</height>
+      <visible>$EXP[FrameEpisodeCountAvailable]</visible>
+      <control type="image">
+        <texture border="18" colordiffuse="EE121C2A">masks/focus-long.png</texture>
+      </control>
+      <control type="label">
+        <height>42</height><align>center</align><aligny>center</aligny>
+        <font>FrameBadge</font><textcolor>unfocused_text</textcolor>
+        <label>$VAR[FrameEpisodeCountLabel]</label>
+      </control>
+    </control>
+  </include>
+  <expression name="FrameEpisodeCountAvailable">[$EXP[isTVShow] | $EXP[isSeason]] + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0)</expression>
+  <variable name="FrameEpisodeCountLabel">
+    <value condition="Integer.IsGreater(ListItem.Property(TotalEpisodes),0)">$INFO[ListItem.Property(WatchedEpisodes)] / $INFO[ListItem.Property(TotalEpisodes)]</value>
+    <value>$INFO[ListItem.Property(WatchedEpisodes)] $LOCALIZE[31989]</value>
+  </variable>
+  <include name="FramePlaybackTrackRow">
+    <param name="focused">false</param>
+    <definition>
+      <control type="image">
+        <left>0</left>
+        <width>492</width>
+        <height>62</height>
+        <texture border="22" colordiffuse="frame_track_focus">masks/focus-long.png</texture>
+        <visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
+        <top>4</top>
+      </control>
+      <control type="image">
+        <left>4</left>
+        <top>18</top>
+        <width>3</width>
+        <height>34</height>
+        <visible>$PARAM[focused] + Control.HasFocus($PARAM[id])</visible>
+        <texture colordiffuse="$VAR[FrameAccent]">colors/white.png</texture>
+      </control>
+      <control type="label">
+        <left>20</left>
+        <width>320</width>
+        <height>70</height>
+        <aligny>center</aligny>
+        <font>FrameTVLabel</font>
+        <textcolor>unfocused_text</textcolor>
+        <label>$INFO[ListItem.Label]</label>
+        <scroll>$PARAM[focused] + Control.HasFocus($PARAM[id])</scroll>
+        <top>0</top>
+      </control>
+      <control type="label">
+        <left>447</left>
+        <width>36</width>
+        <height>70</height>
+        <aligny>center</aligny>
+        <font>FrameTVLabel</font>
+        <textcolor>frame_track_accent</textcolor>
+        <label>✓</label>
+        <visible>String.IsEqual(Window(VideoOSD).Property(FrameActiveTrack.$PARAM[kind]),ListItem.Property(FrameTrackIndex))</visible>
+        <top>0</top>
+        <align>center</align>
+      </control>
+      <control type="label">
+        <left>348</left>
+        <width>81</width>
+        <height>70</height>
+        <align>right</align>
+        <aligny>center</aligny>
+        <font>FrameProgress</font>
+        <textcolor>grey</textcolor>
+        <label>$INFO[ListItem.Label2]</label>
+      </control>
+    </definition>
+  </include>
+  <include name="FramePlaybackTracks">
+    <definition>
+      <control type="group">
+        <right>$PARAM[right]</right>
+        <bottom>321</bottom>
+        <width>377</width>
+        <height>307</height>
+        <visible>[$PARAM[available]] + [Control.HasFocus($PARAM[button]) | Control.HasFocus($PARAM[id]) | String.IsEqual(Window(VideoOSD).Property(FrameTrackPicker),$PARAM[kind])]</visible>
+        <control type="label">
+          <left>32</left>
+          <top>24</top>
+          <width>476</width>
+          <height>44</height>
+          <aligny>center</aligny>
+          <font>FramePanelTitle</font>
+          <textcolor>unfocused_text</textcolor>
+          <label>$PARAM[title]</label>
+          <visible>Integer.IsGreater(Container($PARAM[id]).NumItems,0)</visible>
+        </control>
+        <control type="image">
+          <left>32</left>
+          <top>80</top>
+          <width>476</width>
+          <height>1</height>
+          <texture colordiffuse="frame_selection">colors/white.png</texture>
+          <visible>Integer.IsGreater(Container($PARAM[id]).NumItems,0)</visible>
+        </control>
+        <control type="list" id="$PARAM[id]">
+          <left>24</left>
+          <top>88</top>
+          <width>492</width>
+          <height>224</height>
+          <orientation>vertical</orientation>
+          <scrolltime>100</scrolltime>
+          <onup>$PARAM[id]</onup>
+          <ondown>$PARAM[id]</ondown>
+          <onback>ClearProperty(FrameTrackPicker)</onback>
+          <onback>$PARAM[button]</onback>
+          <onleft>ClearProperty(FrameTrackPicker)</onleft>
+          <onleft>$PARAM[button]</onleft>
+          <onright>ClearProperty(FrameTrackPicker)</onright>
+          <onright>$PARAM[button]</onright>
+          <onclick>RunPlugin(plugin://script.frame.nimbus/?kind=$PARAM[kind]&amp;select=$INFO[Container($PARAM[id]).ListItem.Property(FrameTrackIndex)])</onclick>
+          <itemlayout width="492" height="56">
+            <include content="FramePlaybackTrackRow">
+              <param name="id" value="$PARAM[id]" />
+              <param name="kind" value="$PARAM[kind]" />
+            </include>
+          </itemlayout>
+          <focusedlayout width="492" height="56">
+            <include content="FramePlaybackTrackRow">
+              <param name="id" value="$PARAM[id]" />
+              <param name="kind" value="$PARAM[kind]" />
+              <param name="focused" value="true" />
+            </include>
+          </focusedlayout>
+          <content target="video">plugin://script.frame.nimbus/?kind=$PARAM[kind]</content>
+        </control>
+      </control>
+    </definition>
+  </include>
+  <variable name="FrameAccent">
+    <value condition="!String.IsEmpty(Skin.String(Frame.Accent))">$INFO[Skin.String(Frame.Accent)]</value>
+    <value>FF72EBC5</value>
+  </variable>
+  <variable name="FrameAccentLabel">
+    <value condition="!String.IsEmpty(Skin.String(Frame.AccentLabel))">$INFO[Skin.String(Frame.AccentLabel)]</value>
+    <value>Mint</value>
+  </variable>
+  <include name="FrameCardFocusBorder">
+    <definition>
+      <control type="image">
+        <width>$PARAM[width]</width>
+        <height>$PARAM[height]</height>
+        <visible>$PARAM[focused] + Control.HasFocus($PARAM[list_id])</visible>
+        <texture colordiffuse="$VAR[FrameAccent]" border="20" infill="false">$PARAM[mask]</texture>
+        <left>-6</left>
+        <top>-6</top>
+      </control>
+    </definition>
+  </include>
+  <include name="FrameSearchHeading">
+    <definition>
+      <control type="group" id="$PARAM[list_id]665">
+        <height>43</height>
+        <visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating</visible>
+        <control type="label">
+          <left>72</left>
+          <width>1120</width>
+          <height>43</height>
+          <aligny>center</aligny>
+          <font>FrameTVLabel</font>
+          <textcolor>unfocused_text</textcolor>
+          <label>$PARAM[label]</label>
+        </control>
+      </control>
+    </definition>
+  </include>
+  <expression name="FrameSearchHasPoster">!String.IsEmpty(ListItem.Art(poster)) + !String.StartsWith(ListItem.Art(poster),Default)</expression>
+  <variable name="FrameSearchPoster">
+    <value condition="$EXP[FrameSearchHasPoster]">$INFO[ListItem.Art(poster)]</value>
+    <value>frame/landscape-empty.png</value>
+  </variable>
+  <include name="FrameSearchPosterCard">
+    <param name="focused">false</param>
+    <definition>
+      <control type="group">
+        <width>214</width>
+        <height>350</height>
+        <control type="image">
+          <width>214</width>
+          <height>321</height>
+          <aspectratio>scale</aspectratio>
+          <texture background="true" fallback="frame/landscape-empty.png" diffuse="masks/poster-big.png">$VAR[FrameSearchPoster]</texture>
+        </control>
+        <control type="textbox">
+          <left>9</left>
+          <top>155</top>
+          <width>196</width>
+          <height>100</height>
+          <font>FrameProgress</font>
+          <textcolor>unfocused_text</textcolor>
+          <label>$INFO[ListItem.Label]</label>
+          <visible>!$EXP[FrameSearchHasPoster]</visible>
+        </control>
+        <include>FrameWatchStatus</include>
+        <include content="FrameCardFocusBorder">
+          <param name="width" value="226" />
+          <param name="height" value="333" />
+          <param name="mask" value="frame/focus-search.png" />
+          <param name="focused" value="$PARAM[focused]" />
+          <param name="list_id" value="$PARAM[list_id]" />
+        </include>
+      </control>
+    </definition>
+  </include>
+  <variable name="FrameSearchEmptyText">
+    <value condition="[System.AddonIsEnabled(plugin.video.pov) | System.AddonIsEnabled(plugin.video.umbrella) | System.AddonIsEnabled(plugin.video.fenlight) | System.AddonIsEnabled(plugin.video.fen) | System.AddonIsEnabled(plugin.video.seren)]">$LOCALIZE[31998]</value>
+    <value>$LOCALIZE[31999]</value>
+  </variable>
+  <include name="FrameSearchDetails">
+    <control type="group" id="8890">
+      <left>1266</left>
+      <top>115</top>
+      <width>581</width>
+      <height>850</height>
+      <visible>!String.IsEmpty(Window(Home).Property(nimbus.search.input)) + [[ControlGroup(2000).HasFocus + !String.IsEmpty(ListItem.Label)] | !String.IsEmpty(Container(19011).ListItem.Label) | !String.IsEmpty(Container(19012).ListItem.Label)]</visible>
+      <control type="image">
+        <texture border="25" colordiffuse="primary_content_panel_bg">masks/focus-long.png</texture>
+      </control>
+      <control type="textbox" id="8891">
+        <left>38</left>
+        <top>42</top>
+        <width>505</width>
+        <height>102</height>
+        <font>FramePlaybackTitle</font>
+        <textcolor>unfocused_text</textcolor>
+        <label>$VAR[FrameSearchTitle]</label>
+      </control>
+      <control type="label" id="8892">
+        <left>38</left>
+        <top>150</top>
+        <width>505</width>
+        <height>45</height>
+        <font>FrameMetadata</font>
+        <textcolor>grey</textcolor>
+        <label>$VAR[FrameSearchYear]$VAR[FrameSearchGenre]</label>
+      </control>
+      <control type="group">
+        <left>38</left>
+        <top>202</top>
+        <width>505</width>
+        <height>88</height>
+        <visible>ControlGroup(2000).HasFocus</visible>
+        <include>FrameSearchRatings</include>
+      </control>
+      <control type="image">
+        <left>38</left>
+        <top>300</top>
+        <width>505</width>
+        <height>2</height>
+        <texture colordiffuse="frame_selection">colors/white.png</texture>
+      </control>
+      <control type="textbox" id="8893">
+        <left>38</left>
+        <top>330</top>
+        <width>505</width>
+        <height>455</height>
+        <font>FrameBody</font>
+        <textcolor>unfocused_text</textcolor>
+        <label>$VAR[FrameSearchPlot]</label>
+      </control>
+    </control>
+  </include>
+</includes>
