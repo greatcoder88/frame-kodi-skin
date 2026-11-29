@@ -776,16 +776,16 @@ def write_focus_glow(skin, name, width, height):
     write_rgba_png(skin / f"media/frame/focus-{name}.png", render_width, render_height, rows)
 
 
-def write_resume_textures(media):
-    for name, width in (("track", 16), ("cap", 4)):
-        rows = bytearray()
-        for y in range(8):
-            rows.append(0)
-            for x in range(width):
-                dx = max(3.5 - x, x - (width - 4.5), 0) if name == "track" else 3.5 - x
-                edge = min(1, max(0, 4.5 - math.hypot(dx, y - 3.5)))
-                rows.extend((255, 255, 255, round(255 * edge)))
-        write_rgba_png(media / f"resume-{name}.png", width, 8, rows)
+def write_resume_track(media):
+    width, height = 16, 8
+    rows = bytearray()
+    for y in range(height):
+        rows.append(0)
+        for x in range(width):
+            dx = max(3.5 - x, x - (width - 4.5), 0)
+            edge = min(1, max(0, 4.5 - math.hypot(dx, y - 3.5)))
+            rows.extend((255, 255, 255, round(255 * edge)))
+    write_rgba_png(media / "resume-track.png", width, height, rows)
 
 
 def write_sidebar_icons(media):
@@ -1124,7 +1124,7 @@ def apply_theme(skin, theme_source):
     sidebar = bytes((0,)) + b"".join(bytes((15, 22, 32, 253 - round(253 * max(0, (x - 474) / 46))))
                                         for x in range(521))
     write_rgba_png(skin / "media/frame/sidebar-panel.png", 521, 1, sidebar)
-    write_resume_textures(skin / "media/frame")
+    write_resume_track(skin / "media/frame")
     write_sidebar_icons(skin / "media/frame")
     write_playback_textures(skin)
     target = xml / theme_source.name

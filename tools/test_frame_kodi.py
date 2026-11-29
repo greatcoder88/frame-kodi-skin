@@ -391,6 +391,22 @@ def verify_home(has_track_picker, redesigned, polished, loading_marker, check_la
                              lambda: rpc("XBMC.GetInfoBooleans", booleans=[shown])[shown]
                              and rpc("XBMC.GetInfoLabels", labels=[trakt])[trakt] == "8.7")
                 screenshot("home-smart-status")
+                if hero_progress:
+                    # Inspect the central scanline of the actual rendered fill.
+                    # This catches stretched endcaps that can leave labels correct.
+                    width = 236
+                    image = subprocess.check_output([
+                        "convert", str(ARTIFACTS / "home-smart-status.png"),
+                        "-crop", f"{width}x100+72+375", "+repage", "-depth", "8", "rgb:-",
+                    ])
+                    accent = bytes.fromhex("72EBC5")
+                    stride = width * 3
+                    painted = max(sum(row[x:x + 3] == accent for x in range(0, stride, 3))
+                                  for row in (image[i:i + stride] for i in range(0, len(image), stride)))
+                    percent = "ListItem.PercentPlayed"
+                    expected = width * int(rpc("XBMC.GetInfoLabels", labels=[percent])[percent]) / 100
+                    if abs(expected - painted) > 5:
+                        raise RuntimeError(f"Resume fill painted {painted}px, expected {expected:.1f}px")
             else:
                 wait_for("Rotten Tomatoes icon stays visible with a dash when its score is missing",
                          lambda: rpc("XBMC.GetInfoBooleans", booleans=[rt_badge])[rt_badge]

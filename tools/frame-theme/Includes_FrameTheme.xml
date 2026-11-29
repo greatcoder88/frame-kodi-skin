@@ -365,9 +365,7 @@
       <control type="progress" id="8941">
         <top>14</top><width>236</width><height>8</height>
         <texturebg border="4" colordiffuse="FF465160">frame/resume-track.png</texturebg>
-        <lefttexture colordiffuse="$VAR[FrameAccent]">frame/resume-cap.png</lefttexture>
-        <midtexture colordiffuse="$VAR[FrameAccent]">colors/white.png</midtexture>
-        <righttexture flipx="true" colordiffuse="$VAR[FrameAccent]">frame/resume-cap.png</righttexture>
+        <midtexture border="4,0" colordiffuse="$VAR[FrameAccent]">frame/resume-track.png</midtexture>
         <reveal>false</reveal>
         <info>ListItem.PercentPlayed</info>
       </control>
