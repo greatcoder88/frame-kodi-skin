@@ -102,6 +102,7 @@ def apply_typography(xml):
             ("FrameBody", label, "29"),
             ("FrameMetadata", label, "25"),
             ("FrameBadge", "NotoMono-Regular.ttf", "18"),
+            ("FrameBadgeCaption", label, "14"),
             ("FrameTimer", "NotoMono-Regular.ttf", "21"),
             ("FrameTab", "Inter-SemiBold.ttf" if inter else label, "26"),
             ("FrameProgress", label, "21"),

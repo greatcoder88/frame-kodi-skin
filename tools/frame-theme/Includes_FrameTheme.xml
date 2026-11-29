@@ -382,22 +382,29 @@
       </control>
     </control>
     <control type="group">
-      <right>10</right><top>10</top><width>136</width><height>42</height>
+      <right>10</right><top>10</top><width>64</width><height>64</height>
       <visible>$EXP[FrameEpisodeCountAvailable]</visible>
       <control type="image">
-        <texture border="18" colordiffuse="EE121C2A">masks/focus-long.png</texture>
+        <texture>frame/watch-badge.png</texture>
       </control>
       <control type="label">
-        <height>42</height><align>center</align><aligny>center</aligny>
+        <left>6</left><top>11</top><width>52</width><height>23</height>
+        <align>center</align><aligny>center</aligny>
         <font>FrameBadge</font><textcolor>unfocused_text</textcolor>
-        <label>$VAR[FrameEpisodeCountLabel]</label>
+        <label>$INFO[ListItem.Property(WatchedEpisodes)]</label>
+      </control>
+      <control type="label">
+        <left>6</left><top>32</top><width>52</width><height>18</height>
+        <align>center</align><aligny>center</aligny>
+        <font>FrameBadgeCaption</font><textcolor>grey</textcolor>
+        <label>$VAR[FrameEpisodeCountCaption]</label>
       </control>
     </control>
   </include>
   <expression name="FrameEpisodeCountAvailable">[$EXP[isTVShow] | $EXP[isSeason]] + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0)</expression>
-  <variable name="FrameEpisodeCountLabel">
-    <value condition="Integer.IsGreater(ListItem.Property(TotalEpisodes),0)">$INFO[ListItem.Property(WatchedEpisodes)] / $INFO[ListItem.Property(TotalEpisodes)]</value>
-    <value>$INFO[ListItem.Property(WatchedEpisodes)] $LOCALIZE[31989]</value>
+  <variable name="FrameEpisodeCountCaption">
+    <value condition="Integer.IsGreater(ListItem.Property(TotalEpisodes),0)">$INFO[ListItem.Property(TotalEpisodes),/ ]</value>
+    <value>$LOCALIZE[31989]</value>
   </variable>
   <include name="FramePlaybackTrackRow">
     <param name="focused">false</param>
