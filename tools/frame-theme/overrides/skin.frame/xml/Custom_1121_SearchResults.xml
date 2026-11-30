@@ -1,0 +1,258 @@
+<?xml version='1.0' encoding='utf-8'?>
+<window type="window" id="1121">
+  <defaultcontrol>8090</defaultcontrol>
+  <backgroundcolor>background</backgroundcolor>
+  <controls>
+    <control type="button" id="20000">
+      <include>HiddenObject</include>
+      <animation effect="fade" time="300" start="100" end="0">Focus</animation>
+      <onfocus condition="Integer.IsGreater(Window(home).Property(nimbus.search.history.count),0)">SetFocus(8100)</onfocus>
+      <onfocus condition="!Integer.IsGreater(Window(home).Property(nimbus.search.history.count),0)">SetFocus(8090)</onfocus>
+      <onclick>noop</onclick>
+      <visible allowhiddenfocus="true">Control.HasFocus(20000)</visible>
+    </control>
+    <control type="button" id="20001">
+      <include>HiddenObject</include>
+      <animation effect="fade" time="300" start="100" end="0">Focus</animation>
+      <onfocus>SetFocus(2000)</onfocus>
+      <onclick>noop</onclick>
+      <visible allowhiddenfocus="true">Control.HasFocus(20001)</visible>
+    </control>
+    <include>DefaultBackground</include>
+    <control type="group">
+      <animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
+      <!-- TOP SEARCH CAPSULE (ALWAYS VISIBLE) -->
+      <control type="group">
+        <left>72</left>
+        <top>92</top>
+        <width>1170</width>
+        <height>76</height>
+        <control type="button" id="8090">
+          <width>1170</width>
+          <height>76</height>
+          <texturenofocus>frame/search-pill.png</texturenofocus>
+          <texturefocus>frame/search-pill-focus.png</texturefocus>
+          <textoffsetx>74</textoffsetx>
+          <aligny>center</aligny>
+          <font>FramePanelTitle</font>
+          <textcolor>FFF5F5F5</textcolor>
+          <focusedcolor>FFF5F5F5</focusedcolor>
+          <label>$VAR[FrameSearchBarLabel]</label>
+          <onclick>RunScript(script.frame.nimbus,mode=search_input)</onclick>
+          <ondown condition="Integer.IsGreater(Window(home).Property(nimbus.search.history.count),0)">8100</ondown>
+          <ondown condition="!Integer.IsGreater(Window(home).Property(nimbus.search.history.count),0) + !String.IsEmpty(Window(Home).Property(nimbus.search.input))">2000</ondown>
+          <onleft>8090</onleft>
+          <onright>8090</onright>
+        </control>
+        <control type="image">
+          <left>28</left>
+          <top>23</top>
+          <width>30</width>
+          <height>30</height>
+          <aspectratio>keep</aspectratio>
+          <texture colordiffuse="99FFFFFF">frame/sidebar-search.png</texture>
+        </control>
+      </control>
+      <!-- RECENT SEARCHES HORIZONTAL PILL STRIP -->
+      <control type="group">
+        <left>72</left>
+        <top>182</top>
+        <width>1170</width>
+        <height>40</height>
+        <visible>Integer.IsGreater(Window(home).Property(nimbus.search.history.count),0)</visible>
+        <control type="label">
+          <left>4</left>
+          <width>92</width>
+          <height>38</height>
+          <aligny>center</aligny>
+          <font>FrameProgress</font>
+          <textcolor>80FFFFFF</textcolor>
+          <label>Recent</label>
+        </control>
+        <control type="grouplist" id="8100">
+          <left>98</left>
+          <width>1072</width>
+          <height>40</height>
+          <orientation>horizontal</orientation>
+          <itemgap>10</itemgap>
+          <align>left</align>
+          <onup>8090</onup>
+          <ondown condition="!String.IsEmpty(Window(Home).Property(nimbus.search.input))">2000</ondown>
+          <onback>8090</onback>
+          <control type="button" id="8091">
+            <width>auto</width>
+            <height>38</height>
+            <font>FrameProgress</font>
+            <textcolor>CCFFFFFF</textcolor>
+            <focusedcolor>FF0A0D14</focusedcolor>
+            <texturenofocus border="16" colordiffuse="24FFFFFF">masks/focus-long.png</texturenofocus>
+            <texturefocus border="16" colordiffuse="FFF5F5F5">masks/focus-long.png</texturefocus>
+            <textoffsetx>16</textoffsetx>
+            <aligny>center</aligny>
+            <label>$INFO[Window(home).Property(nimbus.search.history.1)]</label>
+            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;term=$INFO[Window(home).Property(nimbus.search.history.1)])</onclick>
+            <visible>!String.IsEmpty(Window(home).Property(nimbus.search.history.1))</visible>
+            <onup>8090</onup>
+            <ondown>2000</ondown>
+            <onback>8090</onback>
+          </control>
+          <control type="button" id="8092">
+            <width>auto</width>
+            <height>38</height>
+            <font>FrameProgress</font>
+            <textcolor>CCFFFFFF</textcolor>
+            <focusedcolor>FF0A0D14</focusedcolor>
+            <texturenofocus border="16" colordiffuse="24FFFFFF">masks/focus-long.png</texturenofocus>
+            <texturefocus border="16" colordiffuse="FFF5F5F5">masks/focus-long.png</texturefocus>
+            <textoffsetx>16</textoffsetx>
+            <aligny>center</aligny>
+            <label>$INFO[Window(home).Property(nimbus.search.history.2)]</label>
+            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;term=$INFO[Window(home).Property(nimbus.search.history.2)])</onclick>
+            <visible>!String.IsEmpty(Window(home).Property(nimbus.search.history.2))</visible>
+            <onup>8090</onup>
+            <ondown>2000</ondown>
+            <onback>8090</onback>
+          </control>
+          <control type="button" id="8093">
+            <width>auto</width>
+            <height>38</height>
+            <font>FrameProgress</font>
+            <textcolor>CCFFFFFF</textcolor>
+            <focusedcolor>FF0A0D14</focusedcolor>
+            <texturenofocus border="16" colordiffuse="24FFFFFF">masks/focus-long.png</texturenofocus>
+            <texturefocus border="16" colordiffuse="FFF5F5F5">masks/focus-long.png</texturefocus>
+            <textoffsetx>16</textoffsetx>
+            <aligny>center</aligny>
+            <label>$INFO[Window(home).Property(nimbus.search.history.3)]</label>
+            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;term=$INFO[Window(home).Property(nimbus.search.history.3)])</onclick>
+            <visible>!String.IsEmpty(Window(home).Property(nimbus.search.history.3))</visible>
+            <onup>8090</onup>
+            <ondown>2000</ondown>
+            <onback>8090</onback>
+          </control>
+          <control type="button" id="8094">
+            <width>auto</width>
+            <height>38</height>
+            <font>FrameProgress</font>
+            <textcolor>CCFFFFFF</textcolor>
+            <focusedcolor>FF0A0D14</focusedcolor>
+            <texturenofocus border="16" colordiffuse="24FFFFFF">masks/focus-long.png</texturenofocus>
+            <texturefocus border="16" colordiffuse="FFF5F5F5">masks/focus-long.png</texturefocus>
+            <textoffsetx>16</textoffsetx>
+            <aligny>center</aligny>
+            <label>$INFO[Window(home).Property(nimbus.search.history.4)]</label>
+            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;term=$INFO[Window(home).Property(nimbus.search.history.4)])</onclick>
+            <visible>!String.IsEmpty(Window(home).Property(nimbus.search.history.4))</visible>
+            <onup>8090</onup>
+            <ondown>2000</ondown>
+            <onback>8090</onback>
+          </control>
+          <control type="button" id="8095">
+            <width>auto</width>
+            <height>38</height>
+            <font>FrameProgress</font>
+            <textcolor>CCFFFFFF</textcolor>
+            <focusedcolor>FF0A0D14</focusedcolor>
+            <texturenofocus border="16" colordiffuse="24FFFFFF">masks/focus-long.png</texturenofocus>
+            <texturefocus border="16" colordiffuse="FFF5F5F5">masks/focus-long.png</texturefocus>
+            <textoffsetx>16</textoffsetx>
+            <aligny>center</aligny>
+            <label>$INFO[Window(home).Property(nimbus.search.history.5)]</label>
+            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;term=$INFO[Window(home).Property(nimbus.search.history.5)])</onclick>
+            <visible>!String.IsEmpty(Window(home).Property(nimbus.search.history.5))</visible>
+            <onup>8090</onup>
+            <ondown>2000</ondown>
+            <onback>8090</onback>
+          </control>
+          <control type="button" id="8096">
+            <width>auto</width>
+            <height>38</height>
+            <font>FrameProgress</font>
+            <textcolor>CCFFFFFF</textcolor>
+            <focusedcolor>FF0A0D14</focusedcolor>
+            <texturenofocus border="16" colordiffuse="24FFFFFF">masks/focus-long.png</texturenofocus>
+            <texturefocus border="16" colordiffuse="FFF5F5F5">masks/focus-long.png</texturefocus>
+            <textoffsetx>16</textoffsetx>
+            <aligny>center</aligny>
+            <label>$INFO[Window(home).Property(nimbus.search.history.6)]</label>
+            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;term=$INFO[Window(home).Property(nimbus.search.history.6)])</onclick>
+            <visible>!String.IsEmpty(Window(home).Property(nimbus.search.history.6))</visible>
+            <onup>8090</onup>
+            <ondown>2000</ondown>
+            <onback>8090</onback>
+          </control>
+          <control type="button" id="8099">
+            <width>auto</width>
+            <height>38</height>
+            <font>FrameProgress</font>
+            <textcolor>99FFFFFF</textcolor>
+            <focusedcolor>FF0A0D14</focusedcolor>
+            <texturenofocus border="16" colordiffuse="18FFFFFF">masks/focus-long.png</texturenofocus>
+            <texturefocus border="16" colordiffuse="FFF5F5F5">masks/focus-long.png</texturefocus>
+            <textoffsetx>16</textoffsetx>
+            <aligny>center</aligny>
+            <label>Clear</label>
+            <onclick>RunScript(script.frame.nimbus,mode=clear_search_menu)</onclick>
+            <onup>8090</onup>
+            <ondown condition="!String.IsEmpty(Window(Home).Property(nimbus.search.input))">2000</ondown>
+            <onback>8090</onback>
+          </control>
+        </control>
+      </control>
+      <!-- IDLE PROMPT WHEN NO QUERY ACTIVE -->
+      <control type="label">
+        <left>72</left>
+        <top>270</top>
+        <width>1170</width>
+        <height>44</height>
+        <font>FrameMetadata</font>
+        <textcolor>66FFFFFF</textcolor>
+        <label>Press OK on the search bar above to type, or pick a recent search pill.</label>
+        <visible>String.IsEmpty(Window(Home).Property(nimbus.search.input))</visible>
+      </control>
+      <!-- RESULTS GRID -->
+      <control type="group" id="2000">
+        <animation type="Conditional" condition="Control.IsVisible(20000)" reversible="false">
+          <effect type="slide" end="0,20" time="60" tween="sine" />
+          <effect type="slide" end="0,-20" time="180" tween="sine" delay="80" />
+        </animation>
+        <animation type="Conditional" condition="Control.IsVisible(20001)" reversible="false">
+          <effect type="slide" end="0,-20" time="60" tween="sine" />
+          <effect type="slide" end="0,20" time="180" tween="sine" delay="80" />
+        </animation>
+        <top>226</top>
+        <include>OpenClose_Right</include>
+        <control type="group" id="19000">
+          <include content="Visible_Right_Delayed">
+            <param name="id" value="movies" />
+          </include>
+          <control type="grouplist" id="19001">
+            <height>820</height>
+            <itemgap>10</itemgap>
+            <visible>!String.IsEmpty(Window(Home).Property(nimbus.search.input.encoded))</visible>
+            <include>WidgetGroupListCommon</include>
+            <pagecontrol>19099</pagecontrol>
+            <include content="SearchWidgets" />
+          </control>
+          <include content="WidgetScrollbar" condition="Skin.HasSetting(touchmode)">
+            <param name="scrollbar_id" value="19099" />
+          </include>
+        </control>
+      </control>
+      <include>FrameSearchDetails</include>
+      <control type="label" id="8894">
+        <left>72</left>
+        <top>270</top>
+        <width>1100</width>
+        <height>52</height>
+        <font>FrameMetadata</font>
+        <textcolor>grey</textcolor>
+        <label>$VAR[FrameSearchEmptyText]</label>
+        <visible>!String.IsEmpty(Window(Home).Property(nimbus.search.input)) + !String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true) + !Integer.IsGreater(Container(19011).NumItems,0) + !Container(19011).IsUpdating + !Integer.IsGreater(Container(19012).NumItems,0) + !Container(19012).IsUpdating + !Integer.IsGreater(Container(19013).NumItems,0) + !Container(19013).IsUpdating + !Integer.IsGreater(Container(19014).NumItems,0) + !Container(19014).IsUpdating + !Integer.IsGreater(Container(19015).NumItems,0) + !Container(19015).IsUpdating + !Integer.IsGreater(Container(19016).NumItems,0) + !Container(19016).IsUpdating + !Integer.IsGreater(Container(19017).NumItems,0) + !Container(19017).IsUpdating + !Integer.IsGreater(Container(19018).NumItems,0) + !Container(19018).IsUpdating + !Integer.IsGreater(Container(19019).NumItems,0) + !Container(19019).IsUpdating + !Integer.IsGreater(Container(19020).NumItems,0) + !Container(19020).IsUpdating + !Integer.IsGreater(Container(19021).NumItems,0) + !Container(19021).IsUpdating + !Integer.IsGreater(Container(19022).NumItems,0) + !Container(19022).IsUpdating</visible>
+      </control>
+    </control>
+    <include content="FrameSectionHeader">
+      <param name="title" value="$LOCALIZE[137]" />
+    </include>
+  </controls>
+</window>

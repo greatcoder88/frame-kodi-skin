@@ -48,9 +48,11 @@ def request(method, **params):
     return json.loads(xbmc.executeJSONRPC(json.dumps(payload))).get("result")
 
 
-def add_track(handle, row, index, secondary=""):
+def add_track(handle, row, index, secondary="", active=False):
     item = xbmcgui.ListItem(label=row, label2=secondary)
     item.setProperty("FrameTrackIndex", str(index))
+    if active:
+        item.setProperty("FrameTrackActive", "true")
     xbmcplugin.addDirectoryItem(handle, sys.argv[0], item)
 
 
@@ -86,14 +88,14 @@ def main():
             result = request("Player.SetSubtitle", playerid=player,
                              subtitle="off" if selection == "off" else index, enable=selection != "off")
         if result == "OK":
-            # Keep the list and its focus intact while reflecting the new selection.
+            # Move checkmark instantly via Window property without refreshing/resetting list scroll position.
             window.setProperty(active_property, selection)
         xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
         return
 
     window.setProperty(active_property, str(active) if active is not None else "off")
     if not audio:
-        add_track(handle, xbmc.getLocalizedString(351), "off")
+        add_track(handle, xbmc.getLocalizedString(351), "off", active=(active is None))
     for track in tracks:
         language = track.get("language", "")
         language = xbmc.convertLanguage(language, xbmc.ENGLISH_NAME) or language
@@ -101,7 +103,8 @@ def main():
         channels = f"{track['channels']} ch" if audio and track.get("channels") else ""
         if not label:
             label = str(track["index"] + 1)
-        add_track(handle, label, track["index"], channels)
+        is_active = (active is not None and str(track["index"]) == str(active))
+        add_track(handle, label, track["index"], channels, active=is_active)
     xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
 
 

@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<colors>
+  <color name="primary_background">FF0A0D14</color>
+  <color name="dialog_tint">FF161E27</color>
+  <color name="dialog_bg">F5161E27</color>
+  <color name="dialog_bg2">FA161E27</color>
+  <color name="dialog_bg3">FF161E27</color>
+  <color name="button_focus">FFF5F5F5</color>
+  <color name="button_focus2">FF293844</color>
+  <color name="focused_text">FF141414</color>
+  <!-- <color name="unfocused_text">FFC1C1C1</color> -->
+  <!-- <color name="unfocused_text">FFCCCCCC</color> -->
+  <color name="unfocused_text">FFF5F5F5</color>
+  <color name="artwork_dim">FFFFFFFF</color>
+  <color name="accent_color">FF72EBC5</color>
+  <color name="selected">FF72EBC5</color>
+  <color name="keyboard_selected">FF505050</color>
+  <color name="primary_content_panel_bg">FF1B232D</color>
+  <color name="background">FF0A0D14</color>
+  <color name="bg_image">FF909090</color>
+  <color name="bg_overlay">55000000</color>
+  <color name="black">FF000000</color>
+  <color name="white">FFF0F0F0</color>
+  <color name="grey">FFB6B8BE</color>
+  <color name="blue">FF7ACAFE</color>
+  <color name="red">FF72EBC5</color>
+  <color name="text_shadow">22000000</color>
+  <color name="border_alpha">60FFFFFF</color>
+  <color name="disabled">40FFFFFF</color>
+  <color name="invalid">FFFF0000</color>
+  <color name="osd_light">fffafafa</color>
+  <color name="osd_grey">b0a0a0a0</color>
+  <color name="osd_dark">E6191919</color>
+  <!-- <color name="player_cache">FF828282</color> -->
+  <color name="player_cache">FF666666</color>
+  <color name="frame_card_focus">FF72EBC5</color>
+  <color name="frame_osd_control">EE262B34</color>
+  <color name="frame_panel">FF161E27</color>
+  <color name="frame_selection">FF293844</color>
+  <color name="frame_track_accent">FF72EBC5</color>
+  <color name="frame_track_focus">FF2B4153</color>
+</colors>

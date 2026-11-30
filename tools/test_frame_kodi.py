@@ -292,7 +292,7 @@ def focused_card(container, prefix):
     return rpc("XBMC.GetInfoLabels", labels=[field])[field].startswith(prefix)
 
 
-def verify_home(has_track_picker, redesigned, polished, loading_marker, check_landscape_end, hero_progress):
+def verify_home(has_track_picker, redesigned, polished, loading_marker, check_landscape_end, hero_progress, episode_status):
     wait_for("Kodi JSON-RPC is ready", lambda: rpc("JSONRPC.Ping") == "pong", timeout=100)
     for name in DEPENDENCIES:
         rpc("Addons.SetAddonEnabled", addonid=f"script.module.{name}", enabled=True)
@@ -466,7 +466,7 @@ def verify_home(has_track_picker, redesigned, polished, loading_marker, check_la
     wait_for("a title without fanart keeps its hero text and uses a neutral background", lambda: (
         rpc("XBMC.GetInfoBooleans", booleans=[feature, fanart]) == {feature: True, fanart: False}
     ))
-    if hero_progress:
+    if episode_status:
         next_up, watched = "Control.GetLabel(8943)", "Control.GetLabel(8944)"
         wait_for("The TV hero shows next episode and watched count from the focused item",
                  lambda: rpc("XBMC.GetInfoLabels", labels=[next_up, watched])
@@ -493,7 +493,7 @@ def verify_home(has_track_picker, redesigned, polished, loading_marker, check_la
              lambda: window_id() == 10000 and focused_card(19012, "Breaking Bad"))
 
 
-def verify_search_and_settings(redesigned, polished, provider_recovery, hero_progress):
+def verify_search_and_settings(redesigned, polished, provider_recovery, episode_status, recent_search):
     press("back")
     wait_for("Home side menu regains focus", lambda: has_focus(9000))
     press("up")
@@ -506,19 +506,21 @@ def verify_search_and_settings(redesigned, polished, provider_recovery, hero_pro
     wait_for("Home Search shortcut is focused", lambda: has_focus(803))
     press("select")
     wait_for("Search opens from Home", lambda: window_id() == 11121)
-    wait_for("new-search button is focused", lambda: has_focus(802))
+    search_button = 8090 if recent_search else 802
+    wait_for("new-search button is focused", lambda: has_focus(search_button))
     screenshot("search")
-    press("left")
-    wait_for("search provider selector is focused", lambda: has_focus(801))
     field = "Skin.String(current_search_provider)"
     if provider_recovery:
         wait_for("Opening Search automatically picks the enabled POV fixture",
                  lambda: rpc("XBMC.GetInfoLabels", labels=[field])[field] == "3")
-    for expected in (("3",) if provider_recovery else ("1", "3")):
-        press("select")
-        wait_for(f"provider cycles to {expected}", lambda: rpc("XBMC.GetInfoLabels", labels=[field])[field] == expected)
-    press("right")
-    wait_for("search button regains focus", lambda: has_focus(802))
+    if not recent_search:
+        press("left")
+        wait_for("search provider selector is focused", lambda: has_focus(801))
+        for expected in (("3",) if provider_recovery else ("1", "3")):
+            press("select")
+            wait_for(f"provider cycles to {expected}", lambda: rpc("XBMC.GetInfoLabels", labels=[field])[field] == expected)
+        press("right")
+        wait_for("search button regains focus", lambda: has_focus(search_button))
     press("select")
     wait_for("Search opens Kodi's keyboard", lambda: window_id() == 10103)
     screenshot("search-keyboard")
@@ -530,14 +532,17 @@ def verify_search_and_settings(redesigned, polished, provider_recovery, hero_pro
         }
     ))
     if redesigned:
-        year, details = "Control.GetLabel(8892)", "Control.IsVisible(8893)"
-        wait_for("Search shows the movie's release year and description panel",
-                 lambda: "2008" in rpc("XBMC.GetInfoLabels", labels=[year])[year]
-                 and rpc("XBMC.GetInfoBooleans", booleans=[details])[details])
         if not has_focus(19011):
             press("down")
             wait_for("Down from search controls focuses the movie results", lambda: has_focus(19011))
+        year = "ListItem.Year" if recent_search else "Control.GetLabel(8892)"
+        details = ["Control.IsVisible(8892)", "Control.IsVisible(8893)"]
+        wait_for("Search shows the movie's release year and description panel",
+                 lambda: "2008" in rpc("XBMC.GetInfoLabels", labels=[year])[year]
+                 and all(rpc("XBMC.GetInfoBooleans", booleans=details).values()))
         if polished:
+            if recent_search:
+                rpc("Files.GetDirectory", directory="plugin://plugin.video.pov/?action=hold_ratings", media="files")
             rating = "Control.GetLabel(8991)"
             wait_for("Search details show the focused movie's IMDb rating",
                      lambda: rpc("XBMC.GetInfoLabels", labels=[rating])[rating] in {"9", "9.0"})
@@ -553,7 +558,7 @@ def verify_search_and_settings(redesigned, polished, provider_recovery, hero_pro
             wait_for("TV focus keeps both shelves displayed, with movie resume metadata",
                      lambda: all(rpc("XBMC.GetInfoBooleans", booleans=shelves).values())
                      and int(rpc("XBMC.GetInfoLabels", labels=[resume])[resume] or 0) > 0)
-        if hero_progress:
+        if episode_status:
             watched = "Control.GetLabel(8944)"
             wait_for("Search details show the watched count without an unknown total",
                      lambda: rpc("XBMC.GetInfoLabels", labels=[watched])[watched] == "1 episode watched")
@@ -657,7 +662,7 @@ def verify_playback_osd(has_track_picker):
 
 
 
-def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loading_marker=None, provider_recovery=True, check_landscape_end=True, hero_progress=True):
+def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loading_marker=None, provider_recovery=True, check_landscape_end=True, hero_progress=True, episode_status=False, recent_search=False):
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     stage_profile(packages)
     trace_library = ARTIFACTS / "frame-swap-trace.so"
@@ -670,8 +675,9 @@ def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loa
                                  "tv.kodi.Kodi//beta", "--standalone", "--windowing=x11"],
                                 stdout=console, stderr=subprocess.STDOUT)
         try:
-            verify_home(has_track_picker, redesigned, polished, loading_marker, check_landscape_end, hero_progress)
-            verify_search_and_settings(redesigned, polished, provider_recovery, hero_progress)
+            verify_home(has_track_picker, redesigned, polished, loading_marker, check_landscape_end,
+                        hero_progress, episode_status)
+            verify_search_and_settings(redesigned, polished, provider_recovery, episode_status, recent_search)
             measure_addon_browser()
             verify_source_picker()
             verify_playback_osd(has_track_picker)
@@ -699,7 +705,7 @@ def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loa
 
 def main():
     global ARTIFACTS
-    run_gui(ROOT / "dist/frame")
+    run_gui(ROOT / "dist/frame", hero_progress=False, episode_status=True, recent_search=True)
     # CI has a disposable Kodi profile. Recreate it so the older skin is
     # measured with the same fixtures and without the candidate's caches.
     if os.environ.get("GITHUB_ACTIONS") != "true":

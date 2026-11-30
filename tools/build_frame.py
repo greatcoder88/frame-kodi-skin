@@ -2,6 +2,7 @@
 """Package the Nimbus-based Frame skin and helper under separate Kodi add-on IDs."""
 
 import argparse
+from shutil import copyfile
 import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -16,8 +17,8 @@ from frame_theme import apply_theme
 ROOT = Path(__file__).resolve().parents[1]
 THEME_SOURCE = ROOT / "tools/frame-theme/Includes_FrameTheme.xml"
 SKIN_ID = "skin.frame"
-SKIN_VERSION = "0.1.80"
-HELPER_VERSION = "0.0.62"
+SKIN_VERSION = "0.1.81"
+HELPER_VERSION = "0.0.63"
 HELPER_ID = "script.frame.nimbus"
 ADDONS = (
     ("ivarbrandt/skin.nimbus", "8b5071b8cd0db3a8e813eb00e9a821d3efad2454", SKIN_ID, "Frame"),
@@ -243,6 +244,21 @@ def patch_search_provider(path):
     path.write_text(source, encoding="utf-8")
 
 
+def apply_package_overrides(root, addon_id):
+    """Apply the reviewed Frame sources to the pinned Nimbus build."""
+    overrides = THEME_SOURCE.parent / "overrides" / addon_id
+    for source in sorted(overrides.rglob("*")):
+        if not source.is_file():
+            continue
+        target = root / source.relative_to(overrides)
+        if source.suffix == ".xml":
+            ET.parse(source)
+        elif source.suffix == ".py":
+            compile(source.read_bytes(), str(source), "exec")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(source, target)
+
+
 def package_addon(archive, root, output, addon_id, name):
     extract_archive(archive, root)
     manifest_path = root / "addon.xml"
@@ -298,6 +314,8 @@ def package_addon(archive, root, output, addon_id, name):
         compile(source, str(target), "exec")
         target.write_bytes(source)
         ET.ElementTree(manifest).write(manifest_path, encoding="utf-8", xml_declaration=True)
+
+    apply_package_overrides(root, addon_id)
 
     destination = output / f"{addon_id}-{manifest.attrib['version']}.zip"
     write_deterministic_zip(root, destination)
