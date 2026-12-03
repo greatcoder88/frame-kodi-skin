@@ -1,6 +1,6 @@
 import json
 import xbmc, xbmcgui, xbmcvfs
-from threading import Thread
+from threading import Timer
 from modules.logger import logger
 from playback_tracks import refresh_subtitles
 
@@ -15,6 +15,7 @@ class Service(xbmc.Monitor):
 
     def __init__(self):
         super().__init__()
+        self.subtitle_refresh = None
         self._initialize()
 
     def _initialize(self):
@@ -60,6 +61,15 @@ class Service(xbmc.Monitor):
 
         return False
 
+    def _subtitle_menu_open(self):
+        return self.get_visibility(
+            "Window.IsActive(VideoOSD) + [Control.HasFocus(709) | Control.HasFocus(8709)]"
+        )
+
+    def _refresh_subtitles_if_open(self):
+        if self._subtitle_menu_open():
+            refresh_subtitles()
+
     def onNotification(self, sender, method, data):
         """Handle Kodi notifications."""
         # logger(
@@ -68,15 +78,18 @@ class Service(xbmc.Monitor):
         #     ),
         #     1,
         # )
-        if method == "Player.OnPropertyChanged" and self.get_visibility(
-            "Window.IsActive(VideoOSD) + [Control.HasFocus(709) | Control.HasFocus(8709)]"
-        ):
+        if method == "Player.OnPropertyChanged" and self._subtitle_menu_open():
             try:
                 properties = json.loads(data).get("property", {})
             except (TypeError, ValueError):
                 return
             if "currentsubtitle" in properties or "subtitleenabled" in properties:
-                refresh_subtitles()
+                # Kodi announces selection before the playback thread applies it.
+                if self.subtitle_refresh is not None:
+                    self.subtitle_refresh.cancel()
+                self.subtitle_refresh = Timer(0.25, self._refresh_subtitles_if_open)
+                self.subtitle_refresh.daemon = True
+                self.subtitle_refresh.start()
 
         if sender == "xbmc":
             if method in ("GUI.OnScreensaverActivated", "System.OnSleep"):

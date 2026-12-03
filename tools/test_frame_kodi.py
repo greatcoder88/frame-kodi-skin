@@ -668,8 +668,8 @@ def verify_playback_osd(has_track_picker, late_subtitles=False):
         def downloaded_subtitle_index():
             state = rpc("Player.GetProperties", playerid=player, properties=fields)
             if len(state["subtitles"]) == 2 and state["subtitleenabled"]:
-                index = state["currentsubtitle"]["index"]
-                if index != 0:
+                index = (state["currentsubtitle"] or {}).get("index")
+                if index is not None and index != 0:
                     return str(index)
             return None
 
