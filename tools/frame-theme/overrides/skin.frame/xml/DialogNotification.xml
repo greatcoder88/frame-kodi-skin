@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<!-- <zorder>3</zorder> -->
+	<controls>
+    <control type="label" id="402">
+      <top>-100</top>
+      <height>34</height>
+      <textcolor>00ffffff</textcolor>
+      <font>FrameMetadata</font>
+      <align>top</align>
+    </control>
+    <control type="group">
+      <visible>!String.IsEmpty(Window(home).Property(LanguageNotification))</visible>
+      <control type="label">
+        <animation condition="String.IsEqual(Skin.String(OSDStyleSetting),1)" reversible="true">
+          <effect type="slide" start="0,0" end="0,30" time="0" />
+        </animation>
+        <top>909</top>
+        <right>90</right>
+        <width>816</width>
+        <height>34</height>
+        <textcolor>osd_light</textcolor>
+        <font>PlayerTime</font>
+        <align>center</align>
+        <label>$INFO[Control.GetLabel(402)]</label>
+      </control>
+    </control>
+    <control type="group">
+      <visible>String.IsEmpty(Window(home).Property(LanguageNotification))</visible>
+      <include>Visible_Fade</include>
+      <top>36</top>
+      <right>40</right>
+      <height>88</height>
+      <width>620</width>
+      <control type="image">
+        <colordiffuse>E6141820</colordiffuse>
+        <texture border="22">masks/focus-long.png</texture>
+      </control>
+      <control type="label" id="401">
+        <top>10</top>
+        <left>24</left>
+        <right>24</right>
+        <height>34</height>
+        <textcolor>osd_light</textcolor>
+        <font>FrameTVLabel</font>
+        <align>left</align>
+        <aligny>center</aligny>
+      </control>
+      <control type="label">
+        <bottom>10</bottom>
+        <left>24</left>
+        <right>24</right>
+        <height>32</height>
+        <textcolor>osd_grey</textcolor>
+        <font>FrameMetadata</font>
+        <align>left</align>
+        <aligny>center</aligny>
+        <label>$INFO[Control.GetLabel(402)]</label>
+      </control>
+    </control>
+  </controls>
+</window>

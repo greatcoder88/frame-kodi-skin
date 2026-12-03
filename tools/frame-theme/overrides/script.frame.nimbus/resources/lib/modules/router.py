@@ -58,7 +58,7 @@ def routing():
     if mode == "re_search":
         from modules.search_utils import SPaths
 
-        return SPaths().re_search(_get("term"))
+        return SPaths().re_search(_get("term"), _get("index"))
 
     if mode == "clear_search_menu":
         from modules.search_utils import SPaths

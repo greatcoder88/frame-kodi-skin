@@ -53,8 +53,8 @@
       <selectedcolor>$VAR[FrameAccent]</selectedcolor>
       <font>FrameTVLabel</font>
       <textcolor>unfocused_text</textcolor>
-      <focusedcolor>$VAR[FocusedTextColorVar]</focusedcolor>
-      <texturefocus colordiffuse="$VAR[FocusColorTheme]">masks/focus-long.png</texturefocus>
+      <focusedcolor>FF0A0D14</focusedcolor>
+      <texturefocus border="22" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texturefocus>
       <texturenofocus />
     </definition>
   </include>
@@ -74,8 +74,8 @@
       <selectedcolor>$VAR[FrameAccent]</selectedcolor>
       <font>FrameTVLabel</font>
       <textcolor>darkgrey</textcolor>
-      <focusedcolor>$VAR[FocusedTextColorVar]</focusedcolor>
-      <texturefocus colordiffuse="$VAR[FocusColorTheme]">masks/focus-long.png</texturefocus>
+      <focusedcolor>FF0A0D14</focusedcolor>
+      <texturefocus border="22" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texturefocus>
       <texturenofocus />
     </definition>
   </include>
@@ -96,7 +96,7 @@
       <font>font37</font>
       <invalidcolor>invalid</invalidcolor>
       <selectedcolor>$VAR[FrameAccent]</selectedcolor>
-      <texturefocus colordiffuse="$VAR[FocusColorTheme]">masks/focus.png</texturefocus>
+      <texturefocus border="22" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texturefocus>
       <texturenofocus />
     </definition>
   </include>
@@ -113,7 +113,7 @@
       <font>font14</font>
       <invalidcolor>invalid</invalidcolor>
       <selectedcolor>$VAR[FrameAccent]</selectedcolor>
-      <texturefocus colordiffuse="$VAR[FocusColorTheme]">masks/focus.png</texturefocus>
+      <texturefocus border="22" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texturefocus>
       <texturenofocus colordiffuse="00FFFFFF">colors/white.png</texturenofocus>
     </definition>
   </include>
@@ -163,10 +163,12 @@
         <onclick>$PARAM[onclick]</onclick>
         <wrapmultiline>$PARAM[wrapmultiline]</wrapmultiline>
         <align>center</align>
-        <textcolor>darkgrey</textcolor>
+        <textcolor>unfocused_text</textcolor>
         <focusedcolor>$VAR[FocusedTextColorVar]</focusedcolor>
-        <texturefocus colordiffuse="$VAR[FocusColorTheme]">masks/focus.png</texturefocus>
-        <texturenofocus />
+        <texturefocus border="22" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texturefocus>
+        <texturenofocus border="22" colordiffuse="26FFFFFF">masks/focus-long.png</texturenofocus>
+        <animation effect="zoom" start="100" end="104" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+        <animation effect="zoom" start="104" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
         <!-- <texturenofocus colordiffuse="dialog_bg">buttons/dnfo.png</texturenofocus> -->
         <visible>$PARAM[visible]</visible>
       </control>
@@ -176,10 +178,10 @@
     <width>120</width>
     <height>120</height>
     <textoffsety>27</textoffsety>
-    <texturefocus colordiffuse="$VAR[FocusColorTheme]">buttons/roundbutton-fo.png</texturefocus>
+    <texturefocus colordiffuse="$VAR[FrameAccent]">buttons/roundbutton-fo.png</texturefocus>
     <texturenofocus />
-    <textcolor>darkgrey</textcolor>
-    <focusedcolor>$VAR[FocusedTextColorVar]</focusedcolor>
+    <textcolor>E6FFFFFF</textcolor>
+    <focusedcolor>FF0A0D14</focusedcolor>
     <align>center</align>
     <aligny>top</aligny>
     <font>font45</font>
@@ -192,7 +194,7 @@
         <height>110</height>
         <align>left</align>
         <aligny>top</aligny>
-        <texturefocus colordiffuse="$VAR[FocusColorTheme]">masks/focus.png</texturefocus>
+        <texturefocus border="22" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texturefocus>
         <texturenofocus />
         <textoffsetx>40</textoffsetx>
         <textoffsety>35</textoffsety>
@@ -378,7 +380,7 @@
         <top />
         <width>446</width>
         <height>70</height>
-        <texture colordiffuse="$VAR[FocusColorTheme]">masks/focus.png</texture>
+        <texture border="22" colordiffuse="$VAR[FocusColorTheme]">masks/focus-long.png</texture>
       </control>
       <control type="label">
         <textoffsetx>20</textoffsetx>

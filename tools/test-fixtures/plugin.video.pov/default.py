@@ -92,11 +92,14 @@ def main():
             xbmc.executebuiltin("Skin.Reset(Disable.AutoInfoRatings)")
         xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
         return
-    if action in ("begin_ratings", "hold_ratings"):
+    if action in ("begin_ratings", "hold_ratings", "hold_search_ratings"):
         window = xbmcgui.Window(10000)
         window.clearProperty("nimbus.frameRatingPath")
         window.clearProperty("nimbus.traktRating")
-        if action == "hold_ratings":
+        if action == "hold_search_ratings":
+            window.setProperty("pause_services", "true")
+            xbmc.executebuiltin("Skin.SetString(mdblist_api_key,fixture)")
+        if action in ("hold_ratings", "hold_search_ratings"):
             for prop, infolabel in (("Path", "FilenameAndPath"), ("Label", "Label"), ("Year", "Year")):
                 window.setProperty(f"nimbus.frameRating{prop}", xbmc.getInfoLabel(f"ListItem.{infolabel}"))
             window.setProperty("nimbus.imdbRating", "7.1")

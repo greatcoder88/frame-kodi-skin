@@ -2,6 +2,7 @@
 <includes>
   <include name="WidgetGroupListCommon">
     <orientation>vertical</orientation>
+    <scrolltime tween="cubic" easing="out">280</scrolltime>
     <height>33000</height>
     <itemgap>-100</itemgap>
     <onup>20000</onup>
@@ -62,6 +63,18 @@
           <left>0</left>
           <height>56</height>
           <aligny>center</aligny>
+        </control>
+        <control type="image">
+          <left>-36</left>
+          <top>15</top>
+          <width>26</width>
+          <height>26</height>
+          <aspectratio align="center" aligny="center">keep</aspectratio>
+          <texture colordiffuse="$VAR[FrameAccent]">dialogs/extendedprogress/loading.png</texture>
+          <visible>Container($PARAM[list_id]).IsUpdating + Integer.IsGreater(Container($PARAM[list_id]).NumItems,0)</visible>
+          <animation effect="fade" start="0" end="100" time="150" tween="sine" easing="out">Visible</animation>
+          <animation effect="fade" start="100" end="0" time="150" tween="sine" easing="out">Hidden</animation>
+          <animation effect="rotate" center="auto" start="360" end="0" time="1100" loop="true" condition="true">Conditional</animation>
         </control>
       </control>
     </definition>
@@ -192,7 +205,7 @@
         <movement>3</movement>
         <visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating | [Window.IsVisible(11121) + String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true)]</visible>
         <right>0</right>
-        <height>282</height>
+        <height>306</height>
         <include content="WidgetVisibilityAnimations">
           <param name="list_id" value="$PARAM[list_id]" />
         </include>
@@ -201,7 +214,7 @@
         <include content="WidgetListCommon">
           <param name="list_id" value="$PARAM[list_id]" />
         </include>
-        <itemlayout width="442" height="282">
+        <itemlayout width="442" height="306">
           <control type="group">
             <left>72</left>
             <top>12</top>
@@ -210,7 +223,7 @@
             </include>
           </control>
         </itemlayout>
-        <focusedlayout width="442" height="282" infoupdate="30">
+        <focusedlayout width="442" height="306" infoupdate="30">
           <control type="group">
             <depth>DepthContentPopout</depth>
             <left>72</left>
@@ -802,7 +815,7 @@
     </control>
   </include>
   <include name="WidgetListCommon">
-    <scrolltime tween="cubic" easing="out">220</scrolltime>
+    <scrolltime tween="quadratic" easing="out">300</scrolltime>
     <orientation>horizontal</orientation>
     <onleft condition="String.IsEqual(Skin.String(onLeftSetting),0)">9000</onleft>
     <onleft condition="String.IsEqual(Skin.String(onLeftSetting),1)">$PARAM[list_id]</onleft>

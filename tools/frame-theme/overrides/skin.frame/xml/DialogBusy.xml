@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<window>
+	<animation effect="fade" start="0" end="100" time="180" tween="sine" easing="out">WindowOpen</animation>
+	<animation effect="fade" start="100" end="0" time="130" tween="sine" easing="in">WindowClose</animation>
+	<controls>
+		<control type="group">
+			<visible>String.IsEmpty(Window(Home).Property(script.cinemavision.running))</visible>
+			<animation effect="fade" time="160" tween="sine" easing="out">VisibleChange</animation>
+			<visible>!Window.IsActive(startup) + !Player.Caching</visible>
+			<visible>String.IsEmpty(Skin.String(TrailerPlaying))</visible>
+			<control type="image">
+				<texture colordiffuse="880A0D14">colors/white.png</texture>
+				<include>FullScreenDimensions</include>
+				<animation effect="fade" start="100" end="0" time="0" condition="Window.IsVisible(fullscreenvideo) | Window.IsVisible(FullscreenGame)">Conditional</animation>
+			</control>
+			<control type="group">
+				<depth>DepthMax</depth>
+				<centerleft>50%</centerleft>
+				<centertop>50%</centertop>
+				<width>148</width>
+				<height>148</height>
+				<!-- Compact frosted-glass pill -->
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>148</width>
+					<height>148</height>
+					<texture border="22" colordiffuse="E6141A24">masks/focus-long.png</texture>
+				</control>
+				<!-- Subtle inner ring track -->
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>62</width>
+					<height>62</height>
+					<aspectratio>keep</aspectratio>
+					<texture colordiffuse="22FFFFFF">dialogs/extendedprogress/loading-back.png</texture>
+				</control>
+				<!-- Smooth GPU-rotated accent spinner -->
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>62</width>
+					<height>62</height>
+					<aspectratio>keep</aspectratio>
+					<texture colordiffuse="$VAR[FrameAccent]">dialogs/extendedprogress/loading.png</texture>
+					<animation effect="rotate" start="0" end="-360" center="auto" time="900" loop="true" reversible="false" condition="true">Conditional</animation>
+				</control>
+				<!-- Buffering progress radial when available -->
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>34</width>
+					<height>34</height>
+					<texture colordiffuse="CCFFFFFF">$INFO[Control.GetLabel(10),dialogs/volume/progress/p,.png]</texture>
+				</control>
+			</control>
+		</control>
+	</controls>
+</window>

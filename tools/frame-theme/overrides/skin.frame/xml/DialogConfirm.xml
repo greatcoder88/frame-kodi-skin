@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<include>Animation_DialogPopupOpenClose</include>
+	<depth>DepthDialog+</depth>
+	<controls>
+		<control type="group">
+			<height>400</height>
+			<centertop>50%</centertop>
+			<centerleft>50%</centerleft>
+			<width>915</width>
+			<include content="DialogBackgroundCommons">
+				<param name="header_label" value="" />
+				<param name="header_id" value="9991" />
+			</include>
+			<control type="image">
+				<left>-28</left>
+				<top>-16</top>
+				<width>971</width>
+				<height>412</height>
+				<texture border="22" colordiffuse="EC141A24">masks/focus-long.png</texture>
+			</control>
+			<control type="label" id="1">
+				<left>24</left>
+				<top>4</top>
+				<width>867</width>
+				<height>58</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>FramePanelTitle</font>
+				<textcolor>white</textcolor>
+			</control>
+			<control type="image">
+				<left>24</left>
+				<top>68</top>
+				<width>867</width>
+				<height>1</height>
+				<texture colordiffuse="18FFFFFF">colors/white.png</texture>
+			</control>
+			<control type="textbox" id="9">
+				<left>30</left>
+				<top>82</top>
+				<width>855</width>
+				<height>165</height>
+				<align>center</align>
+				<label></label>
+				<font>font32</font>
+				<textcolor>unfocused_text</textcolor>
+				<autoscroll time="3000" delay="4000" repeat="5000">true</autoscroll>
+			</control>
+			<control type="progress" id="20">
+				<left>30</left>
+				<top>242</top>
+				<width>855</width>
+				<height>7</height>
+				<texturebg border="2" colordiffuse="4DFFFFFF">frame/resume-track.png</texturebg>
+				<midtexture border="2" colordiffuse="$VAR[FrameAccent]">frame/resume-track.png</midtexture>
+				<info>System.Progressbar</info>
+			</control>
+			<control type="grouplist" id="9000">
+				<orientation>horizontal</orientation>
+				<left>0</left>
+				<top>280</top>
+				<width>915</width>
+				<align>center</align>
+				<itemgap>dialogbuttons_itemgap</itemgap>
+				<include content="DefaultDialogButton">
+					<param name="id" value="11" />
+					<param name="label" value="" />
+				</include>
+				<include content="DefaultDialogButton">
+					<param name="id" value="10" />
+					<param name="label" value="" />
+				</include>
+				<include content="DefaultDialogButton">
+					<param name="id" value="12" />
+					<param name="label" value="" />
+				</include>
+			</control>
+		</control>
+	</controls>
+</window>

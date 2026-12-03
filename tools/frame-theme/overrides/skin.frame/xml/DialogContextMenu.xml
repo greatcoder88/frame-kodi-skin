@@ -1,0 +1,191 @@
+<?xml version='1.0' encoding='utf-8'?>
+<window>
+  <defaultcontrol>996</defaultcontrol>
+  <include>Animation_DialogPopupOpenClose</include>
+  <coordinates>
+    <origin x="690" y="157" />
+  </coordinates>
+  <controls>
+    <!-- Soft dimmed backdrop scrim -->
+    <control type="image">
+      <left>-1920</left>
+      <top>-1080</top>
+      <width>5760</width>
+      <height>3240</height>
+      <animation effect="fade" start="0" end="100" time="180" tween="sine" easing="out">WindowOpen</animation>
+      <animation effect="fade" start="100" end="0" time="130" tween="sine" easing="in">WindowClose</animation>
+      <texture colordiffuse="B80A0D14">colors/white.png</texture>
+    </control>
+
+    <!-- Click-outside dismiss button -->
+    <control type="button">
+      <left>-1920</left>
+      <top>-1080</top>
+      <width>5760</width>
+      <height>3240</height>
+      <texturefocus />
+      <texturenofocus />
+      <onclick>Action(close)</onclick>
+    </control>
+
+    <!-- Centered Floating Frosted-Glass Sheet -->
+    <control type="group">
+      <width>540</width>
+      <height>766</height>
+      <animation effect="slide" start="0,0" end="0,297" time="0" condition="Integer.IsEqual(Container(996).NumItems,1)">Conditional</animation>
+      <animation effect="slide" start="0,0" end="0,264" time="0" condition="Integer.IsEqual(Container(996).NumItems,2)">Conditional</animation>
+      <animation effect="slide" start="0,0" end="0,231" time="0" condition="Integer.IsEqual(Container(996).NumItems,3)">Conditional</animation>
+      <animation effect="slide" start="0,0" end="0,198" time="0" condition="Integer.IsEqual(Container(996).NumItems,4)">Conditional</animation>
+      <animation effect="slide" start="0,0" end="0,165" time="0" condition="Integer.IsEqual(Container(996).NumItems,5)">Conditional</animation>
+      <animation effect="slide" start="0,0" end="0,132" time="0" condition="Integer.IsEqual(Container(996).NumItems,6)">Conditional</animation>
+      <animation effect="slide" start="0,0" end="0,99" time="0" condition="Integer.IsEqual(Container(996).NumItems,7)">Conditional</animation>
+      <animation effect="slide" start="0,0" end="0,66" time="0" condition="Integer.IsEqual(Container(996).NumItems,8)">Conditional</animation>
+      <animation effect="slide" start="0,0" end="0,33" time="0" condition="Integer.IsEqual(Container(996).NumItems,9)">Conditional</animation>
+
+      <!-- Auto-sized rounded frosted-glass card -->
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>540</width>
+        <height>172</height>
+        <texture border="22" colordiffuse="F0141A24">masks/focus-long.png</texture>
+        <visible>Integer.IsEqual(Container(996).NumItems,1)</visible>
+      </control>
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>540</width>
+        <height>238</height>
+        <texture border="22" colordiffuse="F0141A24">masks/focus-long.png</texture>
+        <visible>Integer.IsEqual(Container(996).NumItems,2)</visible>
+      </control>
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>540</width>
+        <height>304</height>
+        <texture border="22" colordiffuse="F0141A24">masks/focus-long.png</texture>
+        <visible>Integer.IsEqual(Container(996).NumItems,3)</visible>
+      </control>
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>540</width>
+        <height>370</height>
+        <texture border="22" colordiffuse="F0141A24">masks/focus-long.png</texture>
+        <visible>Integer.IsEqual(Container(996).NumItems,4)</visible>
+      </control>
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>540</width>
+        <height>436</height>
+        <texture border="22" colordiffuse="F0141A24">masks/focus-long.png</texture>
+        <visible>Integer.IsEqual(Container(996).NumItems,5)</visible>
+      </control>
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>540</width>
+        <height>502</height>
+        <texture border="22" colordiffuse="F0141A24">masks/focus-long.png</texture>
+        <visible>Integer.IsEqual(Container(996).NumItems,6)</visible>
+      </control>
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>540</width>
+        <height>568</height>
+        <texture border="22" colordiffuse="F0141A24">masks/focus-long.png</texture>
+        <visible>Integer.IsEqual(Container(996).NumItems,7)</visible>
+      </control>
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>540</width>
+        <height>634</height>
+        <texture border="22" colordiffuse="F0141A24">masks/focus-long.png</texture>
+        <visible>Integer.IsEqual(Container(996).NumItems,8)</visible>
+      </control>
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>540</width>
+        <height>700</height>
+        <texture border="22" colordiffuse="F0141A24">masks/focus-long.png</texture>
+        <visible>Integer.IsEqual(Container(996).NumItems,9)</visible>
+      </control>
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>540</width>
+        <height>766</height>
+        <texture border="22" colordiffuse="F0141A24">masks/focus-long.png</texture>
+        <visible>Integer.IsEqual(Container(996).NumItems,10)</visible>
+      </control>
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>540</width>
+        <height>766</height>
+        <texture border="22" colordiffuse="F0141A24">masks/focus-long.png</texture>
+        <visible>Integer.IsGreater(Container(996).NumItems,10) | Integer.IsEqual(Container(996).NumItems,0)</visible>
+      </control>
+
+      <!-- Header Title inside card -->
+      <control type="label">
+        <left>28</left>
+        <top>14</top>
+        <width>484</width>
+        <height>48</height>
+        <font>FrameTVLabel</font>
+        <textcolor>white</textcolor>
+        <align>left</align>
+        <aligny>center</aligny>
+        <label>[B]$VAR[ContextMenuTitleVar][/B]</label>
+        <scroll>true</scroll>
+        <scrollspeed>35</scrollspeed>
+      </control>
+
+      <!-- Hairline divider -->
+      <control type="image">
+        <left>24</left>
+        <top>72</top>
+        <width>492</width>
+        <height>1</height>
+        <texture colordiffuse="22FFFFFF">colors/white.png</texture>
+      </control>
+
+      <!-- Context Menu Items Grouplist -->
+      <control type="grouplist" id="996">
+        <description>grouplist for context buttons</description>
+        <left>24</left>
+        <top>86</top>
+        <width>492</width>
+        <height max="656">auto</height>
+        <itemgap>4</itemgap>
+        <scrolltime tween="cubic" easing="out">220</scrolltime>
+        <usecontrolcoords>true</usecontrolcoords>
+      </control>
+
+      <!-- Button Template (Rounded Pill Focus) -->
+      <control type="button" id="1000">
+        <description>button template</description>
+        <left>0</left>
+        <top />
+        <width>492</width>
+        <height>62</height>
+        <align>left</align>
+        <aligny>center</aligny>
+        <textoffsetx>24</textoffsetx>
+        <font>FrameTVLabel</font>
+        <textcolor>unfocused_text</textcolor>
+        <focusedcolor>$VAR[FocusedTextColorVar]</focusedcolor>
+        <texturefocus border="22" colordiffuse="$VAR[FocusColorTheme]">masks/focus-long.png</texturefocus>
+        <texturenofocus />
+        <animation effect="zoom" start="100" end="102" center="auto" time="120" tween="cubic" easing="out">Focus</animation>
+        <animation effect="zoom" start="102" end="100" center="auto" time="90" tween="sine" easing="out">UnFocus</animation>
+      </control>
+    </control>
+  </controls>
+</window>

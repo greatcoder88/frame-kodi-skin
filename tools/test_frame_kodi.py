@@ -542,7 +542,7 @@ def verify_search_and_settings(redesigned, polished, provider_recovery, episode_
                  and all(rpc("XBMC.GetInfoBooleans", booleans=details).values()))
         if polished:
             if recent_search:
-                rpc("Files.GetDirectory", directory="plugin://plugin.video.pov/?action=hold_ratings", media="files")
+                rpc("Files.GetDirectory", directory="plugin://plugin.video.pov/?action=hold_search_ratings", media="files")
             rating = "Control.GetLabel(8991)"
             wait_for("Search details show the focused movie's IMDb rating",
                      lambda: rpc("XBMC.GetInfoLabels", labels=[rating])[rating] in {"9", "9.0"})

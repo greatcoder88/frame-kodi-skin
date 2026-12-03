@@ -44,13 +44,14 @@
   <variable name="FrameCardArt">
     <value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
     <value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+    <value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
   </variable>
   <include name="FrameLandscapeCard">
     <param name="focused">false</param>
     <definition>
       <control type="group">
         <width>420</width>
-        <height>268</height>
+        <height>290</height>
         <control type="image">
           <width>420</width>
           <height>236</height>
@@ -63,9 +64,10 @@
           <width>138</width>
           <height>216</height>
           <aspectratio>keep</aspectratio>
-          <visible>String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(fanart)) + !String.IsEmpty(ListItem.Art(poster))</visible>
+          <visible>String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(thumb)) + !String.IsEmpty(ListItem.Art(poster))</visible>
           <texture background="true">$INFO[ListItem.Art(poster)]</texture>
         </control>
+        <!-- Single-line label for Movies & TV Shows -->
         <control type="label">
           <left>3</left>
           <top>243</top>
@@ -75,8 +77,107 @@
           <font>FrameTVLabel</font>
           <textcolor>unfocused_text</textcolor>
           <label>$INFO[ListItem.Label]</label>
+          <visible>![$EXP[isEpisode] + !String.IsEmpty(ListItem.TVShowTitle)]</visible>
+        </control>
+        <!-- Two-line label for Episodes (Show Name + Sx · Ey — Episode Title) -->
+        <control type="label">
+          <left>3</left>
+          <top>241</top>
+          <width>414</width>
+          <height>28</height>
+          <aligny>center</aligny>
+          <font>FrameTVLabel</font>
+          <textcolor>unfocused_text</textcolor>
+          <label>$INFO[ListItem.TVShowTitle]</label>
+          <visible>$EXP[isEpisode] + !String.IsEmpty(ListItem.TVShowTitle)</visible>
+        </control>
+        <control type="label">
+          <left>3</left>
+          <top>267</top>
+          <width>414</width>
+          <height>24</height>
+          <aligny>center</aligny>
+          <font>FrameProgress</font>
+          <textcolor>99FFFFFF</textcolor>
+          <label>S$INFO[ListItem.Season] · E$INFO[ListItem.Episode] — $INFO[ListItem.Title]</label>
+          <visible>$EXP[isEpisode] + !String.IsEmpty(ListItem.TVShowTitle)</visible>
         </control>
         <include>FrameWatchedMark</include>
+        <!-- Circular XX% badge (top-right) -->
+        <!-- Flush frosted-glass XX% corner tab (top-right) -->
+        <control type="group">
+          <right>0</right>
+          <top>0</top>
+          <width>94</width>
+          <height>38</height>
+          <visible>$EXP[FrameResumeVisible]</visible>
+          <control type="image">
+            <width>94</width>
+            <height>38</height>
+            <texture>frame/corner-tab-glass.png</texture>
+          </control>
+          <control type="image">
+            <left>24</left>
+            <top>14</top>
+            <width>10</width>
+            <height>10</height>
+            <texture colordiffuse="$VAR[FrameAccent]">frame/seek-marker.png</texture>
+            <visible>Integer.IsGreaterOrEqual(ListItem.PercentPlayed,10)</visible>
+          </control>
+          <control type="image">
+            <left>36</left>
+            <top>14</top>
+            <width>10</width>
+            <height>10</height>
+            <texture colordiffuse="$VAR[FrameAccent]">frame/seek-marker.png</texture>
+            <visible>Integer.IsLess(ListItem.PercentPlayed,10)</visible>
+          </control>
+          <control type="label">
+            <left>38</left>
+            <top>0</top>
+            <width>44</width>
+            <height>38</height>
+            <align>right</align>
+            <aligny>center</aligny>
+            <font>FrameCornerPct</font>
+            <textcolor>white</textcolor>
+            <shadowcolor>44000000</shadowcolor>
+            <label>$INFO[ListItem.PercentPlayed,,%]</label>
+          </control>
+        </control>
+        <!-- Soft bottom vignette behind progress bar -->
+        <control type="image">
+          <left>0</left>
+          <top>0</top>
+          <width>420</width>
+          <height>236</height>
+          <texture diffuse="masks/flixscape-widget.png" colordiffuse="B80A0D14">frame/osd-bottom-scrim.png</texture>
+          <visible>$EXP[FrameResumeVisible] | [[$EXP[isTVShow] | $EXP[isSeason]] + !String.IsEmpty(ListItem.Property(WatchedProgress)) + !Integer.IsEqual(ListItem.Property(WatchedProgress),0)]</visible>
+        </control>
+        <!-- Bottom 5px frosted progress bar (Movies & Episodes) -->
+        <control type="progress">
+          <left>14</left>
+          <top>221</top>
+          <width>392</width>
+          <height>5</height>
+          <texturebg border="2" colordiffuse="4DFFFFFF">frame/resume-track.png</texturebg>
+          <midtexture border="2" colordiffuse="$VAR[FrameAccent]">frame/resume-track.png</midtexture>
+          <reveal>false</reveal>
+          <info>ListItem.PercentPlayed</info>
+          <visible>$EXP[FrameResumeVisible]</visible>
+        </control>
+        <!-- Bottom 5px frosted progress bar (TV Shows & Seasons) -->
+        <control type="progress">
+          <left>14</left>
+          <top>221</top>
+          <width>392</width>
+          <height>5</height>
+          <texturebg border="2" colordiffuse="4DFFFFFF">frame/resume-track.png</texturebg>
+          <midtexture border="2" colordiffuse="$VAR[FrameAccent]">frame/resume-track.png</midtexture>
+          <reveal>false</reveal>
+          <info>ListItem.Property(WatchedProgress)</info>
+          <visible>[$EXP[isTVShow] | $EXP[isSeason]] + !String.IsEmpty(ListItem.Property(WatchedProgress)) + !Integer.IsEqual(ListItem.Property(WatchedProgress),0)</visible>
+        </control>
         <include content="FrameCardFocusBorder">
           <param name="width" value="432" />
           <param name="height" value="248" />
@@ -93,7 +194,6 @@
       <control type="group">
         <width>276</width>
         <height>409</height>
-        <animation effect="zoom" start="100" end="104" center="138,204" time="120" tween="quadratic" easing="out" condition="$PARAM[focused] + Control.HasFocus($PARAM[list_id])">Conditional</animation>
         <control type="image">
           <height>409</height>
           <texture diffuse="masks/poster-big.png" background="true" fallback="frame/landscape-empty.png">$INFO[ListItem.Art(poster)]</texture>
@@ -110,45 +210,74 @@
           <visible>String.IsEmpty(ListItem.Art(poster))</visible>
         </control>
         <include>FrameWatchedMark</include>
+        <!-- Flush frosted-glass XX% corner tab (top-right) -->
         <control type="group">
-          <right>10</right>
-          <top>10</top>
-          <width>44</width>
-          <height>44</height>
+          <right>0</right>
+          <top>0</top>
+          <width>94</width>
+          <height>38</height>
           <visible>$EXP[FrameResumeVisible]</visible>
           <control type="image">
-            <width>44</width>
-            <height>44</height>
-            <texture>frame/circle-badge.png</texture>
+            <width>94</width>
+            <height>38</height>
+            <texture>frame/corner-tab-glass.png</texture>
+          </control>
+          <control type="image">
+            <left>24</left>
+            <top>14</top>
+            <width>10</width>
+            <height>10</height>
+            <texture colordiffuse="$VAR[FrameAccent]">frame/seek-marker.png</texture>
+            <visible>Integer.IsGreaterOrEqual(ListItem.PercentPlayed,10)</visible>
+          </control>
+          <control type="image">
+            <left>36</left>
+            <top>14</top>
+            <width>10</width>
+            <height>10</height>
+            <texture colordiffuse="$VAR[FrameAccent]">frame/seek-marker.png</texture>
+            <visible>Integer.IsLess(ListItem.PercentPlayed,10)</visible>
           </control>
           <control type="label">
+            <left>38</left>
+            <top>0</top>
             <width>44</width>
-            <height>44</height>
-            <align>center</align>
+            <height>38</height>
+            <align>right</align>
             <aligny>center</aligny>
-            <font>FrameBadge</font>
-            <textcolor>unfocused_text</textcolor>
+            <font>FrameCornerPct</font>
+            <textcolor>white</textcolor>
+            <shadowcolor>44000000</shadowcolor>
             <label>$INFO[ListItem.PercentPlayed,,%]</label>
           </control>
         </control>
+        <!-- Soft bottom vignette behind progress bar -->
+        <control type="image">
+          <left>0</left>
+          <top>0</top>
+          <width>276</width>
+          <height>408</height>
+          <texture diffuse="masks/poster-big.png" colordiffuse="B80A0D14">frame/osd-bottom-scrim.png</texture>
+          <visible>$EXP[FrameResumeVisible] | [[$EXP[isTVShow] | $EXP[isSeason]] + !String.IsEmpty(ListItem.Property(WatchedProgress)) + !Integer.IsEqual(ListItem.Property(WatchedProgress),0)]</visible>
+        </control>
         <control type="progress">
           <left>14</left>
-          <top>393</top>
+          <top>394</top>
           <width>248</width>
-          <height>6</height>
-          <texturebg border="2" colordiffuse="CC000000">frame/resume-track.png</texturebg>
-          <midtexture border="2,0" colordiffuse="$VAR[FrameAccent]">frame/resume-track.png</midtexture>
+          <height>5</height>
+          <texturebg border="2" colordiffuse="4DFFFFFF">frame/resume-track.png</texturebg>
+          <midtexture border="2" colordiffuse="$VAR[FrameAccent]">frame/resume-track.png</midtexture>
           <reveal>false</reveal>
           <info>ListItem.PercentPlayed</info>
           <visible>$EXP[FrameResumeVisible]</visible>
         </control>
         <control type="progress">
           <left>14</left>
-          <top>393</top>
+          <top>394</top>
           <width>248</width>
-          <height>6</height>
-          <texturebg border="2" colordiffuse="CC000000">frame/resume-track.png</texturebg>
-          <midtexture border="2,0" colordiffuse="$VAR[FrameAccent]">frame/resume-track.png</midtexture>
+          <height>5</height>
+          <texturebg border="2" colordiffuse="4DFFFFFF">frame/resume-track.png</texturebg>
+          <midtexture border="2" colordiffuse="$VAR[FrameAccent]">frame/resume-track.png</midtexture>
           <reveal>false</reveal>
           <info>ListItem.Property(WatchedProgress)</info>
           <visible>[$EXP[isTVShow] | $EXP[isSeason]] + !String.IsEmpty(ListItem.Property(WatchedProgress)) + !Integer.IsEqual(ListItem.Property(WatchedProgress),0)</visible>
@@ -190,6 +319,14 @@
       <width>1920</width>
       <height>1080</height>
       <visible>Control.HasFocus(9000) | ControlGroup(700).HasFocus</visible>
+      <animation type="Visible" reversible="false">
+        <effect type="slide" start="-36,0" end="0,0" time="180" tween="cubic" easing="out" />
+        <effect type="fade" start="0" end="100" time="180" tween="sine" easing="out" />
+      </animation>
+      <animation type="Hidden" reversible="false">
+        <effect type="slide" start="0,0" end="-24,0" time="130" tween="sine" easing="in" />
+        <effect type="fade" start="100" end="0" time="130" tween="sine" easing="in" />
+      </animation>
       <control type="image">
         <left>521</left>
         <width>1399</width>
@@ -208,22 +345,61 @@
         <height>1080</height>
         <texture colordiffuse="28FFFFFF">colors/white.png</texture>
       </control>
-      <control type="label">
-        <left>58</left>
-        <top>62</top>
-        <width>405</width>
-        <height>48</height>
-        <font>FrameProgress</font>
-        <aligny>center</aligny>
-        <textcolor>88FFFFFF</textcolor>
-        <label>F R A M E</label>
+      <!-- Option C: Architectural Bracket F R A M E Wordmark -->
+      <control type="group">
+        <left>56</left>
+        <top>46</top>
+        <width>284</width>
+        <height>74</height>
+        <!-- Top-left viewfinder bracket -->
+        <control type="image">
+          <left>0</left>
+          <top>0</top>
+          <width>26</width>
+          <height>3</height>
+          <texture colordiffuse="$VAR[FrameAccent]">colors/white.png</texture>
+        </control>
+        <control type="image">
+          <left>0</left>
+          <top>0</top>
+          <width>3</width>
+          <height>24</height>
+          <texture colordiffuse="$VAR[FrameAccent]">colors/white.png</texture>
+        </control>
+        <!-- Bold tracked F R A M E wordmark -->
+        <control type="label">
+          <left>12</left>
+          <top>11</top>
+          <width>260</width>
+          <height>52</height>
+          <font>FramePanelTitle</font>
+          <align>center</align>
+          <aligny>center</aligny>
+          <textcolor>white</textcolor>
+          <label>[B]F  R  A  M  E[/B]</label>
+        </control>
+        <!-- Bottom-right viewfinder bracket -->
+        <control type="image">
+          <right>0</right>
+          <bottom>0</bottom>
+          <width>26</width>
+          <height>3</height>
+          <texture colordiffuse="$VAR[FrameAccent]">colors/white.png</texture>
+        </control>
+        <control type="image">
+          <right>0</right>
+          <bottom>0</bottom>
+          <width>3</width>
+          <height>24</height>
+          <texture colordiffuse="$VAR[FrameAccent]">colors/white.png</texture>
+        </control>
       </control>
       <control type="image">
         <left>48</left>
-        <top>135</top>
+        <top>144</top>
         <width>405</width>
         <height>1</height>
-        <texture colordiffuse="14FFFFFF">colors/white.png</texture>
+        <texture colordiffuse="18FFFFFF">colors/white.png</texture>
       </control>
       <control type="image">
         <left>48</left>
@@ -235,44 +411,98 @@
     </control>
   </include>
   <variable name="FrameNavigationIcon">
-    <value condition="String.IsEqual(ListItem.Property(id),movies)">DefaultMovies.png</value>
-    <value condition="String.IsEqual(ListItem.Property(id),tvshows)">DefaultTVShows.png</value>
-    <value condition="String.IsEqual(ListItem.Property(id),addons)">DefaultAddon.png</value>
-    <value condition="String.IsEqual(ListItem.Property(id),music)">DefaultMusic.png</value>
-    <value condition="String.IsEqual(ListItem.Property(id),pictures)">DefaultPicture.png</value>
-    <value condition="String.IsEqual(ListItem.Property(id),favorites)">icons/favourites.png</value>
-    <value>DefaultFolder.png</value>
+    <value condition="String.IsEqual(ListItem.Property(id),movies)">frame/nav-movies.png</value>
+    <value condition="String.IsEqual(ListItem.Property(id),tvshows)">frame/nav-tv.png</value>
+    <value condition="String.IsEqual(ListItem.Property(id),addons)">frame/nav-addons.png</value>
+    <value condition="String.IsEqual(ListItem.Property(id),music)">frame/nav-music.png</value>
+    <value condition="String.IsEqual(ListItem.Property(id),favorites)">frame/nav-fav.png</value>
+    <value>frame/nav-home.png</value>
   </variable>
   <include name="FrameNavigationRow">
     <param name="focused">false</param>
-    <param name="foreground">80FFFFFF</param>
+    <param name="foreground">99FFFFFF</param>
     <definition>
+      <!-- Dynamic Accent Capsule Pill when focused -->
       <control type="image">
+        <left>0</left>
+        <top>9</top>
         <width>411</width>
-        <height>74</height>
-        <top>6</top>
-        <texture>frame/sidebar-pill.png</texture>
+        <height>68</height>
+        <texture border="22" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texture>
+        <visible>$PARAM[focused] + Control.HasFocus(9000)</visible>
+        <animation effect="fade" start="0" end="100" time="120" tween="sine" easing="out">Focus</animation>
+      </control>
+      <!-- Subtle Frosted Pill when section is active but focus is on Home -->
+      <control type="image">
+        <left>0</left>
+        <top>9</top>
+        <width>411</width>
+        <height>68</height>
+        <texture border="22" colordiffuse="18FFFFFF">masks/focus-long.png</texture>
+        <visible>$PARAM[focused] + !Control.HasFocus(9000)</visible>
+      </control>
+      <!-- Monochrome Icon: Dark on Accent Pill when focused -->
+      <control type="image">
+        <left>28</left>
+        <top>29</top>
+        <width>28</width>
+        <height>28</height>
+        <aspectratio>keep</aspectratio>
+        <texture colordiffuse="FF0A0D14">$VAR[FrameNavigationIcon]</texture>
         <visible>$PARAM[focused] + Control.HasFocus(9000)</visible>
       </control>
+      <!-- Monochrome Icon: Accent-tinted when active section (Sidebar unfocused) -->
+      <control type="image">
+        <left>28</left>
+        <top>29</top>
+        <width>28</width>
+        <height>28</height>
+        <aspectratio>keep</aspectratio>
+        <texture colordiffuse="$VAR[FrameAccent]">$VAR[FrameNavigationIcon]</texture>
+        <visible>$PARAM[focused] + !Control.HasFocus(9000)</visible>
+      </control>
+      <!-- Monochrome Icon: Soft white when unfocused -->
+      <control type="image">
+        <left>28</left>
+        <top>29</top>
+        <width>28</width>
+        <height>28</height>
+        <aspectratio>keep</aspectratio>
+        <texture colordiffuse="88FFFFFF">$VAR[FrameNavigationIcon]</texture>
+        <visible>!$PARAM[focused]</visible>
+      </control>
+      <!-- Label: Dark crisp text on Accent Pill when focused -->
       <control type="label">
-        <left>32</left>
-        <width>350</width>
+        <left>72</left>
+        <width>315</width>
+        <height>86</height>
+        <aligny>center</aligny>
+        <font>FrameNavLabel</font>
+        <textcolor>FF0A0D14</textcolor>
+        <label>$INFO[ListItem.Label]</label>
+        <visible>$PARAM[focused] + Control.HasFocus(9000)</visible>
+      </control>
+      <!-- Label: Crisp white when active section (Sidebar unfocused) -->
+      <control type="label">
+        <left>72</left>
+        <width>315</width>
+        <height>86</height>
+        <aligny>center</aligny>
+        <font>FrameNavLabel</font>
+        <textcolor>white</textcolor>
+        <label>$INFO[ListItem.Label]</label>
+        <visible>$PARAM[focused] + !Control.HasFocus(9000)</visible>
+      </control>
+      <!-- Label: Soft white when unfocused -->
+      <control type="label">
+        <left>72</left>
+        <width>315</width>
         <height>86</height>
         <aligny>center</aligny>
         <font>FrameNavLabel</font>
         <textcolor>$PARAM[foreground]</textcolor>
         <label>$INFO[ListItem.Label]</label>
-        <visible>!$PARAM[focused] | Control.HasFocus(9000)</visible>
-      </control>
-      <control type="label">
-        <left>32</left>
-        <width>350</width>
-        <height>86</height>
-        <aligny>center</aligny>
-        <font>FrameNavLabel</font>
-        <textcolor>99FFFFFF</textcolor>
-        <label>$INFO[ListItem.Label]</label>
-        <visible>$PARAM[focused] + !Control.HasFocus(9000)</visible>
+        <visible>!$PARAM[focused]</visible>
       </control>
     </definition>
   </include>
@@ -285,13 +515,15 @@
         <label />
         <visible>$PARAM[visible]</visible>
         <onclick>$PARAM[onclick]</onclick>
-        <texturefocus border="22" colordiffuse="FFF5F5F5">masks/focus-long.png</texturefocus>
+        <texturefocus border="22" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texturefocus>
         <texturenofocus />
         <radioposx>19</radioposx>
         <radioposy>19</radioposy>
         <radiowidth>46</radiowidth>
         <radioheight>46</radioheight>
         <textureradioonfocus colordiffuse="FF0A0D14">$PARAM[icon]</textureradioonfocus>
+        <animation effect="zoom" start="100" end="105" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+        <animation effect="zoom" start="105" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
         <textureradioofffocus colordiffuse="FF0A0D14">$PARAM[icon]</textureradioofffocus>
         <textureradioonnofocus colordiffuse="80FFFFFF">$PARAM[icon]</textureradioonnofocus>
         <textureradiooffnofocus colordiffuse="80FFFFFF">$PARAM[icon]</textureradiooffnofocus>
@@ -737,6 +969,8 @@
         <width>540</width>
         <height>376</height>
         <visible>[$PARAM[available]] + [Control.HasFocus($PARAM[button]) | Control.HasFocus($PARAM[id]) | String.IsEqual(Window(VideoOSD).Property(FrameTrackPicker),$PARAM[kind])]</visible>
+        <animation effect="fade" start="0" end="100" time="140" tween="sine" easing="out">Visible</animation>
+        <animation effect="fade" start="100" end="0" time="100" tween="sine" easing="out">Hidden</animation>
         <control type="label">
           <left>32</left>
           <top>24</top>
@@ -775,7 +1009,7 @@
           <height>280</height>
           <pagecontrol>$PARAM[id]99</pagecontrol>
           <orientation>vertical</orientation>
-          <scrolltime>100</scrolltime>
+          <scrolltime tween="cubic" easing="out">180</scrolltime>
           <onup>$PARAM[id]</onup>
           <ondown>$PARAM[id]</ondown>
           <onback>ClearProperty(FrameTrackPicker)</onback>
@@ -834,6 +1068,15 @@
         <width>$PARAM[width]</width>
         <height>$PARAM[height]</height>
         <visible>$PARAM[focused] + Control.HasFocus($PARAM[list_id])</visible>
+        <animation type="Visible" reversible="false">
+          <effect type="zoom" start="96.5" end="100" time="150" tween="sine" easing="inout" center="auto" />
+          <effect type="fade" start="20" end="100" time="150" tween="back" easing="out" />
+        </animation>
+        <animation effect="fade" start="100" end="0" time="90" tween="sine" easing="in">Hidden</animation>
+        <animation type="Conditional" reversible="false" condition="$PARAM[focused] + Control.HasFocus($PARAM[list_id]) + [Container($PARAM[list_id]).OnNext | Container($PARAM[list_id]).OnPrevious]">
+          <effect type="zoom" start="96.5" end="100" time="150" tween="sine" easing="inout" center="auto" />
+          <effect type="fade" start="20" end="100" time="150" tween="back" easing="out" />
+        </animation>
         <texture colordiffuse="$VAR[FrameAccent]" border="20" infill="false">$PARAM[mask]</texture>
         <left>-6</left>
         <top>-6</top>
@@ -868,7 +1111,6 @@
       <control type="group">
         <width>214</width>
         <height>350</height>
-        <animation effect="zoom" start="100" end="104" center="107,160" time="120" tween="quadratic" easing="out" condition="$PARAM[focused] + Control.HasFocus($PARAM[list_id])">Conditional</animation>
         <control type="image">
           <width>214</width>
           <height>321</height>
@@ -895,34 +1137,63 @@
           <visible>!$EXP[FrameSearchHasPoster]</visible>
         </control>
         <include>FrameWatchedMark</include>
+        <!-- Flush frosted-glass XX% corner tab (top-right) -->
         <control type="group">
-          <right>8</right>
-          <top>8</top>
-          <width>40</width>
-          <height>40</height>
+          <right>0</right>
+          <top>0</top>
+          <width>84</width>
+          <height>34</height>
           <visible>$EXP[FrameResumeVisible]</visible>
           <control type="image">
-            <width>40</width>
-            <height>40</height>
-            <texture>frame/circle-badge.png</texture>
+            <width>84</width>
+            <height>34</height>
+            <texture>frame/corner-tab-glass.png</texture>
+          </control>
+          <control type="image">
+            <left>20</left>
+            <top>12</top>
+            <width>10</width>
+            <height>10</height>
+            <texture colordiffuse="$VAR[FrameAccent]">frame/seek-marker.png</texture>
+            <visible>Integer.IsGreaterOrEqual(ListItem.PercentPlayed,10)</visible>
+          </control>
+          <control type="image">
+            <left>32</left>
+            <top>12</top>
+            <width>10</width>
+            <height>10</height>
+            <texture colordiffuse="$VAR[FrameAccent]">frame/seek-marker.png</texture>
+            <visible>Integer.IsLess(ListItem.PercentPlayed,10)</visible>
           </control>
           <control type="label">
+            <left>34</left>
+            <top>0</top>
             <width>40</width>
-            <height>40</height>
-            <align>center</align>
+            <height>34</height>
+            <align>right</align>
             <aligny>center</aligny>
-            <font>FrameBadge</font>
-            <textcolor>unfocused_text</textcolor>
+            <font>FrameCornerPct</font>
+            <textcolor>white</textcolor>
+            <shadowcolor>44000000</shadowcolor>
             <label>$INFO[ListItem.PercentPlayed,,%]</label>
           </control>
+        </control>
+        <!-- Soft bottom vignette behind progress bar -->
+        <control type="image">
+          <left>0</left>
+          <top>0</top>
+          <width>214</width>
+          <height>321</height>
+          <texture diffuse="masks/poster-big.png" colordiffuse="B80A0D14">frame/osd-bottom-scrim.png</texture>
+          <visible>$EXP[FrameResumeVisible] | [[$EXP[isTVShow] | $EXP[isSeason]] + !String.IsEmpty(ListItem.Property(WatchedProgress)) + !Integer.IsEqual(ListItem.Property(WatchedProgress),0)]</visible>
         </control>
         <control type="progress">
           <left>12</left>
           <top>307</top>
           <width>190</width>
           <height>5</height>
-          <texturebg border="2" colordiffuse="CC000000">frame/resume-track.png</texturebg>
-          <midtexture border="2,0" colordiffuse="$VAR[FrameAccent]">frame/resume-track.png</midtexture>
+          <texturebg border="2" colordiffuse="4DFFFFFF">frame/resume-track.png</texturebg>
+          <midtexture border="2" colordiffuse="$VAR[FrameAccent]">frame/resume-track.png</midtexture>
           <reveal>false</reveal>
           <info>ListItem.PercentPlayed</info>
           <visible>$EXP[FrameResumeVisible]</visible>
@@ -932,8 +1203,8 @@
           <top>307</top>
           <width>190</width>
           <height>5</height>
-          <texturebg border="2" colordiffuse="CC000000">frame/resume-track.png</texturebg>
-          <midtexture border="2,0" colordiffuse="$VAR[FrameAccent]">frame/resume-track.png</midtexture>
+          <texturebg border="2" colordiffuse="4DFFFFFF">frame/resume-track.png</texturebg>
+          <midtexture border="2" colordiffuse="$VAR[FrameAccent]">frame/resume-track.png</midtexture>
           <reveal>false</reveal>
           <info>ListItem.Property(WatchedProgress)</info>
           <visible>[$EXP[isTVShow] | $EXP[isSeason]] + !String.IsEmpty(ListItem.Property(WatchedProgress)) + !Integer.IsEqual(ListItem.Property(WatchedProgress),0)</visible>
@@ -968,6 +1239,7 @@
       <top>92</top>
       <width>581</width>
       <height>935</height>
+      <animation effect="fade" start="0" end="100" time="150" tween="sine" easing="out">Visible</animation>
       <visible>!String.IsEmpty(Window(Home).Property(nimbus.search.input)) + ControlGroup(2000).HasFocus + !String.IsEmpty(ListItem.Label) + !String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true) + !Container(19011).IsUpdating + !Container(19012).IsUpdating</visible>
       <control type="image">
         <texture>frame/search-card-bg.png</texture>
@@ -1030,12 +1302,12 @@
         <height>38</height>
         <orientation>horizontal</orientation>
         <itemgap>7</itemgap>
-        <visible>ControlGroup(2000).HasFocus + !Skin.HasSetting(Disable.AutoInfoRatings) + !$EXP[FrameRatingCurrent]</visible>
+        <visible>ControlGroup(2000).HasFocus + !Skin.HasSetting(Disable.AutoInfoRatings) + !String.IsEmpty(Skin.String(mdblist_api_key)) + $EXP[FrameRatingPending] + !$EXP[FrameRatingCurrent]</visible>
         <control type="image">
           <width>116</width>
           <height>38</height>
           <texture border="16" colordiffuse="22FFFFFF">masks/focus-long.png</texture>
-          <animation type="Conditional" condition="ControlGroup(2000).HasFocus + !$EXP[FrameRatingCurrent]" pulse="true">
+          <animation type="Conditional" condition="ControlGroup(2000).HasFocus + $EXP[FrameRatingPending] + !$EXP[FrameRatingCurrent]" pulse="true">
             <effect type="fade" start="45" end="95" time="900" delay="0" tween="sine" easing="inout" />
           </animation>
         </control>
@@ -1043,7 +1315,7 @@
           <width>116</width>
           <height>38</height>
           <texture border="16" colordiffuse="22FFFFFF">masks/focus-long.png</texture>
-          <animation type="Conditional" condition="ControlGroup(2000).HasFocus + !$EXP[FrameRatingCurrent]" pulse="true">
+          <animation type="Conditional" condition="ControlGroup(2000).HasFocus + $EXP[FrameRatingPending] + !$EXP[FrameRatingCurrent]" pulse="true">
             <effect type="fade" start="45" end="95" time="900" delay="160" tween="sine" easing="inout" />
           </animation>
         </control>
@@ -1052,8 +1324,8 @@
         <left>38</left>
         <top>372</top>
         <width>505</width>
-        <height>44</height>
-        <visible>ControlGroup(2000).HasFocus + !Skin.HasSetting(Disable.AutoInfoRatings) + $EXP[FrameHasRatings] + $EXP[FrameRatingCurrent]</visible>
+        <height>86</height>
+        <visible>ControlGroup(2000).HasFocus + !Skin.HasSetting(Disable.AutoInfoRatings) + !String.IsEmpty(Skin.String(mdblist_api_key)) + $EXP[FrameHasRatings] + $EXP[FrameRatingCurrent]</visible>
         <include>FrameSearchRatings</include>
       </control>
       <control type="image">
@@ -1062,12 +1334,14 @@
         <width>505</width>
         <height>1</height>
         <texture colordiffuse="18FFFFFF">colors/white.png</texture>
+        <animation effect="slide" start="0,0" end="0,44" time="120" tween="sine" easing="out" condition="ControlGroup(2000).HasFocus + !Skin.HasSetting(Disable.AutoInfoRatings) + !String.IsEmpty(Skin.String(mdblist_api_key)) + $EXP[FrameHasRatings] + $EXP[FrameRatingCurrent] + [$EXP[FrameRatingSlot5Visible] | $EXP[FrameRatingSlot6Visible]]">Conditional</animation>
       </control>
       <control type="grouplist">
         <left>38</left>
         <top>448</top>
         <width>505</width>
-        <height>420</height>
+        <height>380</height>
+        <animation effect="slide" start="0,0" end="0,44" time="120" tween="sine" easing="out" condition="ControlGroup(2000).HasFocus + !Skin.HasSetting(Disable.AutoInfoRatings) + !String.IsEmpty(Skin.String(mdblist_api_key)) + $EXP[FrameHasRatings] + $EXP[FrameRatingCurrent] + [$EXP[FrameRatingSlot5Visible] | $EXP[FrameRatingSlot6Visible]]">Conditional</animation>
         <orientation>vertical</orientation>
         <itemgap>9</itemgap>
         <control type="group">
@@ -1090,6 +1364,7 @@
   <expression name="FrameHomeLoading">[String.IsEqual(Container(9000).ListItem.Property(id),movies) + Container(19011).IsUpdating + !Integer.IsGreater(Container(19011).NumItems,0)] | [String.IsEqual(Container(9000).ListItem.Property(id),tvshows) + Container(22011).IsUpdating + !Integer.IsGreater(Container(22011).NumItems,0)] | [String.IsEqual(Container(9000).ListItem.Property(id),custom1) + Container(23011).IsUpdating + !Integer.IsGreater(Container(23011).NumItems,0)] | [String.IsEqual(Container(9000).ListItem.Property(id),custom2) + Container(24011).IsUpdating + !Integer.IsGreater(Container(24011).NumItems,0)] | [String.IsEqual(Container(9000).ListItem.Property(id),custom3) + Container(25011).IsUpdating + !Integer.IsGreater(Container(25011).NumItems,0)]</expression>
   <expression name="FrameFeatureVisible">!Player.HasMedia + !String.IsEqual(Skin.String(HomeArtworkChoice),2) + [[ControlGroup(2000).HasFocus + !String.IsEmpty(ListItem.Label)] | [String.IsEqual(Container(9000).ListItem.Property(id),movies) + !String.IsEmpty(Container(19011).ListItem.Label)] | [String.IsEqual(Container(9000).ListItem.Property(id),tvshows) + !String.IsEmpty(Container(22011).ListItem.Label)] | [String.IsEqual(Container(9000).ListItem.Property(id),custom1) + !String.IsEmpty(Container(23011).ListItem.Label)] | [String.IsEqual(Container(9000).ListItem.Property(id),custom2) + !String.IsEmpty(Container(24011).ListItem.Label)] | [String.IsEqual(Container(9000).ListItem.Property(id),custom3) + !String.IsEmpty(Container(25011).ListItem.Label)]]</expression>
   <expression name="FrameRatingCurrent">!String.IsEmpty(Window(Home).Property(nimbus.frameRatingPath)) + String.IsEqual(Window(Home).Property(nimbus.frameRatingPath),ListItem.FilenameAndPath) + String.IsEqual(Window(Home).Property(nimbus.frameRatingLabel),ListItem.Label) + String.IsEqual(Window(Home).Property(nimbus.frameRatingYear),ListItem.Year)</expression>
+  <expression name="FrameRatingPending">!String.IsEmpty(Window(Home).Property(nimbus.frameRatingPendingPath)) + String.IsEqual(Window(Home).Property(nimbus.frameRatingPendingPath),ListItem.FilenameAndPath) + String.IsEqual(Window(Home).Property(nimbus.frameRatingPendingLabel),ListItem.Label) + String.IsEqual(Window(Home).Property(nimbus.frameRatingPendingYear),ListItem.Year)</expression>
   <variable name="FrameFeatureArt">
     <value condition="ControlGroup(2000).HasFocus + [[String.IsEqual(Skin.String(HomeArtworkChoice),1) + String.IsEqual(Skin.String(HomeLandscapeFanart),0)] | [$EXP[isEpisode] + String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),2)]] + !String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
     <value condition="ControlGroup(2000).HasFocus + !String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
@@ -1309,8 +1584,8 @@
           <textoffsetx>14</textoffsetx>
           <font>FrameOSDPill</font>
           <textcolor>F2FFFFFF</textcolor>
-          <texturenofocus border="13">frame/osd-pill-bg.png</texturenofocus>
-          <texturefocus border="13">frame/osd-pill-bg.png</texturefocus>
+          <texturenofocus border="12">frame/osd-pill-bg.png</texturenofocus>
+          <texturefocus border="12">frame/osd-pill-bg.png</texturefocus>
           <label>$VAR[FrameOSDResPill]</label>
           <visible>!String.IsEmpty(VideoPlayer.VideoResolution)</visible>
         </control>
@@ -1337,8 +1612,8 @@
           <textoffsetx>14</textoffsetx>
           <font>FrameOSDPill</font>
           <textcolor>F2FFFFFF</textcolor>
-          <texturenofocus border="13">frame/osd-pill-bg.png</texturenofocus>
-          <texturefocus border="13">frame/osd-pill-bg.png</texturefocus>
+          <texturenofocus border="12">frame/osd-pill-bg.png</texturenofocus>
+          <texturefocus border="12">frame/osd-pill-bg.png</texturefocus>
           <label>$VAR[FrameOSDAudioPill]</label>
           <visible>!String.IsEmpty(VideoPlayer.AudioCodec)</visible>
         </control>
@@ -1451,8 +1726,8 @@
           <description>$LOCALIZE[292]</description>
           <texturefocus>frame/audio-focus.png</texturefocus>
           <texturenofocus>frame/audio.png</texturenofocus>
-          <animation effect="zoom" start="100" end="102" center="auto" time="100" tween="sine" easing="out">Focus</animation>
-          <animation effect="zoom" start="102" end="100" center="auto" time="100" tween="sine" easing="out">UnFocus</animation>
+          <animation effect="zoom" start="100" end="106" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+          <animation effect="zoom" start="106" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
           <onclick condition="Integer.IsGreater(VideoPlayer.AudioStreamCount,0)">SetProperty(FrameTrackPicker,audio)</onclick>
           <onclick condition="Integer.IsGreater(VideoPlayer.AudioStreamCount,0)">SetFocus(8708)</onclick>
         </control>
@@ -1470,8 +1745,8 @@
           <description>$LOCALIZE[287]</description>
           <texturefocus>frame/subtitles-focus.png</texturefocus>
           <texturenofocus>frame/subtitles.png</texturenofocus>
-          <animation effect="zoom" start="100" end="102" center="auto" time="100" tween="sine" easing="out">Focus</animation>
-          <animation effect="zoom" start="102" end="100" center="auto" time="100" tween="sine" easing="out">UnFocus</animation>
+          <animation effect="zoom" start="100" end="106" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+          <animation effect="zoom" start="106" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
           <onclick condition="VideoPlayer.HasSubtitles">SetProperty(FrameTrackPicker,subtitle)</onclick>
           <onclick condition="VideoPlayer.HasSubtitles">SetFocus(8709)</onclick>
         </control>
@@ -1487,8 +1762,8 @@
           <description>$LOCALIZE[5]</description>
           <texturefocus>frame/settings-focus.png</texturefocus>
           <texturenofocus>frame/settings.png</texturenofocus>
-          <animation effect="zoom" start="100" end="102" center="auto" time="100" tween="sine" easing="out">Focus</animation>
-          <animation effect="zoom" start="102" end="100" center="auto" time="100" tween="sine" easing="out">UnFocus</animation>
+          <animation effect="zoom" start="100" end="106" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+          <animation effect="zoom" start="106" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
         </control>
       </control>
     </control>

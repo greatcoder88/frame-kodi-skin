@@ -1,0 +1,415 @@
+<?xml version='1.0' encoding='utf-8'?>
+<window>
+  <defaultcontrol always="true">20001</defaultcontrol>
+  <controls>
+    <!-- Solid deep base background -->
+    <control type="image">
+      <width>100%</width>
+      <height>100%</height>
+      <depth>DepthBackground</depth>
+      <texture colordiffuse="background">colors/white.png</texture>
+    </control>
+
+    <!-- Hidden Kodi built-in action buttons (Refresh=6, Play=8, Art=10, Trailer=11) -->
+    <control type="button" id="6">
+      <left>-2000</left>
+      <top>-2000</top>
+      <width>1</width>
+      <height>1</height>
+      <texturefocus />
+      <texturenofocus />
+    </control>
+    <control type="button" id="8">
+      <left>-2000</left>
+      <top>-2000</top>
+      <width>1</width>
+      <height>1</height>
+      <texturefocus />
+      <texturenofocus />
+    </control>
+    <control type="button" id="10">
+      <left>-2000</left>
+      <top>-2000</top>
+      <width>1</width>
+      <height>1</height>
+      <texturefocus />
+      <texturenofocus />
+    </control>
+    <control type="button" id="11">
+      <left>-2000</left>
+      <top>-2000</top>
+      <width>1</width>
+      <height>1</height>
+      <visible>!String.IsEmpty(ListItem.Trailer)</visible>
+      <texturefocus />
+      <texturenofocus />
+    </control>
+
+    <!-- Main Animated Info Window Group -->
+    <control type="group">
+      <animation type="WindowOpen" reversible="false">
+        <effect type="zoom" start="96" end="100" center="50%,50%" time="220" tween="cubic" easing="out" />
+        <effect type="fade" start="0" end="100" time="220" tween="sine" easing="out" />
+      </animation>
+      <animation type="WindowClose" reversible="false">
+        <effect type="zoom" start="100" end="97" center="50%,50%" time="150" tween="sine" easing="in" />
+        <effect type="fade" start="100" end="0" time="150" tween="sine" easing="in" />
+      </animation>
+      <animation effect="fade" start="100" end="0" time="180" condition="Window.IsActive(DialogSelect.xml) | Window.IsActive(FileBrowser.xml)">Conditional</animation>
+
+      <!-- Full-bleed Fanart Backdrop + Cinematic Dark Scrims -->
+      <control type="image">
+        <include>FullScreenDimensions</include>
+        <aspectratio>scale</aspectratio>
+        <fadetime>300</fadetime>
+        <texture background="true" fallback="$VAR[NimbusCustomBackgroundImage]">$INFO[ListItem.Art(fanart)]</texture>
+      </control>
+      <control type="image">
+        <include>FullScreenDimensions</include>
+        <texture colordiffuse="C80A0D14">colors/white.png</texture>
+      </control>
+      <control type="image">
+        <left>0</left>
+        <bottom>0</bottom>
+        <width>1920</width>
+        <height>560</height>
+        <texture colordiffuse="E60A0D14">frame/osd-bottom-scrim.png</texture>
+      </control>
+
+      <!-- TOP HERO: Left Metadata & Plot -->
+      <control type="group">
+        <left>84</left>
+        <top>64</top>
+        <width>1260</width>
+        <height>460</height>
+
+        <control type="grouplist">
+          <left>0</left>
+          <top>0</top>
+          <width>1260</width>
+          <height>455</height>
+          <orientation>vertical</orientation>
+          <itemgap>14</itemgap>
+
+          <!-- ClearLogo (when available & enabled) -->
+          <control type="image">
+            <width>560</width>
+            <height>126</height>
+            <aspectratio align="left" aligny="center">keep</aspectratio>
+            <fadetime>160</fadetime>
+            <texture background="true">$VAR[ClearlogoVar]</texture>
+            <visible>!String.IsEmpty(ListItem.Art(clearlogo)) + Skin.HasSetting(Enable.Clearlogo)</visible>
+          </control>
+
+          <!-- Bold Title Fallback -->
+          <control type="textbox" id="8982">
+            <width>1220</width>
+            <height max="130">auto</height>
+            <font>FrameHeroTitle</font>
+            <textcolor>unfocused_text</textcolor>
+            <align>left</align>
+            <label>[B]$VAR[DialogInfoTitle][/B]</label>
+            <visible>String.IsEmpty(ListItem.Art(clearlogo)) | !Skin.HasSetting(Enable.Clearlogo)</visible>
+          </control>
+
+          <!-- Primary Metadata Line: Year • Duration • MPAA • Genre -->
+          <control type="label">
+            <width>1220</width>
+            <height>34</height>
+            <font>FrameTVLabel</font>
+            <textcolor>grey</textcolor>
+            <align>left</align>
+            <aligny>center</aligny>
+            <label>$INFO[ListItem.Year]$INFO[ListItem.Duration,  •  , min]$INFO[ListItem.Mpaa,  •  ]$INFO[ListItem.Genre,  •  ]</label>
+            <visible>!String.IsEmpty(ListItem.Year) | !String.IsEmpty(ListItem.Genre)</visible>
+          </control>
+
+          <!-- Ratings Row -->
+          <include condition="!String.IsEmpty(Skin.String(valid_api_key))" content="HorizontalRatings">
+            <param name="align" value="left" />
+          </include>
+
+          <!-- Tagline -->
+          <control type="label">
+            <width>1220</width>
+            <height>32</height>
+            <font>FrameMetadata</font>
+            <textcolor>$VAR[FrameAccent]</textcolor>
+            <align>left</align>
+            <aligny>center</aligny>
+            <label>$INFO[ListItem.TagLine]</label>
+            <visible>!String.IsEmpty(ListItem.TagLine)</visible>
+          </control>
+
+          <!-- Plot Summary -->
+          <control type="textbox">
+            <width>1220</width>
+            <height max="168">auto</height>
+            <font>FrameHeroSynopsis</font>
+            <textcolor>unfocused_text</textcolor>
+            <align>left</align>
+            <label>$INFO[ListItem.Plot]</label>
+            <autoscroll delay="8000" time="4000" repeat="8000">true</autoscroll>
+            <visible>!String.IsEmpty(ListItem.Plot)</visible>
+          </control>
+
+          <!-- Compact Credits Line: Director • Studio -->
+          <control type="label">
+            <width>1220</width>
+            <height>30</height>
+            <font>FrameMetadata</font>
+            <textcolor>grey</textcolor>
+            <align>left</align>
+            <aligny>center</aligny>
+            <label>$INFO[ListItem.Director,$LOCALIZE[20339]: ]$INFO[ListItem.Studio,   •   ]</label>
+            <visible>!String.IsEmpty(ListItem.Director) | !String.IsEmpty(ListItem.Studio)</visible>
+          </control>
+        </control>
+      </control>
+
+      <!-- TOP HERO: Floating Rounded Poster Card (Right) -->
+      <control type="group">
+        <right>84</right>
+        <top>68</top>
+        <width>360</width>
+        <height>540</height>
+        <control type="image">
+          <width>360</width>
+          <height>540</height>
+          <texture diffuse="masks/poster-big.png" colordiffuse="18FFFFFF">colors/white.png</texture>
+        </control>
+        <control type="image">
+          <width>360</width>
+          <height>540</height>
+          <aspectratio scalediffuse="false">scale</aspectratio>
+          <fadetime>180</fadetime>
+          <texture background="true" diffuse="masks/poster-big.png" fallback="frame/landscape-empty.png">$VAR[FlixPosterVar]</texture>
+          <bordersize>1</bordersize>
+          <bordertexture colordiffuse="38FFFFFF" border="20" infill="false">masks/poster-big-border.png</bordertexture>
+        </control>
+      </control>
+
+      <!-- HORIZONTAL ACTION PILL BAR (Default Focus = Play) -->
+      <control type="grouplist" id="20000">
+        <left>84</left>
+        <top>546</top>
+        <width>1260</width>
+        <height>72</height>
+        <orientation>horizontal</orientation>
+        <itemgap>18</itemgap>
+        <ondown condition="Integer.IsGreater(Container(50).NumItems,0)">50</ondown>
+        <onup>20000</onup>
+        <onback>back</onback>
+
+        <!-- Play / Browse Button -->
+        <control type="button" id="20001">
+          <width>240</width>
+          <height>64</height>
+          <align>center</align>
+          <aligny>center</aligny>
+          <font>FrameTVLabel</font>
+          <textcolor>unfocused_text</textcolor>
+          <focusedcolor>$VAR[FocusedTextColorVar]</focusedcolor>
+          <texturefocus border="22" colordiffuse="$VAR[FocusColorTheme]">masks/focus-long.png</texturefocus>
+          <texturenofocus border="22" colordiffuse="2EFFFFFF">masks/focus-long.png</texturenofocus>
+          <animation effect="zoom" start="100" end="104" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+          <animation effect="zoom" start="104" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
+          <label>$VAR[VideoInfoPlayButtonLabelVar]</label>
+          <onclick>SendClick(8)</onclick>
+        </control>
+
+        <!-- Trailer Button -->
+        <control type="button" id="20002">
+          <width>220</width>
+          <height>64</height>
+          <align>center</align>
+          <aligny>center</aligny>
+          <font>FrameTVLabel</font>
+          <textcolor>unfocused_text</textcolor>
+          <focusedcolor>$VAR[FocusedTextColorVar]</focusedcolor>
+          <texturefocus border="22" colordiffuse="$VAR[FocusColorTheme]">masks/focus-long.png</texturefocus>
+          <texturenofocus border="22" colordiffuse="26FFFFFF">masks/focus-long.png</texturenofocus>
+          <animation effect="zoom" start="100" end="104" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+          <animation effect="zoom" start="104" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
+          <label>$LOCALIZE[20410]</label>
+          <onclick>$VAR[AutoplayTrailerSource]</onclick>
+          <onclick>Dialog.Close(all)</onclick>
+          <visible>$EXP[isMovie] | $EXP[isTVShow]</visible>
+        </control>
+
+        <!-- Choose Art Button -->
+        <control type="button" id="20003">
+          <width>190</width>
+          <height>64</height>
+          <align>center</align>
+          <aligny>center</aligny>
+          <font>FrameTVLabel</font>
+          <textcolor>unfocused_text</textcolor>
+          <focusedcolor>$VAR[FocusedTextColorVar]</focusedcolor>
+          <texturefocus border="22" colordiffuse="$VAR[FocusColorTheme]">masks/focus-long.png</texturefocus>
+          <texturenofocus border="22" colordiffuse="26FFFFFF">masks/focus-long.png</texturenofocus>
+          <animation effect="zoom" start="100" end="104" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+          <animation effect="zoom" start="104" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
+          <label>Art</label>
+          <onclick>SendClick(10)</onclick>
+        </control>
+
+        <!-- Refresh Metadata Button -->
+        <control type="button" id="20004">
+          <width>210</width>
+          <height>64</height>
+          <align>center</align>
+          <aligny>center</aligny>
+          <font>FrameTVLabel</font>
+          <textcolor>unfocused_text</textcolor>
+          <focusedcolor>$VAR[FocusedTextColorVar]</focusedcolor>
+          <texturefocus border="22" colordiffuse="$VAR[FocusColorTheme]">masks/focus-long.png</texturefocus>
+          <texturenofocus border="22" colordiffuse="26FFFFFF">masks/focus-long.png</texturenofocus>
+          <animation effect="zoom" start="100" end="104" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+          <animation effect="zoom" start="104" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
+          <label>$LOCALIZE[184]</label>
+          <onclick>SendClick(6)</onclick>
+        </control>
+      </control>
+
+      <!-- HORIZONTAL CAST ROW (Bottom Strip) -->
+      <control type="group">
+        <left>84</left>
+        <top>648</top>
+        <width>1752</width>
+        <height>380</height>
+        <visible>Integer.IsGreater(Container(50).NumItems,0)</visible>
+        <animation effect="fade" start="0" end="100" time="180" tween="sine" easing="out">Visible</animation>
+
+        <control type="label">
+          <left>0</left>
+          <top>0</top>
+          <width>400</width>
+          <height>42</height>
+          <font>FramePanelTitle</font>
+          <textcolor>unfocused_text</textcolor>
+          <aligny>center</aligny>
+          <label>$LOCALIZE[206]</label>
+        </control>
+
+        <control type="fixedlist" id="50">
+          <left>-6</left>
+          <top>52</top>
+          <width>1764</width>
+          <height>320</height>
+          <orientation>horizontal</orientation>
+          <movement>7</movement>
+          <scrolltime tween="quadratic" easing="out">280</scrolltime>
+          <onup>20000</onup>
+          <onback>20000</onback>
+          <onleft>50</onleft>
+          <onright>50</onright>
+          <onclick condition="System.AddonIsEnabled(script.embuary.info) + !$EXP[isSet]">RunScript(script.embuary.info,call=person,query='$ESCINFO[Container(50).ListItem.Label]')</onclick>
+
+          <itemlayout width="212" height="316">
+            <control type="group">
+              <left>6</left>
+              <top>6</top>
+              <width>184</width>
+              <height>304</height>
+              <control type="image">
+                <width>184</width>
+                <height>232</height>
+                <texture diffuse="masks/poster-big.png" colordiffuse="18FFFFFF">colors/white.png</texture>
+              </control>
+              <control type="image">
+                <width>184</width>
+                <height>232</height>
+                <aspectratio aligny="top" scalediffuse="false">scale</aspectratio>
+                <texture background="true" diffuse="masks/poster-big.png" fallback="DefaultActor.png">$INFO[ListItem.Art(thumb)]</texture>
+              </control>
+              <control type="label">
+                <left>2</left>
+                <top>240</top>
+                <width>180</width>
+                <height>28</height>
+                <font>FrameMetadata</font>
+                <textcolor>unfocused_text</textcolor>
+                <align>left</align>
+                <aligny>center</aligny>
+                <label>$INFO[ListItem.Label]</label>
+              </control>
+              <control type="label">
+                <left>2</left>
+                <top>268</top>
+                <width>180</width>
+                <height>24</height>
+                <font>FrameShortcut</font>
+                <textcolor>grey</textcolor>
+                <align>left</align>
+                <aligny>center</aligny>
+                <label>$INFO[ListItem.Label2]</label>
+              </control>
+            </control>
+          </itemlayout>
+
+          <focusedlayout width="212" height="316">
+            <control type="group">
+              <left>6</left>
+              <top>6</top>
+              <width>184</width>
+              <height>304</height>
+              <control type="image">
+                <width>184</width>
+                <height>232</height>
+                <texture diffuse="masks/poster-big.png" colordiffuse="18FFFFFF">colors/white.png</texture>
+              </control>
+              <control type="image">
+                <width>184</width>
+                <height>232</height>
+                <aspectratio aligny="top" scalediffuse="false">scale</aspectratio>
+                <texture background="true" diffuse="masks/poster-big.png" fallback="DefaultActor.png">$INFO[ListItem.Art(thumb)]</texture>
+              </control>
+              <!-- Crisp AF3-style Focus Border -->
+              <control type="image">
+                <left>-6</left>
+                <top>-6</top>
+                <width>196</width>
+                <height>244</height>
+                <visible>Control.HasFocus(50)</visible>
+                <animation type="Visible" reversible="false">
+                  <effect type="zoom" start="96.5" end="100" time="150" tween="sine" easing="inout" center="auto" />
+                  <effect type="fade" start="20" end="100" time="150" tween="back" easing="out" />
+                </animation>
+                <animation type="Conditional" reversible="false" condition="Control.HasFocus(50) + [Container(50).OnNext | Container(50).OnPrevious]">
+                  <effect type="zoom" start="96.5" end="100" time="150" tween="sine" easing="inout" center="auto" />
+                  <effect type="fade" start="20" end="100" time="150" tween="back" easing="out" />
+                </animation>
+                <texture colordiffuse="$VAR[FrameAccent]" border="20" infill="false">frame/focus-poster.png</texture>
+              </control>
+              <control type="label">
+                <left>2</left>
+                <top>240</top>
+                <width>180</width>
+                <height>28</height>
+                <font>FrameMetadata</font>
+                <textcolor>white</textcolor>
+                <align>left</align>
+                <aligny>center</aligny>
+                <scroll>true</scroll>
+                <label>$INFO[ListItem.Label]</label>
+              </control>
+              <control type="label">
+                <left>2</left>
+                <top>268</top>
+                <width>180</width>
+                <height>24</height>
+                <font>FrameShortcut</font>
+                <textcolor>$VAR[FrameAccent]</textcolor>
+                <align>left</align>
+                <aligny>center</aligny>
+                <scroll>true</scroll>
+                <label>$INFO[ListItem.Label2]</label>
+              </control>
+            </control>
+          </focusedlayout>
+        </control>
+      </control>
+    </control>
+  </controls>
+</window>

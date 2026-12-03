@@ -240,7 +240,7 @@
         <right>99</right>
         <width>194</width>
         <height>153</height>
-        <fadetime>0</fadetime>
+        <fadetime>160</fadetime>
         <aspectratio align="right" aligny="top">keep</aspectratio>
         <texture>$INFO[$PARAM[infolabel_prefix]VideoPlayer.Studio,resource://resource.images.studios.coloured/,.png]</texture>
         <visible>!Skin.HasSetting(Disable.OSDStudiologo)</visible>

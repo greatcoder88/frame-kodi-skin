@@ -235,9 +235,15 @@ class SPaths:
         else:
             self.remove_spath(terms[choice - 1])
 
-    def re_search(self, search_term=None):
+    def re_search(self, search_term=None, history_index=None):
+        if history_index:
+            search_term = self.home_window.getProperty(
+                f"nimbus.search.history.{history_index}"
+            )
         if not search_term:
             search_term = xbmc.getInfoLabel("ListItem.Label")
+        if not search_term or not search_term.strip():
+            return
         self.search_input(search_term, True)
         xbmc.sleep(100)
         xbmc.executebuiltin("SetFocus(2000)")

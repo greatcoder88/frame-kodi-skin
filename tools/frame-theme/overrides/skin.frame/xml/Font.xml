@@ -312,6 +312,11 @@
       <size>16</size>
     </font>
     <font>
+      <name>FrameCornerPct</name>
+      <filename>Inter-SemiBold.ttf</filename>
+      <size>20</size>
+    </font>
+    <font>
       <name>FramePanelTitle</name>
       <filename>Inter-SemiBold.ttf</filename>
       <size>34</size>
@@ -649,6 +654,11 @@
       <name>FrameBadge</name>
       <filename>arial.ttf</filename>
       <size>16</size>
+    </font>
+    <font>
+      <name>FrameCornerPct</name>
+      <filename>arial.ttf</filename>
+      <size>20</size>
     </font>
     <font>
       <name>FramePanelTitle</name>

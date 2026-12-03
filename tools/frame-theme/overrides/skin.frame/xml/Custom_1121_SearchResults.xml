@@ -28,6 +28,8 @@
         <width>1170</width>
         <height>76</height>
         <control type="button" id="8090">
+          <animation effect="zoom" start="100" end="102" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+          <animation effect="zoom" start="102" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
           <width>1170</width>
           <height>76</height>
           <texturenofocus>frame/search-pill.png</texturenofocus>
@@ -51,6 +53,16 @@
           <height>30</height>
           <aspectratio>keep</aspectratio>
           <texture colordiffuse="99FFFFFF">frame/sidebar-search.png</texture>
+          <visible>!Control.HasFocus(8090)</visible>
+        </control>
+        <control type="image">
+          <left>28</left>
+          <top>23</top>
+          <width>30</width>
+          <height>30</height>
+          <aspectratio>keep</aspectratio>
+          <texture colordiffuse="$VAR[FrameAccent]">frame/sidebar-search.png</texture>
+          <visible>Control.HasFocus(8090)</visible>
         </control>
       </control>
       <!-- RECENT SEARCHES HORIZONTAL PILL STRIP -->
@@ -80,115 +92,129 @@
           <ondown condition="!String.IsEmpty(Window(Home).Property(nimbus.search.input))">2000</ondown>
           <onback>8090</onback>
           <control type="button" id="8091">
+            <animation effect="zoom" start="100" end="104" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+            <animation effect="zoom" start="104" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
             <width>auto</width>
             <height>38</height>
             <font>FrameProgress</font>
             <textcolor>CCFFFFFF</textcolor>
             <focusedcolor>FF0A0D14</focusedcolor>
             <texturenofocus border="16" colordiffuse="24FFFFFF">masks/focus-long.png</texturenofocus>
-            <texturefocus border="16" colordiffuse="FFF5F5F5">masks/focus-long.png</texturefocus>
+            <texturefocus border="16" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texturefocus>
             <textoffsetx>16</textoffsetx>
             <aligny>center</aligny>
             <label>$INFO[Window(home).Property(nimbus.search.history.1)]</label>
-            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;term=$INFO[Window(home).Property(nimbus.search.history.1)])</onclick>
+            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;index=1)</onclick>
             <visible>!String.IsEmpty(Window(home).Property(nimbus.search.history.1))</visible>
             <onup>8090</onup>
             <ondown>2000</ondown>
             <onback>8090</onback>
           </control>
           <control type="button" id="8092">
+            <animation effect="zoom" start="100" end="104" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+            <animation effect="zoom" start="104" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
             <width>auto</width>
             <height>38</height>
             <font>FrameProgress</font>
             <textcolor>CCFFFFFF</textcolor>
             <focusedcolor>FF0A0D14</focusedcolor>
             <texturenofocus border="16" colordiffuse="24FFFFFF">masks/focus-long.png</texturenofocus>
-            <texturefocus border="16" colordiffuse="FFF5F5F5">masks/focus-long.png</texturefocus>
+            <texturefocus border="16" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texturefocus>
             <textoffsetx>16</textoffsetx>
             <aligny>center</aligny>
             <label>$INFO[Window(home).Property(nimbus.search.history.2)]</label>
-            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;term=$INFO[Window(home).Property(nimbus.search.history.2)])</onclick>
+            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;index=2)</onclick>
             <visible>!String.IsEmpty(Window(home).Property(nimbus.search.history.2))</visible>
             <onup>8090</onup>
             <ondown>2000</ondown>
             <onback>8090</onback>
           </control>
           <control type="button" id="8093">
+            <animation effect="zoom" start="100" end="104" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+            <animation effect="zoom" start="104" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
             <width>auto</width>
             <height>38</height>
             <font>FrameProgress</font>
             <textcolor>CCFFFFFF</textcolor>
             <focusedcolor>FF0A0D14</focusedcolor>
             <texturenofocus border="16" colordiffuse="24FFFFFF">masks/focus-long.png</texturenofocus>
-            <texturefocus border="16" colordiffuse="FFF5F5F5">masks/focus-long.png</texturefocus>
+            <texturefocus border="16" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texturefocus>
             <textoffsetx>16</textoffsetx>
             <aligny>center</aligny>
             <label>$INFO[Window(home).Property(nimbus.search.history.3)]</label>
-            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;term=$INFO[Window(home).Property(nimbus.search.history.3)])</onclick>
+            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;index=3)</onclick>
             <visible>!String.IsEmpty(Window(home).Property(nimbus.search.history.3))</visible>
             <onup>8090</onup>
             <ondown>2000</ondown>
             <onback>8090</onback>
           </control>
           <control type="button" id="8094">
+            <animation effect="zoom" start="100" end="104" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+            <animation effect="zoom" start="104" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
             <width>auto</width>
             <height>38</height>
             <font>FrameProgress</font>
             <textcolor>CCFFFFFF</textcolor>
             <focusedcolor>FF0A0D14</focusedcolor>
             <texturenofocus border="16" colordiffuse="24FFFFFF">masks/focus-long.png</texturenofocus>
-            <texturefocus border="16" colordiffuse="FFF5F5F5">masks/focus-long.png</texturefocus>
+            <texturefocus border="16" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texturefocus>
             <textoffsetx>16</textoffsetx>
             <aligny>center</aligny>
             <label>$INFO[Window(home).Property(nimbus.search.history.4)]</label>
-            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;term=$INFO[Window(home).Property(nimbus.search.history.4)])</onclick>
+            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;index=4)</onclick>
             <visible>!String.IsEmpty(Window(home).Property(nimbus.search.history.4))</visible>
             <onup>8090</onup>
             <ondown>2000</ondown>
             <onback>8090</onback>
           </control>
           <control type="button" id="8095">
+            <animation effect="zoom" start="100" end="104" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+            <animation effect="zoom" start="104" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
             <width>auto</width>
             <height>38</height>
             <font>FrameProgress</font>
             <textcolor>CCFFFFFF</textcolor>
             <focusedcolor>FF0A0D14</focusedcolor>
             <texturenofocus border="16" colordiffuse="24FFFFFF">masks/focus-long.png</texturenofocus>
-            <texturefocus border="16" colordiffuse="FFF5F5F5">masks/focus-long.png</texturefocus>
+            <texturefocus border="16" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texturefocus>
             <textoffsetx>16</textoffsetx>
             <aligny>center</aligny>
             <label>$INFO[Window(home).Property(nimbus.search.history.5)]</label>
-            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;term=$INFO[Window(home).Property(nimbus.search.history.5)])</onclick>
+            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;index=5)</onclick>
             <visible>!String.IsEmpty(Window(home).Property(nimbus.search.history.5))</visible>
             <onup>8090</onup>
             <ondown>2000</ondown>
             <onback>8090</onback>
           </control>
           <control type="button" id="8096">
+            <animation effect="zoom" start="100" end="104" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+            <animation effect="zoom" start="104" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
             <width>auto</width>
             <height>38</height>
             <font>FrameProgress</font>
             <textcolor>CCFFFFFF</textcolor>
             <focusedcolor>FF0A0D14</focusedcolor>
             <texturenofocus border="16" colordiffuse="24FFFFFF">masks/focus-long.png</texturenofocus>
-            <texturefocus border="16" colordiffuse="FFF5F5F5">masks/focus-long.png</texturefocus>
+            <texturefocus border="16" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texturefocus>
             <textoffsetx>16</textoffsetx>
             <aligny>center</aligny>
             <label>$INFO[Window(home).Property(nimbus.search.history.6)]</label>
-            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;term=$INFO[Window(home).Property(nimbus.search.history.6)])</onclick>
+            <onclick>RunScript(script.frame.nimbus,mode=re_search&amp;index=6)</onclick>
             <visible>!String.IsEmpty(Window(home).Property(nimbus.search.history.6))</visible>
             <onup>8090</onup>
             <ondown>2000</ondown>
             <onback>8090</onback>
           </control>
           <control type="button" id="8099">
+            <animation effect="zoom" start="100" end="104" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
+            <animation effect="zoom" start="104" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
             <width>auto</width>
             <height>38</height>
             <font>FrameProgress</font>
             <textcolor>99FFFFFF</textcolor>
             <focusedcolor>FF0A0D14</focusedcolor>
             <texturenofocus border="16" colordiffuse="18FFFFFF">masks/focus-long.png</texturenofocus>
-            <texturefocus border="16" colordiffuse="FFF5F5F5">masks/focus-long.png</texturefocus>
+            <texturefocus border="16" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texturefocus>
             <textoffsetx>16</textoffsetx>
             <aligny>center</aligny>
             <label>Clear</label>
