@@ -97,6 +97,12 @@ def stage_profile(packages):
         "-metadata:s:s:0", "language=eng", str(PLAYBACK_FIXTURE),
     ], check=True)
     captions.unlink()
+    external = PLAYBACK_FIXTURE.with_name("frame-external.en.srt")
+    external.write_text(
+        "1\n00:00:01,000 --> 00:00:45,000\nExternal subtitle added during playback\n\n"
+        "2\n00:00:46,000 --> 00:01:10,000\nExternal subtitle second cue\n\n",
+        encoding="utf-8",
+    )
 
 
 def rpc(method, **params):
@@ -660,9 +666,7 @@ def verify_playback_osd(has_track_picker, late_subtitles=False):
         press("up")
         wait_for("CC list is open before the external subtitle arrives", lambda: has_focus(8709))
         position = rpc("XBMC.GetInfoLabels", labels=[selected])[selected]
-        external = PLAYBACK_FIXTURE.with_name("downloaded.en.srt")
-        external.write_text("1\n00:00:00,000 --> 00:01:00,000\nExternal subtitle added during playback\n")
-        rpc("Player.AddSubtitle", playerid=player, subtitle=str(external))
+        rpc("Player.AddSubtitle", playerid=player, subtitle="special://userdata/frame-external.en.srt")
         fields = ["subtitles", "currentsubtitle", "subtitleenabled"]
 
         def downloaded_subtitle_index():

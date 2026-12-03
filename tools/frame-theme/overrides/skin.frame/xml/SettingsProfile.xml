@@ -212,11 +212,12 @@
 					</control>
 				</itemlayout>
 				<focusedlayout height="85" width="470">
+						<control type="group">
+							<visible>Control.HasFocus(9000)</visible>
 					<control type="image">
 						<right>50</right>
 						<bottom>0</bottom>
 						<texture border="22" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texture>
-						<animation effect="fade" start="100" end="50" time="40" condition="!Control.HasFocus(9000)">Conditional</animation>
 					</control>
 					<control type="label">
 						<left>30</left>
@@ -227,7 +228,27 @@
 						<font>FrameTVLabel</font>
 						<aligny>center</aligny>
 					</control>
-				</focusedlayout>
+				
+						</control>
+						<control type="group">
+							<visible>!Control.HasFocus(9000)</visible>
+					<control type="image">
+						<right>50</right>
+						<bottom>0</bottom>
+						<texture border="22" colordiffuse="1EFFFFFF">masks/focus-long.png</texture>
+					</control>
+					<control type="label">
+						<left>30</left>
+						<right>30</right>
+						<bottom>0</bottom>
+						<label>$INFO[ListItem.Label]</label>
+						<textcolor>FFFFFFFF</textcolor>
+						<font>FrameTVLabel</font>
+						<aligny>center</aligny>
+					</control>
+				
+						</control>
+					</focusedlayout>
 				<content>
 					<item id="1">
 						<label>$LOCALIZE[128]</label>

@@ -377,8 +377,8 @@
 				<label2>$VAR[ForcedViewLabel]</label2>
 				<!-- Unlock the view if it's locked, else cycle to the next view and lock it -->
 				<!-- Unlock condition -->
-				<onclick condition="Container.Content(episodes) + !String.StartsWith(Container.PluginCategory,Season)">Skin.Reset(Skin.ForcedView.episodes.outside,$INFO[Container.Viewmode])</onclick>
-				<onclick condition="Container.Content(episodes) + String.StartsWith(Container.PluginCategory,Season)">Skin.Reset(Skin.ForcedView.episodes.inside,$INFO[Container.Viewmode])</onclick>
+				<onclick condition="Container.Content(episodes) + !String.StartsWith(Container.PluginCategory,Season)">Skin.Reset(Skin.ForcedView.episodes.outside)</onclick>
+				<onclick condition="Container.Content(episodes) + String.StartsWith(Container.PluginCategory,Season)">Skin.Reset(Skin.ForcedView.episodes.inside)</onclick>
 				<onclick condition="!Container.Content(episodes)">Skin.Reset(Skin.ForcedView.$INFO[Container.Content])</onclick>
 				<!-- Cycle View and Lock condition -->
 				<onclick>Container.NextViewMode</onclick>

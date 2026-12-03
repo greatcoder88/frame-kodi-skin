@@ -133,8 +133,12 @@
 					<include>ArtworkAnimations</include>
 					<include>ListLandscapeArtworkSlide</include>
 					<visible>
-						!Player.HasMedia + String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(landscape)) +
+						!Player.HasMedia + String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(tvshow.fanart)) + String.IsEmpty(Container.Art(tvshow.fanart)) + [!Container.Content(episodes) | String.IsEmpty(ListItem.Thumb)] +
 						[
+							[Container.Content(movies) + String.IsEqual(Skin.String(ListArtworkChoice.movies),0)] |
+							[Container.Content(tvshows) + String.IsEqual(Skin.String(ListArtworkChoice.tvshows),0)] |
+							[Container.Content(seasons) + String.IsEqual(Skin.String(ListArtworkChoice.seasons),0)] |
+							[Container.Content(episodes) + String.IsEqual(Skin.String(ListArtworkChoice.episodes),0)] |
 							[Container.Content(files) + String.IsEqual(Skin.String(ListArtworkChoice.files),0)] |
 							[Container.Content(favourites) + String.IsEqual(Skin.String(ListArtworkChoice.favourites),0)] |
 							[Container.Content() + String.IsEqual(Skin.String(ListArtworkChoice.),0)] |
@@ -623,9 +627,8 @@
 					<effect type="slide" start="0,0" end="-55,0" time="0" tween="cubic" easing="inout" />
 				</animation>
 				<control type="label">
-					<include>ListLandscapeSlideAnimations</include>
 					<left>30</left>
-					<top>80</top>
+					<top>76</top>
 					<width>810</width>
 					<label>$VAR[ListLandscapeHeaderVar]</label>
 					<font>font27</font>
@@ -706,23 +709,24 @@
 						[!Container.Content(songs) + !Container.Content(addons) + !Container.Content(playlists) + !Container.Content() + !Container.Content(tvshows) + !Container.Content(seasons) + !Container.Content(episodes) + !Container.Content(movies) + !Container.Content(musicvideos) + !Container.Content(videos) + !Container.Content(favourites) + !Container.Content(genres)]
 					</visible>
 					<focusedlayout condition="[Container.Content(movies) + !String.StartsWith(Container.PluginName,plugin.video.the-loop)] | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(musicvideos) | Container.Content(games) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylist)" height="210" width="610" infoupdate="30">
+						<!-- Frosted glass backing card when plot is present -->
 						<control type="image">
-							<top>-4</top>
-							<bottom>7</bottom>
-							<width>4</width>
-							<left>11</left>
-							<texture colordiffuse="$VAR[MenuSelectorColor]">colors/white.png</texture>
+							<left>10</left>
+							<top>0</top>
+							<width>855</width>
+							<bottom>6</bottom>
+							<texture border="22" colordiffuse="18FFFFFF">masks/focus-long.png</texture>
 							<visible>!String.IsEmpty(ListItem.Plot) + Control.HasFocus($PARAM[list_id]) + !Control.HasFocus(50600)</visible>
-							<animation effect="fade" start="100" end="0" time="300" condition="!Control.HasFocus($PARAM[list_id])">Conditional</animation>
 						</control>
+						<!-- Rounded FrameAccent title pill -->
 						<control type="image">
-							<top>-4</top>
-							<height>61</height>
-							<width>4</width>
-							<left>11</left>
-							<texture colordiffuse="$VAR[MenuSelectorColor]">colors/white.png</texture>
-							<visible>String.IsEmpty(ListItem.Plot) + Control.HasFocus($PARAM[list_id]) + !Control.HasFocus(50600)</visible>
-							<animation effect="fade" start="100" end="0" time="300" condition="!Control.HasFocus($PARAM[list_id])">Conditional</animation>
+							<left>10</left>
+							<top>0</top>
+							<width>855</width>
+							<height>56</height>
+							<texture border="22" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texture>
+							<visible>Control.HasFocus($PARAM[list_id]) + !Control.HasFocus(50600)</visible>
+							<animation effect="fade" start="100" end="35" time="120" condition="!Control.HasFocus($PARAM[list_id])">Conditional</animation>
 						</control>
 						<!-- <control type="image">
 							<top>-4</top>
@@ -744,15 +748,27 @@
 						</control> -->
 						<control type="label">
 							<left>70</left>
-							<width>810</width>
-							<centertop>13%</centertop>
-							<bottom>0</bottom>
+							<width>780</width>
+							<top>0</top>
+							<height>56</height>
 							<aligny>center</aligny>
 							<scroll>Skin.HasSetting(autoscroll)</scroll>
 							<scrollspeed>300</scrollspeed>
 							<font>font36_title</font>
+							<textcolor>FF0A0D14</textcolor>
 							<label>$VAR[ListLabelVar]</label>
-							<shadowcolor>text_shadow</shadowcolor>
+							<visible>Control.HasFocus($PARAM[list_id]) + !Control.HasFocus(50600)</visible>
+						</control>
+						<control type="label">
+							<left>70</left>
+							<width>780</width>
+							<top>0</top>
+							<height>56</height>
+							<aligny>center</aligny>
+							<font>font36_title</font>
+							<textcolor>FFFFFFFF</textcolor>
+							<label>$VAR[ListLabelVar]</label>
+							<visible>![Control.HasFocus($PARAM[list_id]) + !Control.HasFocus(50600)]</visible>
 						</control>
 						<!-- <control type="textbox">
 							<left>70</left>
@@ -768,18 +784,18 @@
 						<control type="label">
 							<left>33</left>
 							<width>810</width>
-							<centertop>33%</centertop>
-							<bottom>0</bottom>
+							<top>68</top>
+							<height>32</height>
 							<aligny>center</aligny>
 							<scroll>true</scroll>
 							<scrollspeed>300</scrollspeed>
 							<font>font23</font>
 							<label>$VAR[InfoPanelTop]</label>
-							<textcolor>$VAR[MenuSelectorColor]</textcolor>
+							<textcolor>$VAR[FrameAccent]</textcolor>
 							<shadowcolor>text_shadow</shadowcolor>
 						</control>
 						<control type="textbox">
-							<top>97</top>
+							<top>108</top>
 							<left>33</left>
 							<width>810</width>
 							<bottom>13</bottom>
@@ -792,7 +808,7 @@
 							<visible>![String.StartsWith(Container.PluginName,plugin.video.dramacool) | String.StartsWith(Container.PluginName,plugin.video.mediafusion)] + ![Container.OnNext | Container.OnPrevious] + Control.HasFocus($PARAM[list_id])</visible>
 						</control>
 						<control type="textbox">
-							<top>97</top>
+							<top>108</top>
 							<left>33</left>
 							<width>810</width>
 							<bottom>13</bottom>
@@ -804,7 +820,7 @@
 							<visible>![String.StartsWith(Container.PluginName,plugin.video.dramacool) | String.StartsWith(Container.PluginName,plugin.video.mediafusion)] + [[Container.OnNext | Container.OnPrevious] + Control.HasFocus($PARAM[list_id]) | !Control.HasFocus($PARAM[list_id])]</visible>
 						</control>
 						<control type="textbox">
-							<top>65</top>
+							<top>72</top>
 							<left>33</left>
 							<width>810</width>
 							<bottom>14</bottom>
@@ -817,7 +833,7 @@
 							<visible>[String.StartsWith(Container.PluginName,plugin.video.dramacool) | String.StartsWith(Container.PluginName,plugin.video.mediafusion)] + ![Container.OnNext | Container.OnPrevious] + Control.HasFocus($PARAM[list_id])</visible>
 						</control>
 						<control type="textbox">
-							<top>65</top>
+							<top>72</top>
 							<left>33</left>
 							<width>810</width>
 							<bottom>14</bottom>
@@ -834,16 +850,16 @@
 							<top>17</top>
 							<width>21</width>
 							<height>21</height>
-							<texture>$VAR[ListWatchedIconVar]</texture>
+							<texture colordiffuse="FF0A0D14">$VAR[ListWatchedIconVar]</texture>
+							<visible>Control.HasFocus($PARAM[list_id]) + !Control.HasFocus(50600)</visible>
 						</control>
 						<control type="image">
 							<left>33</left>
 							<top>17</top>
 							<width>21</width>
 							<height>21</height>
-							<texture>$VAR[ListWatchedIconVar]</texture>
-							<animation effect="fade" time="150">VisibleChange</animation>
-							<visible>Control.HasFocus($PARAM[list_id])</visible>
+							<texture colordiffuse="FFFFFFFF">$VAR[ListWatchedIconVar]</texture>
+							<visible>![Control.HasFocus($PARAM[list_id]) + !Control.HasFocus(50600)]</visible>
 						</control>
 						<include>VideoTrailerControl</include>
 					</focusedlayout>
@@ -988,25 +1004,46 @@
 					<!-- <focusedlayout condition="Container.Content(addons) + ![String.StartsWith(Container.PluginName,plugin.video.otaku) | String.StartsWith(Container.PluginName,plugin.video.scrubsv2)]" height="210" width="610" infoupdate="30"> -->
 						<focusedlayout condition="String.IsEqual(Window(Home).Property(CurrentFolder),addons) | [Container.Content(addons) + !String.StartsWith(Container.PluginName,plugin.video)]" height="210" width="610" infoupdate="30">
 						<control type="image">
-							<top>-4</top>
-							<bottom>7</bottom>
-							<width>4</width>
-							<left>11</left>
-							<texture colordiffuse="$VAR[MenuSelectorColor]">colors/white.png</texture>
+							<left>10</left>
+							<top>0</top>
+							<width>855</width>
+							<bottom>6</bottom>
+							<texture border="22" colordiffuse="18FFFFFF">masks/focus-long.png</texture>
 							<visible>Control.HasFocus($PARAM[list_id]) + !Control.HasFocus(50600)</visible>
-							<animation effect="fade" start="100" end="0" time="300" condition="!Control.HasFocus($PARAM[list_id])">Conditional</animation>
+						</control>
+						<control type="image">
+							<left>10</left>
+							<top>0</top>
+							<width>855</width>
+							<height>56</height>
+							<texture border="22" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texture>
+							<visible>Control.HasFocus($PARAM[list_id]) + !Control.HasFocus(50600)</visible>
 						</control>
 						<control type="label">
 							<left>79</left>
 							<width>700</width>
-							<centertop>13%</centertop>
-							<bottom>0</bottom>
+							<top>0</top>
+							<height>56</height>
 							<aligny>center</aligny>
 							<scroll>true</scroll>
 							<scrollspeed>300</scrollspeed>
 							<font>font36_title</font>
+							<textcolor>FF0A0D14</textcolor>
 							<label>$INFO[ListItem.Label]</label>
-							<shadowcolor>text_shadow</shadowcolor>
+													<visible>Control.HasFocus($PARAM[list_id]) + !Control.HasFocus(50600)</visible>
+						</control>
+						<control type="label">
+							<left>79</left>
+							<width>700</width>
+							<top>0</top>
+							<height>56</height>
+							<aligny>center</aligny>
+							<scroll>true</scroll>
+							<scrollspeed>300</scrollspeed>
+							<font>font36_title</font>
+							<textcolor>FFFFFFFF</textcolor>
+							<label>$INFO[ListItem.Label]</label>
+													<visible>![Control.HasFocus($PARAM[list_id]) + !Control.HasFocus(50600)]</visible>
 						</control>
 						<!-- <control type="textbox">
 							<left>79</left>
@@ -1022,14 +1059,14 @@
 						<control type="label">
 							<left>33</left>
 							<width>810</width>
-							<centertop>33%</centertop>
-							<bottom>0</bottom>
+							<top>68</top>
+							<height>32</height>
 							<aligny>center</aligny>
 							<scroll>true</scroll>
 							<scrollspeed>300</scrollspeed>
 							<font>font23</font>
 							<label>$VAR[AddonsLabel2Var]</label>
-							<textcolor>$VAR[MenuSelectorColor]</textcolor>
+							<textcolor>$VAR[FrameAccent]</textcolor>
 							<shadowcolor>text_shadow</shadowcolor>
 						</control>
 						<!-- <control type="textbox">
@@ -1045,7 +1082,7 @@
 							<autoscroll delay="3000" time="3000" repeat="3000">Skin.HasSetting(autoscroll)</autoscroll>
 						</control> -->
 						<control type="textbox">
-							<top>97</top>
+							<top>108</top>
 							<left>33</left>
 							<width>810</width>
 							<bottom>13</bottom>
@@ -1058,7 +1095,7 @@
 							<visible>![Container.OnNext | Container.OnPrevious] + Control.HasFocus($PARAM[list_id])</visible>
 						</control>
 						<control type="textbox">
-							<top>97</top>
+							<top>108</top>
 							<left>33</left>
 							<width>810</width>
 							<bottom>13</bottom>

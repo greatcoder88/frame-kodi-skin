@@ -44,7 +44,7 @@
 					<height>62</height>
 					<aspectratio>keep</aspectratio>
 					<texture colordiffuse="$VAR[FrameAccent]">dialogs/extendedprogress/loading.png</texture>
-					<animation effect="rotate" start="0" end="-360" center="auto" time="900" loop="true" reversible="false" condition="true">Conditional</animation>
+					<animation effect="rotate" center="auto" start="360" end="0" time="1100" loop="true" condition="true">Conditional</animation>
 				</control>
 				<!-- Buffering progress radial when available -->
 				<control type="image">

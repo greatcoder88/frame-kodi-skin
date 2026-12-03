@@ -286,7 +286,7 @@
 				<ondown condition="![$EXP[isMovie] | $EXP[isTVShow]] + String.IsEqual(Skin.String(PosterFlowOnDownSetting.Other),0)">5199</ondown>
 				<!-- <ondown condition="![$EXP[isMovie] | $EXP[isTVShow]] + String.IsEqual(Skin.String(OnDownSetting.Other),1)">Container.SetViewMode(500)</ondown> -->
 				<ondown condition="![$EXP[isMovie] | $EXP[isTVShow]] + String.IsEqual(Skin.String(PosterFlowOnDownSetting.Other),1)">info</ondown>
-				<viewtype label="310981">icon</viewtype>
+				<viewtype label="31981">icon</viewtype>
 				<preloaditems>2</preloaditems>
 				<pagecontrol>5199</pagecontrol>
 				<scrolltime tween="quadratic">1159</scrolltime>
@@ -295,27 +295,27 @@
 				<onunfocus condition="!String.IsEmpty(Skin.String(TrailerPlaying))">Skin.Reset(TrailerPlaying)</onunfocus>
 				<!-- <visible>Container.Content(artists) | Container.Content(albums) | Container.Content(sets) | Container.Content(movies) | Container.Content(tvshows) | Container.Content(seasons) | [Container.Content(episodes) + !String.StartsWith(Container.PluginCategory,Season)] | Container.Content(musicvideos) | Container.Content(images) | Container.Content(videos) | Container.Content(games)</visible> -->
 				<visible>
-					[Container.Content(artists) + [String.IsEqual(Skin.String(Skin.ForcedView.artists),$LOCALIZE[310981]) | String.IsEmpty(Skin.String(Skin.ForcedView.artists))]] | 
+					[Container.Content(artists) + [String.IsEqual(Skin.String(Skin.ForcedView.artists),$LOCALIZE[31981]) | String.IsEmpty(Skin.String(Skin.ForcedView.artists))]] | 
 					
-					[Container.Content(albums) + [String.IsEqual(Skin.String(Skin.ForcedView.albums),$LOCALIZE[310981]) | String.IsEmpty(Skin.String(Skin.ForcedView.albums))]] | 
+					[Container.Content(albums) + [String.IsEqual(Skin.String(Skin.ForcedView.albums),$LOCALIZE[31981]) | String.IsEmpty(Skin.String(Skin.ForcedView.albums))]] | 
 					
-					[Container.Content(sets) + [String.IsEqual(Skin.String(Skin.ForcedView.sets),$LOCALIZE[310981]) | String.IsEmpty(Skin.String(Skin.ForcedView.sets))]] | 
+					[Container.Content(sets) + [String.IsEqual(Skin.String(Skin.ForcedView.sets),$LOCALIZE[31981]) | String.IsEmpty(Skin.String(Skin.ForcedView.sets))]] | 
 					
-					[Container.Content(movies) + [String.IsEqual(Skin.String(Skin.ForcedView.movies),$LOCALIZE[310981]) | String.IsEmpty(Skin.String(Skin.ForcedView.movies))]] | 
+					[Container.Content(movies) + [String.IsEqual(Skin.String(Skin.ForcedView.movies),$LOCALIZE[31981]) | String.IsEmpty(Skin.String(Skin.ForcedView.movies))]] | 
 					
-					[Container.Content(tvshows) + [String.IsEqual(Skin.String(Skin.ForcedView.tvshows),$LOCALIZE[310981]) | String.IsEmpty(Skin.String(Skin.ForcedView.tvshows))]] | 
+					[Container.Content(tvshows) + [String.IsEqual(Skin.String(Skin.ForcedView.tvshows),$LOCALIZE[31981]) | String.IsEmpty(Skin.String(Skin.ForcedView.tvshows))]] | 
 					
-					[Container.Content(seasons) + [String.IsEqual(Skin.String(Skin.ForcedView.seasons),$LOCALIZE[310981]) | String.IsEmpty(Skin.String(Skin.ForcedView.seasons))]] | 
+					[Container.Content(seasons) + [String.IsEqual(Skin.String(Skin.ForcedView.seasons),$LOCALIZE[31981]) | String.IsEmpty(Skin.String(Skin.ForcedView.seasons))]] | 
 					
-					[Container.Content(episodes) + !String.StartsWith(Container.PluginCategory,Season) + [String.IsEqual(Skin.String(Skin.ForcedView.episodes.outside),$LOCALIZE[310981]) | String.IsEmpty(Skin.String(Skin.ForcedView.episodes.outside))]] | 
+					[Container.Content(episodes) + !String.StartsWith(Container.PluginCategory,Season) + [String.IsEqual(Skin.String(Skin.ForcedView.episodes.outside),$LOCALIZE[31981]) | String.IsEmpty(Skin.String(Skin.ForcedView.episodes.outside))]] | 
 					
-					[Container.Content(musicvideos) + [String.IsEqual(Skin.String(Skin.ForcedView.musicvideos),$LOCALIZE[310981]) | String.IsEmpty(Skin.String(Skin.ForcedView.musicvideos))]] | 
+					[Container.Content(musicvideos) + [String.IsEqual(Skin.String(Skin.ForcedView.musicvideos),$LOCALIZE[31981]) | String.IsEmpty(Skin.String(Skin.ForcedView.musicvideos))]] | 
 					
-					[Container.Content(images) + [String.IsEqual(Skin.String(Skin.ForcedView.images),$LOCALIZE[310981]) | String.IsEmpty(Skin.String(Skin.ForcedView.images))]] | 
+					[Container.Content(images) + [String.IsEqual(Skin.String(Skin.ForcedView.images),$LOCALIZE[31981]) | String.IsEmpty(Skin.String(Skin.ForcedView.images))]] | 
 					
-					[Container.Content(videos) + [String.IsEqual(Skin.String(Skin.ForcedView.videos),$LOCALIZE[310981]) | String.IsEmpty(Skin.String(Skin.ForcedView.videos))]] | 
+					[Container.Content(videos) + [String.IsEqual(Skin.String(Skin.ForcedView.videos),$LOCALIZE[31981]) | String.IsEmpty(Skin.String(Skin.ForcedView.videos))]] | 
 					
-					[Container.Content(games) + [String.IsEqual(Skin.String(Skin.ForcedView.games),$LOCALIZE[310981]) | String.IsEmpty(Skin.String(Skin.ForcedView.games))]]
+					[Container.Content(games) + [String.IsEqual(Skin.String(Skin.ForcedView.games),$LOCALIZE[31981]) | String.IsEmpty(Skin.String(Skin.ForcedView.games))]]
 				</visible>
         <!-- 245 -->
         <!-- 120 -->
@@ -373,7 +373,7 @@
 				<width>101%</width>
 				<height>101%</height>
 				<fadetime>500</fadetime>
-				<texture colordiffuse="FF4C4C4C" background="true" fallback="$VAR[NimbusCustomBackgroundImage]">$INFO[Container(51).ListItem.Art(fanart)]</texture>
+				<texture colordiffuse="FF4C4C4C" background="true" fallback="frame/landscape-empty.png">$INFO[Container(51).ListItem.Art(fanart)]</texture>
 				<aspectratio>stretch</aspectratio>
 				<include>ArtworkAnimations</include>
 			</control>

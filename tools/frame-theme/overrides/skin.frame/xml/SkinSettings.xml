@@ -1081,13 +1081,14 @@
           </control>
         </itemlayout>
         <focusedlayout height="75" width="470" infoupdate="300">
+					<control type="group">
+						<visible>Control.HasFocus(9000)</visible>
           <control type="image">
             <left>24</left>
             <top>3</top>
             <width>420</width>
             <height>69</height>
             <texture colordiffuse="$VAR[FrameAccent]" border="22">masks/focus-long.png</texture>
-            <animation effect="fade" start="100" end="35" time="80" condition="!Control.HasFocus(9000)">Conditional</animation>
           </control>
           <control type="label">
             <left>24</left>
@@ -1113,7 +1114,44 @@
             <textcolor>white</textcolor>
             <visible>!Control.HasFocus(9000)</visible>
           </control>
-        </focusedlayout>
+        
+					</control>
+					<control type="group">
+						<visible>!Control.HasFocus(9000)</visible>
+          <control type="image">
+            <left>24</left>
+            <top>3</top>
+            <width>420</width>
+            <height>69</height>
+            <texture colordiffuse="1EFFFFFF" border="22">masks/focus-long.png</texture>
+          </control>
+          <control type="label">
+            <left>24</left>
+            <textoffsetx>28</textoffsetx>
+            <textoffsety>0</textoffsety>
+            <width>420</width>
+            <height>75</height>
+            <font>FrameTVLabel</font>
+            <aligny>center</aligny>
+            <label>$INFO[ListItem.Label]</label>
+            <textcolor>FFFFFFFF</textcolor>
+            <visible>Control.HasFocus(9000)</visible>
+          </control>
+          <control type="label">
+            <left>24</left>
+            <textoffsetx>28</textoffsetx>
+            <textoffsety>0</textoffsety>
+            <width>420</width>
+            <height>75</height>
+            <font>FrameTVLabel</font>
+            <aligny>center</aligny>
+            <label>$INFO[ListItem.Label]</label>
+            <textcolor>white</textcolor>
+            <visible>!Control.HasFocus(9000)</visible>
+          </control>
+        
+					</control>
+				</focusedlayout>
         <content>
           <item id="1">
             <label>$LOCALIZE[31061]</label>

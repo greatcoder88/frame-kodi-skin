@@ -181,13 +181,14 @@
 						</control>
 					</itemlayout>
 					<focusedlayout width="920" height="100">
+						<control type="group">
+							<visible>Control.HasFocus(120)</visible>
 						<control type="image">
 							<left>6</left>
 							<top>4</top>
 							<right>6</right>
 							<bottom>4</bottom>
 							<texture border="22" colordiffuse="$VAR[FrameAccent]">masks/focus-long.png</texture>
-							<animation effect="fade" start="100" end="40" time="80" condition="!Control.HasFocus(120)">Conditional</animation>
 						</control>
 						<control type="image">
 							<left>25</left>
@@ -240,6 +241,71 @@
 							<height>45</height>
 							<texture colordiffuse="FF0A0D14" fallback="flags/starrating/rating0.png">$INFO[ListItem.ActualIcon,flags/starrating/rating,.png]</texture>
 							<aspectratio>keep</aspectratio>
+						</control>
+					
+						</control>
+						<control type="group">
+							<visible>!Control.HasFocus(120)</visible>
+						<control type="image">
+							<left>6</left>
+							<top>4</top>
+							<right>6</right>
+							<bottom>4</bottom>
+							<texture border="22" colordiffuse="1EFFFFFF">masks/focus-long.png</texture>
+						</control>
+						<control type="image">
+							<left>25</left>
+							<top>5</top>
+							<width>50</width>
+							<height>50</height>
+							<texture>$INFO[ListItem.Thumb,windows/subtitles/flags/,.png]</texture>
+							<aspectratio>keep</aspectratio>
+						</control>
+						<control type="label">
+							<left>0</left>
+							<top>20</top>
+							<width>100</width>
+							<height>100</height>
+							<font>font12</font>
+							<textcolor>FFFFFFFF</textcolor>
+							<align>center</align>
+							<aligny>center</aligny>
+							<label>$INFO[ListItem.Label]</label>
+						</control>
+						<control type="image">
+							<left>810</left>
+							<top>60</top>
+							<width>30</width>
+							<height>20</height>
+							<texture colordiffuse="FFFFFFFF">windows/subtitles/icon_close_caption.png</texture>
+							<visible>ListItem.property(hearing_imp)</visible>
+						</control>
+						<control type="image">
+							<left>850</left>
+							<top>60</top>
+							<width>60</width>
+							<height>20</height>
+							<texture colordiffuse="FFFFFFFF">windows/subtitles/icon_sync.png</texture>
+							<visible>ListItem.property(sync)</visible>
+						</control>
+						<control type="textbox">
+							<left>130</left>
+							<width>645</width>
+							<height>100</height>
+							<aligny>center</aligny>
+							<font>font12</font>
+							<label>$INFO[ListItem.Label2]</label>
+							<textcolor>FFFFFFFF</textcolor>
+						</control>
+						<control type="image">
+							<left>810</left>
+							<top>10</top>
+							<width>100</width>
+							<height>45</height>
+							<texture colordiffuse="FFFFFFFF" fallback="flags/starrating/rating0.png">$INFO[ListItem.ActualIcon,flags/starrating/rating,.png]</texture>
+							<aspectratio>keep</aspectratio>
+						</control>
+					
 						</control>
 					</focusedlayout>
 				</control>

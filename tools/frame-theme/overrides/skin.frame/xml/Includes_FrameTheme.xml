@@ -1642,7 +1642,7 @@
         <left>62</left>
         <right>62</right>
         <height>156</height>
-        <texture border="78">frame/playback-dock.png</texture>
+        <texture border="64">frame/playback-dock.png</texture>
       </control>
       <include content="Seekbar" />
       <control type="grouplist" id="700">
