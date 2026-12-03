@@ -262,6 +262,12 @@
       <size>72</size>
     </font>
     <font>
+      <name>FrameHomeHeroTitle</name>
+      <filename>Inter-Black.ttf</filename>
+      <size>56</size>
+      <linespacing>1.08</linespacing>
+    </font>
+    <font>
       <name>FrameTVLabel</name>
       <filename>Inter-SemiBold.ttf</filename>
       <size>27</size>
@@ -604,6 +610,12 @@
       <name>FrameHeroTitle</name>
       <filename>arial.ttf</filename>
       <size>76</size>
+    </font>
+    <font>
+      <name>FrameHomeHeroTitle</name>
+      <filename>arial.ttf</filename>
+      <size>58</size>
+      <linespacing>1.08</linespacing>
     </font>
     <font>
       <name>FrameTVLabel</name>

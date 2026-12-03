@@ -577,7 +577,7 @@
         <control type="textbox">
           <width>920</width>
           <height>144</height>
-          <font>FrameHeroTitle</font>
+          <font>FrameHomeHeroTitle</font>
           <align>left</align>
           <aligny>bottom</aligny>
           <textcolor>unfocused_text</textcolor>

@@ -125,9 +125,19 @@
           </control>
 
           <!-- Ratings Row -->
-          <include condition="!String.IsEmpty(Skin.String(valid_api_key))" content="HorizontalRatings">
-            <param name="align" value="left" />
-          </include>
+          <control type="group">
+            <width>1220</width>
+            <height>38</height>
+            <visible>$EXP[FrameHasRatings]</visible>
+            <include content="FrameRatings">
+              <param name="width" value="1220" />
+              <param name="slot" value="116" />
+              <param name="gap" value="10" />
+              <param name="badge" value="30" />
+              <param name="offset" value="46" />
+              <param name="font" value="FrameProgress" />
+            </include>
+          </control>
 
           <!-- Tagline -->
           <control type="label">
