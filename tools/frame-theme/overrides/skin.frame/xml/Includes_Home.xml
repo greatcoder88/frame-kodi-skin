@@ -99,7 +99,7 @@
           <effect type="fade" start="100" end="80" time="700" tween="sine" easing="inout" />
           <effect type="fadediffuse" start="FFE9E9E9" end="FF777777" time="700" />
         </animation>
-        <visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating</visible>
+        <visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating | String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true)</visible>
         <right>0</right>
         <height>436</height>
         <include content="WidgetVisibilityAnimations">
@@ -203,7 +203,7 @@
         <onright>$PARAM[list_id]</onright>
         <orientation>horizontal</orientation>
         <movement>3</movement>
-        <visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating</visible>
+        <visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating | [Window.IsVisible(11121) + String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true)]</visible>
         <right>0</right>
         <height>306</height>
         <include content="WidgetVisibilityAnimations">
@@ -275,7 +275,7 @@
           <effect type="fade" start="100" end="80" time="700" tween="sine" easing="inout" />
           <effect type="fadediffuse" start="FFE9E9E9" end="FF777777" time="700" />
         </animation>
-        <visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating</visible>
+        <visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating | String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true)</visible>
         <itemlayout width="262" height="393">
           <control type="group">
             <top>26</top>
@@ -1023,7 +1023,7 @@
         <onright>$PARAM[list_id]</onright>
         <orientation>horizontal</orientation>
         <movement>3</movement>
-        <visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating</visible>
+        <visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating | String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true)</visible>
         <animation effect="fade" start="100" end="0" time="0" condition="Container($PARAM[list_id]).IsUpdating">Conditional</animation>
         <right>685</right>
         <height>362</height>
@@ -1237,14 +1237,14 @@
         <height>1</height>
         <left>0</left>
         <width>1240</width>
-        <visible>Container($PARAM[list_id]).IsUpdating</visible>
+        <visible>Container($PARAM[list_id]).IsUpdating | [String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true) + !Integer.IsGreater(Container($PARAM[list_id]).NumItems,0)]</visible>
         <control type="image">
           <left>72</left>
           <top>18</top>
           <width>214</width>
           <height>321</height>
           <texture>frame/skeleton-poster.png</texture>
-          <animation type="Conditional" condition="Container($PARAM[list_id]).IsUpdating" pulse="true">
+          <animation type="Conditional" condition="Container($PARAM[list_id]).IsUpdating | [String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true) + !Integer.IsGreater(Container($PARAM[list_id]).NumItems,0)]" pulse="true">
             <effect type="fade" start="38" end="95" time="850" delay="0" tween="sine" easing="inout" />
           </animation>
         </control>
@@ -1254,7 +1254,7 @@
           <width>214</width>
           <height>321</height>
           <texture>frame/skeleton-poster.png</texture>
-          <animation type="Conditional" condition="Container($PARAM[list_id]).IsUpdating" pulse="true">
+          <animation type="Conditional" condition="Container($PARAM[list_id]).IsUpdating | [String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true) + !Integer.IsGreater(Container($PARAM[list_id]).NumItems,0)]" pulse="true">
             <effect type="fade" start="38" end="95" time="850" delay="115" tween="sine" easing="inout" />
           </animation>
         </control>
@@ -1264,7 +1264,7 @@
           <width>214</width>
           <height>321</height>
           <texture>frame/skeleton-poster.png</texture>
-          <animation type="Conditional" condition="Container($PARAM[list_id]).IsUpdating" pulse="true">
+          <animation type="Conditional" condition="Container($PARAM[list_id]).IsUpdating | [String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true) + !Integer.IsGreater(Container($PARAM[list_id]).NumItems,0)]" pulse="true">
             <effect type="fade" start="38" end="95" time="850" delay="230" tween="sine" easing="inout" />
           </animation>
         </control>
@@ -1274,7 +1274,7 @@
           <width>214</width>
           <height>321</height>
           <texture>frame/skeleton-poster.png</texture>
-          <animation type="Conditional" condition="Container($PARAM[list_id]).IsUpdating" pulse="true">
+          <animation type="Conditional" condition="Container($PARAM[list_id]).IsUpdating | [String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true) + !Integer.IsGreater(Container($PARAM[list_id]).NumItems,0)]" pulse="true">
             <effect type="fade" start="38" end="95" time="850" delay="345" tween="sine" easing="inout" />
           </animation>
         </control>
@@ -1284,7 +1284,7 @@
           <width>214</width>
           <height>321</height>
           <texture>frame/skeleton-poster.png</texture>
-          <animation type="Conditional" condition="Container($PARAM[list_id]).IsUpdating" pulse="true">
+          <animation type="Conditional" condition="Container($PARAM[list_id]).IsUpdating | [String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true) + !Integer.IsGreater(Container($PARAM[list_id]).NumItems,0)]" pulse="true">
             <effect type="fade" start="38" end="95" time="850" delay="460" tween="sine" easing="inout" />
           </animation>
         </control>

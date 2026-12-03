@@ -55,7 +55,7 @@ class RatingsDatabase:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                SELECT ratings, last_updated FROM ratings 
+                SELECT ratings, last_updated FROM ratings
                 WHERE imdb_id=? OR tmdb_id=?
                 """,
                 (id_to_check, id_to_check),
@@ -109,7 +109,7 @@ class RatingsDatabase:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                SELECT imdb_id, tmdb_id FROM id_mappings 
+                SELECT imdb_id, tmdb_id FROM id_mappings
                 WHERE title=? AND year=? AND media_type=?
                 """,
                 (title, year, media_type),
@@ -130,7 +130,7 @@ class RatingsDatabase:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                INSERT OR REPLACE INTO id_mappings 
+                INSERT OR REPLACE INTO id_mappings
                 (title, year, media_type, imdb_id, tmdb_id, last_updated)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """,

@@ -3,6 +3,8 @@
 import xbmc, xbmcgui, xbmcvfs
 import sqlite3 as database
 from modules import xmls
+from threading import Timer
+from time import monotonic_ns
 from urllib.parse import quote
 
 # from modules.logger import logger
@@ -181,9 +183,20 @@ class SPaths:
         self.select_available_provider()
         search_term = search_term.strip()
         encoded_search_term = quote(search_term, safe="")
+        # Kodi only starts a hidden result container's first provider call
+        # when the container becomes visible. Let empty rows start loading.
+        generation = str(monotonic_ns())
+        bootstrap = "nimbus.search.refreshing"
+        self.home_window.setProperty("nimbus.search.refresh.generation", generation)
+        self.home_window.setProperty(bootstrap, "true")
+
+        def finish_bootstrap():
+            if self.home_window.getProperty("nimbus.search.refresh.generation") == generation:
+                self.home_window.clearProperty(bootstrap)
         self.home_window.setProperty("nimbus.search.input", search_term)
         self.home_window.setProperty("nimbus.search.input.encoded", encoded_search_term)
         self.home_window.setProperty("nimbus.search.input.trakt.encoded", encoded_search_term)
+        Timer(0.8, finish_bootstrap).start()
         try:
             with self.dbcon:
                 self.dbcur.execute("DELETE FROM spath WHERE spath = ?", (search_term,))
