@@ -1,3 +1,4 @@
+from contextlib import closing
 import sqlite3
 import datetime as dt
 from datetime import datetime, timedelta
@@ -15,7 +16,7 @@ class RatingsDatabase:
 
     def _initialize_database(self) -> None:
         """Create database tables if they don't exist."""
-        with sqlite3.connect(self.db_path, timeout=60) as conn:
+        with closing(sqlite3.connect(self.db_path, timeout=60)) as conn, conn:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS ratings (
@@ -51,7 +52,7 @@ class RatingsDatabase:
 
     def get_cached_ratings(self, id_to_check: str) -> Optional[Dict[str, Any]]:
         """Get cached ratings if they exist and are not expired."""
-        with sqlite3.connect(self.db_path, timeout=60) as conn:
+        with closing(sqlite3.connect(self.db_path, timeout=60)) as conn, conn:
             cursor = conn.cursor()
             cursor.execute(
                 """
@@ -91,7 +92,7 @@ class RatingsDatabase:
         ratings_data.pop("imdbid", None)
         ratings_data.pop("tmdbid", None)
 
-        with sqlite3.connect(self.db_path, timeout=60) as conn:
+        with closing(sqlite3.connect(self.db_path, timeout=60)) as conn, conn:
             cursor = conn.cursor()
             cursor.execute(
                 """
@@ -105,7 +106,7 @@ class RatingsDatabase:
         self, title: str, year: str, media_type: str
     ) -> Tuple[Optional[str], Optional[str]]:
         """Get cached ID mappings."""
-        with sqlite3.connect(self.db_path, timeout=60) as conn:
+        with closing(sqlite3.connect(self.db_path, timeout=60)) as conn, conn:
             cursor = conn.cursor()
             cursor.execute(
                 """
@@ -126,7 +127,7 @@ class RatingsDatabase:
         tmdb_id: Optional[str],
     ) -> None:
         """Cache ID mappings."""
-        with sqlite3.connect(self.db_path, timeout=60) as conn:
+        with closing(sqlite3.connect(self.db_path, timeout=60)) as conn, conn:
             cursor = conn.cursor()
             cursor.execute(
                 """
@@ -145,6 +146,6 @@ class RatingsDatabase:
             )
 
     def delete_all_ratings(self):
-        with sqlite3.connect(self.db_path, timeout=60) as conn:
+        with closing(sqlite3.connect(self.db_path, timeout=60)) as conn, conn:
             conn.execute("DELETE FROM ratings")
         xbmcgui.Dialog().ok("Nimbus", "All ratings have been cleared from the database.")

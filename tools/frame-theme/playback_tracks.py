@@ -50,8 +50,11 @@ def request(method, **params):
 
 
 def refresh_subtitles():
-    """Give the visible subtitle directory a new URL so Kodi reloads it once."""
-    xbmcgui.Window(12901).setProperty("FrameTrackRevision.subtitle", str(monotonic_ns()))
+    """Invalidate the subtitle directory even when the OSD is closed."""
+    revision = str(monotonic_ns())
+    xbmcgui.Window(10000).setProperty("FrameTrackRevision.subtitle", revision)
+    # Older Frame skins can remain active while Kodi updates their helper.
+    xbmcgui.Window(12901).setProperty("FrameTrackRevision.subtitle", revision)
 
 
 def add_track(handle, row, index, kind, secondary="", active=False):

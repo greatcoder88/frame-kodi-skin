@@ -15,8 +15,10 @@ class ImageAnalysisConfig:
     @classmethod
     def from_skin_settings(cls):
         """Create config from current skin settings"""
+        if not xbmc.getCondVisibility("Skin.HasSetting(Enable.BackgroundBlur)"):
+            return cls()
         return cls(
-            enabled=xbmc.getCondVisibility("Skin.HasSetting(Enable.BackgroundBlur)"),
+            enabled=True,
             radius=xbmc.getInfoLabel("Skin.String(BlurRadius)") or "30",
             saturation=xbmc.getInfoLabel("Skin.String(BlurSaturation)") or "1.5",
         )
@@ -86,7 +88,12 @@ class ImageMonitor(threading.Thread):
                 monitor.waitForAbort(0.2)
 
     def _is_paused(self) -> bool:
-        return xbmc.getInfoLabel("Window(Home).Property(pause_services)") == "true"
+        return (
+            xbmc.getInfoLabel("Window(Home).Property(pause_services)") == "true"
+            or xbmc.getCondVisibility(
+                "Window.IsVisible(fullscreenvideo) + !Window.IsVisible(videoosd) + !Window.IsVisible(seekbar)"
+            )
+        )
 
     def _not_nimbus(self) -> bool:
         return xbmc.getSkinDir() != "skin.frame"

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import xbmc, xbmcgui, xbmcvfs
+from contextlib import closing, contextmanager
 import sqlite3 as database
 from modules import xmls
 from threading import Timer
@@ -29,7 +30,6 @@ default_path = "addons://sources/video"
 
 class SPaths:
     def __init__(self, spaths=None):
-        self.connect_database()
         if spaths is None:
             self.spaths = []
         else:
@@ -38,32 +38,29 @@ class SPaths:
         self.home_window = xbmcgui.Window(10000)
         self.max_history_items = 100
 
+    @contextmanager
     def connect_database(self):
         if not xbmcvfs.exists(SETTINGS_PATH):
             xbmcvfs.mkdir(SETTINGS_PATH)
-        self.dbcon = database.connect(SEARCH_DATABASE_PATH, timeout=20)
-        self.dbcon.execute(
-            "CREATE TABLE IF NOT EXISTS spath (spath_id INTEGER PRIMARY KEY AUTOINCREMENT, spath text)"
-        )
-        self.dbcur = self.dbcon.cursor()
+        with closing(database.connect(SEARCH_DATABASE_PATH, timeout=20)) as conn, conn:
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS spath (spath_id INTEGER PRIMARY KEY AUTOINCREMENT, spath text)"
+            )
+            yield conn
 
     def add_spath_to_database(self, spath):
         self.refresh_spaths = True
-        self.dbcur.execute(
-            "INSERT INTO spath (spath) VALUES (?)",
-            (spath,),
-        )
-        self.dbcon.commit()
+        with self.connect_database() as conn:
+            conn.execute("INSERT INTO spath (spath) VALUES (?)", (spath,))
 
     def remove_spath_from_database(self, spath_id):
         self.refresh_spaths = True
-        self.dbcur.execute("DELETE FROM spath WHERE spath_id = ?", (spath_id,))
-        self.dbcon.commit()
+        with self.connect_database() as conn:
+            conn.execute("DELETE FROM spath WHERE spath_id = ?", (spath_id,))
 
     def is_database_empty(self):
-        self.dbcur.execute("SELECT COUNT(*) FROM spath")
-        rows = self.dbcur.fetchone()[0]
-        return rows == 0
+        with self.connect_database() as conn:
+            return conn.execute("SELECT COUNT(*) FROM spath").fetchone()[0] == 0
 
     def remove_all_spaths(self, skip_dialog=False):
         count_str = self.home_window.getProperty("nimbus.search.history.count")
@@ -77,9 +74,9 @@ class SPaths:
             if not dialog.yesno(title, prompt):
                 return False
         self.refresh_spaths = True
-        self.dbcur.execute("DELETE FROM spath")
-        self.dbcur.execute("DELETE FROM sqlite_sequence WHERE name='spath'")
-        self.dbcon.commit()
+        with self.connect_database() as conn:
+            conn.execute("DELETE FROM spath")
+            conn.execute("DELETE FROM sqlite_sequence WHERE name='spath'")
         for i in range(1, 101):
             self.home_window.clearProperty(f"nimbus.search.history.{i}")
             self.home_window.clearProperty(f"nimbus.search.history.{i}.id")
@@ -92,17 +89,16 @@ class SPaths:
         return True
 
     def fetch_all_spaths(self):
-        results = self.dbcur.execute(
-            "SELECT * FROM spath ORDER BY spath_id DESC"
-        ).fetchall()
-        return results
+        with self.connect_database() as conn:
+            return conn.execute("SELECT * FROM spath ORDER BY spath_id DESC").fetchall()
 
     def check_spath_exists(self, spath):
-        result = self.dbcur.execute(
-            "SELECT spath_id FROM spath WHERE spath = ?", (spath,)
-        ).fetchone()
+        with self.connect_database() as conn:
+            result = conn.execute(
+                "SELECT spath_id FROM spath WHERE spath = ?", (spath,)
+            ).fetchone()
         return result[0] if result else None
-    
+
     def refresh_search_history(self):
         """Method to refresh search history properties after skin updates"""
         history = self.fetch_all_spaths()
@@ -198,10 +194,9 @@ class SPaths:
         self.home_window.setProperty("nimbus.search.input.trakt.encoded", encoded_search_term)
         Timer(0.8, finish_bootstrap).start()
         try:
-            with self.dbcon:
-                self.dbcur.execute("DELETE FROM spath WHERE spath = ?", (search_term,))
-                self.dbcur.execute("INSERT INTO spath (spath) VALUES (?)", (search_term,))
-                history_id = self.dbcur.lastrowid
+            with self.connect_database() as conn:
+                conn.execute("DELETE FROM spath WHERE spath = ?", (search_term,))
+                history_id = conn.execute("INSERT INTO spath (spath) VALUES (?)", (search_term,)).lastrowid
             self.update_search_history_properties(search_term, history_id)
         except Exception as error:
             xbmc.log(f"Frame search history could not be saved: {error}", xbmc.LOGWARNING)
@@ -209,8 +204,8 @@ class SPaths:
     def remove_spath(self, search_term):
         if not search_term:
             return
-        self.dbcur.execute("DELETE FROM spath WHERE spath = ?", (search_term,))
-        self.dbcon.commit()
+        with self.connect_database() as conn:
+            conn.execute("DELETE FROM spath WHERE spath = ?", (search_term,))
         self.refresh_search_history()
 
     def clear_search_menu(self):

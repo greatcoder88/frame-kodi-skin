@@ -68,18 +68,9 @@ class Service(xbmc.Monitor):
 
         return False
 
-    def _subtitle_menu_open(self):
-        return self.get_visibility(
-            "Window.IsActive(VideoOSD) + [Control.HasFocus(709) | Control.HasFocus(8709)]"
-        )
-
-    def _refresh_subtitles_if_open(self):
-        if self._subtitle_menu_open():
-            refresh_subtitles()
-
     def onNotification(self, sender, method, data):
         """Handle Kodi notifications."""
-        if method == "Player.OnPropertyChanged" and self._subtitle_menu_open():
+        if method == "Player.OnPropertyChanged" and xbmc.getSkinDir() == "skin.frame":
             try:
                 properties = json.loads(data).get("property", {})
             except (TypeError, ValueError):
@@ -88,7 +79,7 @@ class Service(xbmc.Monitor):
                 # Kodi announces selection before the playback thread applies it.
                 if self.subtitle_refresh is not None:
                     self.subtitle_refresh.cancel()
-                self.subtitle_refresh = Timer(0.25, self._refresh_subtitles_if_open)
+                self.subtitle_refresh = Timer(0.25, refresh_subtitles)
                 self.subtitle_refresh.daemon = True
                 self.subtitle_refresh.start()
 

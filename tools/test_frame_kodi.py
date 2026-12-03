@@ -24,7 +24,7 @@ MOVIES = "plugin://plugin.video.pov/?action=movies"
 SHOWS = "plugin://plugin.video.pov/?action=tvshows"
 PLAYBACK_FIXTURE = PROFILE / "userdata/frame-playback.mkv"
 # Compare against the previous Frame release.
-BASELINE = "6567e5c71821c91065ebf6d66564ffa89d5ade3e"
+BASELINE = "64afedd9d64073758c770423f0b7802716e724a1"
 METRICS = {}
 DEPENDENCIES = {
     "certifi": "2023.5.7",
@@ -101,6 +101,12 @@ def stage_profile(packages):
     external.write_text(
         "1\n00:00:01,000 --> 00:00:45,000\nExternal subtitle added during playback\n\n"
         "2\n00:00:46,000 --> 00:01:10,000\nExternal subtitle second cue\n\n",
+        encoding="utf-8",
+    )
+
+    second_external = PLAYBACK_FIXTURE.with_name("frame-second-external.en.srt")
+    second_external.write_text(
+        "1\n00:00:01,000 --> 00:01:10,000\nExternal subtitle added with the OSD closed\n",
         encoding="utf-8",
     )
 
@@ -629,7 +635,8 @@ def verify_source_picker():
              lambda: rpc("XBMC.GetInfoLabels", labels=[prop])[prop] == "3")
 
 
-def verify_playback_osd(has_track_picker, late_subtitles=False, focus_active_subtitle=False):
+def verify_playback_osd(has_track_picker, late_subtitles=False, focus_active_subtitle=False,
+                        event_subtitle_refresh=False):
     rpc("Player.Open", item={"file": str(PLAYBACK_FIXTURE)})
     wait_for("Kodi starts the local video fixture", lambda: window_id() == 12005 and rpc("Player.GetActivePlayers"))
     rpc("Input.ShowOSD")
@@ -730,6 +737,24 @@ def verify_playback_osd(has_track_picker, late_subtitles=False, focus_active_sub
             wait_for("Back returns to CC after viewing the selected track", lambda: has_focus(709))
         press("back")
         wait_for("OSD closes", lambda: window_id() == 12005)
+        if event_subtitle_refresh:
+            revision = "Window(Home).Property(FrameTrackRevision.subtitle)"
+            def get_revision():
+                return rpc("XBMC.GetInfoLabels", labels=[revision])[revision]
+
+            previous_revision = get_revision()
+            previous_active = active
+            rpc("Player.AddSubtitle", playerid=player,
+                subtitle="special://userdata/frame-second-external.en.srt")
+            wait_for("The subtitle event invalidates CC even while the OSD is closed",
+                     lambda: get_revision() not in ("", previous_revision))
+            state = rpc("Player.GetProperties", playerid=player, properties=fields)
+            assert len(state["subtitles"]) == 3 and state["subtitleenabled"]
+            active = str(state["currentsubtitle"]["index"])
+            assert active not in ("0", "None", previous_active)
+            expected_count = "4"
+        else:
+            expected_count = "3"
         rpc("Input.ShowOSD")
         wait_for("OSD reopens", lambda: window_id() == 12901)
 
@@ -742,14 +767,23 @@ def verify_playback_osd(has_track_picker, late_subtitles=False, focus_active_sub
         wait_for("CC receives focus after reopening the OSD", move_to_cc, timeout=8)
         wait_for("The reopened CC list retains the external subtitle and active tick",
                  lambda: rpc("XBMC.GetInfoLabels", labels=[sub_count, active_label]) ==
-                 {sub_count: "3", active_label: active})
+                 {sub_count: expected_count, active_label: active})
+    if event_subtitle_refresh:
+        revision_before_hover = get_revision()
+        press("right")
+        wait_for("Settings follows CC", lambda: has_focus(716))
+        press("left")
+        wait_for("CC receives focus again", lambda: has_focus(709))
+        time.sleep(0.35)
+        if get_revision() != revision_before_hover:
+            raise RuntimeError("Passing over CC unexpectedly refreshed the subtitle directory")
     press("right")
     wait_for("Settings follows CC in the three-button row", lambda: has_focus(716))
     screenshot("playback-settings-focus")
 
 
 
-def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loading_marker=None, provider_recovery=True, check_landscape_end=True, hero_progress=True, episode_status=False, recent_search=False, late_subtitles=False, refined_navigation=False):
+def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loading_marker=None, provider_recovery=True, check_landscape_end=True, hero_progress=True, episode_status=False, recent_search=False, late_subtitles=False, refined_navigation=False, event_subtitle_refresh=False):
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     stage_profile(packages)
     trace_library = ARTIFACTS / "frame-swap-trace.so"
@@ -768,7 +802,7 @@ def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loa
                                        refined_navigation)
             measure_addon_browser()
             verify_source_picker()
-            verify_playback_osd(has_track_picker, late_subtitles, refined_navigation)
+            verify_playback_osd(has_track_picker, late_subtitles, refined_navigation, event_subtitle_refresh)
             (ARTIFACTS / "performance.json").write_text(json.dumps(METRICS, indent=2) + "\n")
         except Exception:
             try:
@@ -794,7 +828,7 @@ def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loa
 def main():
     global ARTIFACTS
     run_gui(ROOT / "dist/frame", hero_progress=False, episode_status=True, recent_search=True,
-            late_subtitles=True, refined_navigation=True)
+            late_subtitles=True, refined_navigation=True, event_subtitle_refresh=True)
     # CI has a disposable Kodi profile. Recreate it so the older skin is
     # measured with the same fixtures and without the candidate's caches.
     if os.environ.get("GITHUB_ACTIONS") != "true":
@@ -807,9 +841,10 @@ def main():
         packages = baseline / "packages"
         subprocess.run(["python3", str(baseline / "tools/build_frame.py"), "--output", str(packages)], check=True)
         shutil.move(PROFILE, baseline / "candidate-profile")
-        ARTIFACTS = ARTIFACTS / "baseline-0.1.126"
+        ARTIFACTS = ARTIFACTS / "baseline-0.1.127"
         METRICS.clear()
-        run_gui(packages, hero_progress=False, episode_status=True, recent_search=True, late_subtitles=True)
+        run_gui(packages, hero_progress=False, episode_status=True, recent_search=True,
+                late_subtitles=True, refined_navigation=True)
 
 
 if __name__ == "__main__":
