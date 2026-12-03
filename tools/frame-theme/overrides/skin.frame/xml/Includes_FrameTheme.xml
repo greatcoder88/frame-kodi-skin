@@ -1032,7 +1032,7 @@
               <param name="focused" value="true" />
             </include>
           </focusedlayout>
-          <content target="video">plugin://script.frame.nimbus/?kind=$PARAM[kind]&amp;dur=$INFO[Player.Duration]&amp;seed=$INFO[Window(VideoOSD).Property(FrameOSDSeed)]</content>
+          <content target="video">plugin://script.frame.nimbus/?kind=$PARAM[kind]&amp;dur=$INFO[Player.Duration]&amp;seed=$INFO[Window(VideoOSD).Property(FrameOSDSeed)]&amp;revision=$INFO[Window(VideoOSD).Property(FrameTrackRevision.$PARAM[kind])]</content>
         </control>
         <control type="scrollbar" id="$PARAM[id]99">
           <left>524</left>
@@ -1732,6 +1732,7 @@
           <onclick condition="Integer.IsGreater(VideoPlayer.AudioStreamCount,0)">SetFocus(8708)</onclick>
         </control>
         <control type="button" id="709">
+          <onfocus>RunScript(script.frame.nimbus,mode=refresh_subtitles)</onfocus>
           <align>center</align>
           <onclick condition="[String.IsEqual(Skin.String(OSDSubtitleButtonSetting),0)] + !VideoPlayer.HasSubtitles">SetProperty(LanguageNotification,true,home)</onclick>
           <onunfocus condition="String.IsEqual(Skin.String(OSDSubtitleButtonSetting),0)">ClearProperty(LanguageNotification,home)</onunfocus>
@@ -1910,6 +1911,7 @@
           <align>left</align>
           <itemgap>5</itemgap>
           <control type="button" id="709">
+            <onfocus>RunScript(script.frame.nimbus,mode=refresh_subtitles)</onfocus>
             <align>center</align>
             <onclick condition="[String.IsEqual(Skin.String(OSDSubtitleButtonSetting),0)] + !VideoPlayer.HasSubtitles">SetProperty(LanguageNotification,true,home)</onclick>
             <onunfocus condition="String.IsEqual(Skin.String(OSDSubtitleButtonSetting),0)">ClearProperty(LanguageNotification,home)</onunfocus>

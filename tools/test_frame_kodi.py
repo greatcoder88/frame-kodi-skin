@@ -589,7 +589,7 @@ def verify_source_picker():
              lambda: rpc("XBMC.GetInfoLabels", labels=[prop])[prop] == "3")
 
 
-def verify_playback_osd(has_track_picker):
+def verify_playback_osd(has_track_picker, late_subtitles=False):
     rpc("Player.Open", item={"file": str(PLAYBACK_FIXTURE)})
     wait_for("Kodi starts the local video fixture", lambda: window_id() == 12005 and rpc("Player.GetActivePlayers"))
     rpc("Input.ShowOSD")
@@ -656,13 +656,55 @@ def verify_playback_osd(has_track_picker):
                              properties=["subtitleenabled"])["subtitleenabled"])
     press("back")
     wait_for("Back exits the subtitle picker", lambda: has_focus(709))
+    if late_subtitles:
+        press("up")
+        wait_for("CC list is open before the external subtitle arrives", lambda: has_focus(8709))
+        position = rpc("XBMC.GetInfoLabels", labels=[selected])[selected]
+        external = PLAYBACK_FIXTURE.with_name("downloaded.en.srt")
+        external.write_text("1\n00:00:00,000 --> 00:01:00,000\nExternal subtitle added during playback\n")
+        rpc("Player.AddSubtitle", playerid=player, subtitle=str(external))
+        fields = ["subtitles", "currentsubtitle", "subtitleenabled"]
+
+        def downloaded_subtitle_index():
+            state = rpc("Player.GetProperties", playerid=player, properties=fields)
+            if len(state["subtitles"]) == 2 and state["subtitleenabled"]:
+                index = state["currentsubtitle"]["index"]
+                if index != 0:
+                    return str(index)
+            return None
+
+        active = wait_for("Kodi loads and selects the late subtitle", downloaded_subtitle_index)
+        active_label = "Window(VideoOSD).Property(FrameActiveTrack.subtitle)"
+        wait_for("The open CC list adds the external subtitle and marks it active",
+                 lambda: rpc("XBMC.GetInfoLabels", labels=[sub_count, active_label]) ==
+                 {sub_count: "3", active_label: active})
+        wait_for("Refreshing the CC list preserves the highlighted row",
+                 lambda: has_focus(8709) and rpc("XBMC.GetInfoLabels", labels=[selected])[selected] == position)
+        screenshot("playback-late-subtitle")
+        press("back")
+        wait_for("Back returns to CC after the late subtitle arrives", lambda: has_focus(709))
+        press("back")
+        wait_for("OSD closes", lambda: window_id() == 12005)
+        rpc("Input.ShowOSD")
+        wait_for("OSD reopens", lambda: window_id() == 12901)
+
+        def move_to_cc():
+            if has_focus(709):
+                return True
+            press("right")
+            return False
+
+        wait_for("CC receives focus after reopening the OSD", move_to_cc, timeout=8)
+        wait_for("The reopened CC list retains the external subtitle and active tick",
+                 lambda: rpc("XBMC.GetInfoLabels", labels=[sub_count, active_label]) ==
+                 {sub_count: "3", active_label: active})
     press("right")
     wait_for("Settings follows CC in the three-button row", lambda: has_focus(716))
     screenshot("playback-settings-focus")
 
 
 
-def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loading_marker=None, provider_recovery=True, check_landscape_end=True, hero_progress=True, episode_status=False, recent_search=False):
+def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loading_marker=None, provider_recovery=True, check_landscape_end=True, hero_progress=True, episode_status=False, recent_search=False, late_subtitles=False):
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     stage_profile(packages)
     trace_library = ARTIFACTS / "frame-swap-trace.so"
@@ -680,7 +722,7 @@ def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loa
             verify_search_and_settings(redesigned, polished, provider_recovery, episode_status, recent_search)
             measure_addon_browser()
             verify_source_picker()
-            verify_playback_osd(has_track_picker)
+            verify_playback_osd(has_track_picker, late_subtitles)
             (ARTIFACTS / "performance.json").write_text(json.dumps(METRICS, indent=2) + "\n")
         except Exception:
             try:
@@ -705,7 +747,8 @@ def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loa
 
 def main():
     global ARTIFACTS
-    run_gui(ROOT / "dist/frame", hero_progress=False, episode_status=True, recent_search=True)
+    run_gui(ROOT / "dist/frame", hero_progress=False, episode_status=True, recent_search=True,
+            late_subtitles=True)
     # CI has a disposable Kodi profile. Recreate it so the older skin is
     # measured with the same fixtures and without the candidate's caches.
     if os.environ.get("GITHUB_ACTIONS") != "true":

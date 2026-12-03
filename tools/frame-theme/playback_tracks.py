@@ -3,6 +3,7 @@
 import json
 import re
 import sys
+from time import monotonic_ns
 from urllib.parse import parse_qs
 
 import xbmc
@@ -48,12 +49,18 @@ def request(method, **params):
     return json.loads(xbmc.executeJSONRPC(json.dumps(payload))).get("result")
 
 
-def add_track(handle, row, index, secondary="", active=False):
+def refresh_subtitles():
+    """Give the visible subtitle directory a new URL so Kodi reloads it once."""
+    xbmcgui.Window(12901).setProperty("FrameTrackRevision.subtitle", str(monotonic_ns()))
+
+
+def add_track(handle, row, index, kind, secondary="", active=False):
     item = xbmcgui.ListItem(label=row, label2=secondary)
     item.setProperty("FrameTrackIndex", str(index))
     if active:
         item.setProperty("FrameTrackActive", "true")
-    xbmcplugin.addDirectoryItem(handle, sys.argv[0], item)
+    # Kodi restores the highlighted row by path when its directory reloads.
+    xbmcplugin.addDirectoryItem(handle, f"{sys.argv[0]}?kind={kind}&select={index}", item)
 
 
 def main():
@@ -95,7 +102,7 @@ def main():
 
     window.setProperty(active_property, str(active) if active is not None else "off")
     if not audio:
-        add_track(handle, xbmc.getLocalizedString(351), "off", active=(active is None))
+        add_track(handle, xbmc.getLocalizedString(351), "off", kind, active=(active is None))
     for track in tracks:
         language = track.get("language", "")
         language = xbmc.convertLanguage(language, xbmc.ENGLISH_NAME) or language
@@ -104,7 +111,7 @@ def main():
         if not label:
             label = str(track["index"] + 1)
         is_active = (active is not None and str(track["index"]) == str(active))
-        add_track(handle, label, track["index"], channels, active=is_active)
+        add_track(handle, label, track["index"], kind, channels, active=is_active)
     xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
 
 

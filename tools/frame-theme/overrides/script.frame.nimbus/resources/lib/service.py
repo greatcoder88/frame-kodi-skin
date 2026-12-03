@@ -1,6 +1,8 @@
+import json
 import xbmc, xbmcgui, xbmcvfs
 from threading import Thread
 from modules.logger import logger
+from playback_tracks import refresh_subtitles
 
 from modules.monitors.ratings import RatingsMonitor
 from modules.monitors.image import ImageMonitor, ImageBlur, ImageAnalysisConfig
@@ -66,6 +68,16 @@ class Service(xbmc.Monitor):
         #     ),
         #     1,
         # )
+        if method == "Player.OnPropertyChanged" and self.get_visibility(
+            "Window.IsActive(VideoOSD) + [Control.HasFocus(709) | Control.HasFocus(8709)]"
+        ):
+            try:
+                properties = json.loads(data).get("property", {})
+            except (TypeError, ValueError):
+                return
+            if "currentsubtitle" in properties or "subtitleenabled" in properties:
+                refresh_subtitles()
+
         if sender == "xbmc":
             if method in ("GUI.OnScreensaverActivated", "System.OnSleep"):
                 self.home_window.setProperty("pause_services", "true")

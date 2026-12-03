@@ -15,6 +15,11 @@ def routing():
 
         return exec("actions.%s(params)" % mode.split(".")[1])
 
+    if mode == "refresh_subtitles":
+        from playback_tracks import refresh_subtitles
+
+        return refresh_subtitles()
+
     if mode == "check_for_update":
         from modules.version_monitor import check_for_update
 
