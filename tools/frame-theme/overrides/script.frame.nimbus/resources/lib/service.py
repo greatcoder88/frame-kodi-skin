@@ -1,12 +1,9 @@
 import json
 import xbmc, xbmcgui, xbmcvfs
 from threading import Timer
-from modules.logger import logger
 from playback_tracks import refresh_subtitles
 
-from modules.monitors.ratings import RatingsMonitor
 from modules.monitors.image import ImageMonitor, ImageBlur, ImageAnalysisConfig
-from modules.databases.ratings import RatingsDatabase
 from modules.config import SETTINGS_PATH
 
 
@@ -27,7 +24,7 @@ class Service(xbmc.Monitor):
         self.get_infolabel = xbmc.getInfoLabel
         self.get_visibility = xbmc.getCondVisibility
         self.image_monitor = ImageMonitor(ImageBlur, ImageAnalysisConfig())
-        self.ratings_monitor = RatingsMonitor(RatingsDatabase(), self.home_window)
+        self.ratings_monitor = None
 
     def run(self):
         """Start the service and monitor."""
@@ -37,6 +34,16 @@ class Service(xbmc.Monitor):
                 self.waitForAbort(2)
                 continue
 
+            if self.ratings_monitor is None:
+                try:
+                    from modules.databases.ratings import RatingsDatabase
+                    from modules.monitors.ratings import RatingsMonitor
+
+                    self.ratings_monitor = RatingsMonitor(RatingsDatabase(), self.home_window)
+                except ImportError as error:
+                    xbmc.log(f"Frame ratings dependency unavailable: {error}", xbmc.LOGWARNING)
+                    self.waitForAbort(15)
+                    continue
             self.ratings_monitor.process_current_item()
             self.waitForAbort(0.2)
 
@@ -72,12 +79,6 @@ class Service(xbmc.Monitor):
 
     def onNotification(self, sender, method, data):
         """Handle Kodi notifications."""
-        # logger(
-        #     "Notification received - Sender: {}, Method: {}, Data: {}".format(
-        #         sender, method, data
-        #     ),
-        #     1,
-        # )
         if method == "Player.OnPropertyChanged" and self._subtitle_menu_open():
             try:
                 properties = json.loads(data).get("property", {})

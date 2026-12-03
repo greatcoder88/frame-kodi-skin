@@ -4,7 +4,8 @@ import xbmc, xbmcgui, xbmcvfs
 import sqlite3 as database
 from modules import xmls
 from urllib.parse import quote
-from threading import Thread, Event
+from threading import Thread
+from time import monotonic_ns
 
 # from modules.logger import logger
 
@@ -131,15 +132,13 @@ class SPaths:
                 existing_property_index = i
                 break
         if existing_property_index is not None:
-            term_to_move = self.home_window.getProperty(f"nimbus.search.history.{existing_property_index}")
-            id_to_move = self.home_window.getProperty(f"nimbus.search.history.{existing_property_index}.id")
             for i in range(existing_property_index, 1, -1):
                 prev_term = self.home_window.getProperty(f"nimbus.search.history.{i-1}")
                 prev_id = self.home_window.getProperty(f"nimbus.search.history.{i-1}.id")
                 self.home_window.setProperty(f"nimbus.search.history.{i}", prev_term)
                 self.home_window.setProperty(f"nimbus.search.history.{i}.id", prev_id)
-            self.home_window.setProperty("nimbus.search.history.1", term_to_move)
-            self.home_window.setProperty("nimbus.search.history.1.id", id_to_move)
+            self.home_window.setProperty("nimbus.search.history.1", search_term)
+            self.home_window.setProperty("nimbus.search.history.1.id", str(existing_spath_id))
         else:
             for i in range(min(count, self.max_history_items - 1), 0, -1):
                 term = self.home_window.getProperty(f"nimbus.search.history.{i}")
@@ -181,6 +180,8 @@ class SPaths:
                     return
             else:
                 return
+        generation = str(monotonic_ns())
+        self.home_window.setProperty("nimbus.search.refresh.generation", generation)
         self.home_window.setProperty("nimbus.search.refreshing", "true")
         self.select_available_provider()
         search_term = search_term.strip()
@@ -189,11 +190,11 @@ class SPaths:
         self.home_window.setProperty("nimbus.search.input.encoded", encoded_search_term)
         self.home_window.setProperty("nimbus.search.input.trakt.encoded", encoded_search_term)
         try:
-            existing_spath_id = self.check_spath_exists(search_term)
-            if existing_spath_id:
-                self.remove_spath_from_database(existing_spath_id)
-            self.add_spath_to_database(search_term)
-            self.update_search_history_properties(search_term, self.check_spath_exists(search_term))
+            with self.dbcon:
+                self.dbcur.execute("DELETE FROM spath WHERE spath = ?", (search_term,))
+                self.dbcur.execute("INSERT INTO spath (spath) VALUES (?)", (search_term,))
+                history_id = self.dbcur.lastrowid
+            self.update_search_history_properties(search_term, history_id)
         except Exception as error:
             xbmc.log(f"Frame search history could not be saved: {error}", xbmc.LOGWARNING)
         xbmc.sleep(200)
@@ -202,10 +203,12 @@ class SPaths:
         if not from_history:
             xbmc.executebuiltin("SetFocus(2000)")
         xbmc.sleep(100)
-        def load_widgets_and_clear_flag():
+        def clear_loading_indicator():
             xbmc.sleep(800)
-            self.home_window.clearProperty("nimbus.search.refreshing")
-        Thread(target=load_widgets_and_clear_flag).start()
+            if self.home_window.getProperty("nimbus.search.refresh.generation") == generation:
+                self.home_window.clearProperty("nimbus.search.refreshing")
+
+        Thread(target=clear_loading_indicator).start()
 
 
     def remove_spath(self, search_term):

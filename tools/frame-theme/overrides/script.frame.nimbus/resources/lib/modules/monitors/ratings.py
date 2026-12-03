@@ -51,6 +51,9 @@ class RatingsMonitor:
         if self._frame_displayed is not None and self._frame_displayed == (selection, {}):
             self._clear_pending_selection(selection)
             return
+        if (self._pending_selection == selection and self.current_ratings_thread
+                and self.current_ratings_thread.is_alive()):
+            return
         meta = self._get_current_item_meta()
         if selection != self._selected_rating_item():
             return
@@ -158,7 +161,7 @@ class RatingsMonitor:
                 self._update_window_properties({}, selection)
                 return
 
-            client = MDbListClient(api_key, self.database)
+            client = MDbListClient(api_key)
 
             imdb_id = meta.get("imdb_id")
             tmdb_id = meta.get("tmdb_id")

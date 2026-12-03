@@ -885,6 +885,7 @@
   </include>
   <include name="FramePlaybackTrackRow">
     <param name="focused">false</param>
+    <param name="label_width">360</param>
     <definition>
       <control type="image">
         <left>0</left>
@@ -904,7 +905,7 @@
       </control>
       <control type="label">
         <left>20</left>
-        <width>360</width>
+        <width>$PARAM[label_width]</width>
         <height>70</height>
         <aligny>center</aligny>
         <font>FrameTVLabel</font>
@@ -938,6 +939,7 @@
     </definition>
   </include>
   <include name="FramePlaybackTracks">
+    <param name="label_width">360</param>
     <definition>
       <control type="group">
         <control type="image">
@@ -1023,12 +1025,14 @@
             <include content="FramePlaybackTrackRow">
               <param name="id" value="$PARAM[id]" />
               <param name="kind" value="$PARAM[kind]" />
+              <param name="label_width" value="$PARAM[label_width]" />
             </include>
           </itemlayout>
           <focusedlayout width="492" height="70">
             <include content="FramePlaybackTrackRow">
               <param name="id" value="$PARAM[id]" />
               <param name="kind" value="$PARAM[kind]" />
+              <param name="label_width" value="$PARAM[label_width]" />
               <param name="focused" value="true" />
             </include>
           </focusedlayout>
@@ -1347,7 +1351,7 @@
         <control type="group">
           <width>505</width>
           <height>73</height>
-          <visible>$EXP[FrameResumeVisible] | $EXP[FrameEpisodeCountAvailable] | $EXP[FrameNextEpisodeAvailable]</visible>
+          <visible>$EXP[FrameEpisodeCountAvailable] | $EXP[FrameNextEpisodeAvailable]</visible>
           <include>FrameSelectedProgress</include>
         </control>
         <control type="textbox" id="8893">

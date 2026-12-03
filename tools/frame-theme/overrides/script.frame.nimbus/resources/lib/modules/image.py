@@ -19,23 +19,14 @@ from .helper import *
 BLUR_CONTAINER = xbmc.getInfoLabel("Skin.String(BlurContainer)") or 100000
 BLUR_RADIUS = xbmc.getInfoLabel("Skin.String(BlurRadius)") or "30"
 BLUR_SATURATION = xbmc.getInfoLabel("Skin.String(BlurSaturation)") or "1.5"
-OLD_IMAGE = ""
+OLD_IMAGE = None
 
 #################################################################################################
 
 
 """ create image storage folders
 """
-try:
-    if not os.path.exists(ADDON_DATA_IMG_PATH):
-        os.makedirs(ADDON_DATA_IMG_PATH)
-        os.makedirs(ADDON_DATA_IMG_TEMP_PATH)
-
-except OSError as e:
-    # fix for race condition
-    if e.errno != os.errno.EEXIST:
-        raise
-    pass
+os.makedirs(ADDON_DATA_IMG_TEMP_PATH, exist_ok=True)
 
 
 """ blur image and store result in addon data folder
@@ -55,17 +46,16 @@ class ImageBlur:
             float(saturation) if saturation is not None else float(BLUR_SATURATION)
         )
 
-        if self.image:
-            if self.image != OLD_IMAGE:
-                OLD_IMAGE = self.image
+        key = (prop, self.image, self.radius, self.saturation)
+        if self.image and key != OLD_IMAGE:
+            self.filepath = self.blur()
+            self.avgcolor, self.textcolor = self.color()
+            OLD_IMAGE = key
 
-                self.filepath = self.blur()
-                self.avgcolor, self.textcolor = self.color()
-
-                winprop(prop + "_blurred", self.filepath)
-                winprop(prop + "_color_noalpha", self.avgcolor[2:])
-                winprop(prop + "_color", self.avgcolor)
-                winprop(prop + "_textcolor", self.textcolor)
+            winprop(prop + "_blurred", self.filepath)
+            winprop(prop + "_color_noalpha", self.avgcolor[2:])
+            winprop(prop + "_color", self.avgcolor)
+            winprop(prop + "_textcolor", self.textcolor)
 
     def __str__(self):
         return self.filepath, self.avgcolor

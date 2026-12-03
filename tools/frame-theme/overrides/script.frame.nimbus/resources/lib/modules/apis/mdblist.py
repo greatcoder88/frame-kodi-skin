@@ -5,15 +5,13 @@ import time
 from datetime import datetime
 from typing import Dict, Any
 from .base import BaseAPIClient
-from ..databases import RatingsDatabase
 from ..config import API_URLS, RATINGS_IMAGE_PATH
 
 
 class MDbListClient(BaseAPIClient):
-    def __init__(self, api_key: str, database: RatingsDatabase):
+    def __init__(self, api_key: str):
         super().__init__(API_URLS["mdblist"])
         self.api_key = api_key
-        self.database = database
 
     def datetime_workaround(self, data, str_format):
         try:
@@ -25,13 +23,6 @@ class MDbListClient(BaseAPIClient):
     def get_ratings_from_api(
         self, id_with_type: str, media_type: str = "movie"
     ) -> Dict[str, Any]:
-        # """Fetch ratings with database check first."""
-        # # Check database cache first
-        # cached_data = self.database.get_cached_ratings(id_with_type)
-        # if cached_data:
-        #     return cached_data
-
-        # Only hit API if no cache
         try:
             if isinstance(id_with_type, str) and id_with_type.isdigit():
                 url = f"{self.base_url}?apikey={self.api_key}&tm={id_with_type}&m={'show' if media_type == 'tv' else 'movie'}"
@@ -40,10 +31,7 @@ class MDbListClient(BaseAPIClient):
 
             response = self.session.get(url, timeout=(3, 5))
             if response.status_code == 200:
-                result = self._process_response(response.json())
-                if result:
-                    self.database.update_ratings(id_with_type, result)
-                return result
+                return self._process_response(response.json())
         except requests.RequestException:
             pass
         return {}

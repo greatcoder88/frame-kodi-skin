@@ -23,8 +23,8 @@ ARTIFACTS = ROOT / "artifacts/frame-gui"
 MOVIES = "plugin://plugin.video.pov/?action=movies"
 SHOWS = "plugin://plugin.video.pov/?action=tvshows"
 PLAYBACK_FIXTURE = PROFILE / "userdata/frame-playback.mkv"
-# First dedicated-repository commit, equivalent to the GUI-verified 0.1.76.
-BASELINE = "850e2ca3006c449166ae954ba8cc837c5e73d2c3"
+# Compare against the previous Frame release.
+BASELINE = "acc86793259635624eb1de47e788e058c8c2acbe"
 METRICS = {}
 DEPENDENCIES = {
     "certifi": "2023.5.7",
@@ -765,9 +765,9 @@ def main():
         packages = baseline / "packages"
         subprocess.run(["python3", str(baseline / "tools/build_frame.py"), "--output", str(packages)], check=True)
         shutil.move(PROFILE, baseline / "candidate-profile")
-        ARTIFACTS = ARTIFACTS / "baseline-0.1.76"
+        ARTIFACTS = ARTIFACTS / "baseline-0.1.125"
         METRICS.clear()
-        run_gui(packages, hero_progress=False)
+        run_gui(packages, hero_progress=False, episode_status=True, recent_search=True, late_subtitles=True)
 
 
 if __name__ == "__main__":
