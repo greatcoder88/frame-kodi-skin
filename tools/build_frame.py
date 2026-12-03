@@ -17,7 +17,7 @@ from frame_theme import apply_theme
 ROOT = Path(__file__).resolve().parents[1]
 THEME_SOURCE = ROOT / "tools/frame-theme/Includes_FrameTheme.xml"
 SKIN_ID = "skin.frame"
-SKIN_VERSION = "0.1.124"
+SKIN_VERSION = "0.1.125"
 HELPER_VERSION = "0.0.68"
 HELPER_ID = "script.frame.nimbus"
 ADDONS = (
@@ -296,6 +296,11 @@ def package_addon(archive, root, output, addon_id, name):
     if addon_id == SKIN_ID:
         manifest.attrib["version"] = SKIN_VERSION
         manifest.set("provider-name", "Sumit Trehan · based on Nimbus by Ivar Brandt")
+        metadata = manifest.find("./extension[@point='xbmc.addon.metadata']")
+        for summary in metadata.findall("summary"):
+            summary.text = "Frame — Frosted-glass TV interface (based on Nimbus)"
+        for description in metadata.findall("description"):
+            description.text = "A clean, snappy frosted-glass 10-foot TV interface."
         manifest.find(f"./requires/import[@addon='{HELPER_ID}']").set("version", HELPER_VERSION)
         ET.ElementTree(manifest).write(manifest_path, encoding="utf-8", xml_declaration=True)
         patch_nimbus_timer_start_conditions(root)
