@@ -24,7 +24,7 @@ MOVIES = "plugin://plugin.video.pov/?action=movies"
 SHOWS = "plugin://plugin.video.pov/?action=tvshows"
 PLAYBACK_FIXTURE = PROFILE / "userdata/frame-playback.mkv"
 # Compare against the previous Frame release.
-BASELINE = "acc86793259635624eb1de47e788e058c8c2acbe"
+BASELINE = "6567e5c71821c91065ebf6d66564ffa89d5ade3e"
 METRICS = {}
 DEPENDENCIES = {
     "certifi": "2023.5.7",
@@ -298,7 +298,8 @@ def focused_card(container, prefix):
     return rpc("XBMC.GetInfoLabels", labels=[field])[field].startswith(prefix)
 
 
-def verify_home(has_track_picker, redesigned, polished, loading_marker, check_landscape_end, hero_progress, episode_status):
+def verify_home(has_track_picker, redesigned, polished, loading_marker, check_landscape_end,
+                hero_progress, episode_status, stable_hero):
     wait_for("Kodi JSON-RPC is ready", lambda: rpc("JSONRPC.Ping") == "pong", timeout=100)
     for name in DEPENDENCIES:
         rpc("Addons.SetAddonEnabled", addonid=f"script.module.{name}", enabled=True)
@@ -403,6 +404,26 @@ def verify_home(has_track_picker, redesigned, polished, loading_marker, check_la
         rpc("Files.GetDirectory", directory="plugin://plugin.video.pov/?action=restore_hero_ratings", media="files")
         wait_for("Restoring ratings shows the ratings row again",
                  lambda: rpc("XBMC.GetInfoBooleans", booleans=[ratings])[ratings])
+    if stable_hero:
+        displayed = "Window(Home).Property(FrameHeroArt)"
+        art = "ListItem.Art(fanart)"
+        initial = wait_for("The first poster's artwork reaches the Home hero", lambda: (
+            current[displayed] if (current := rpc("XBMC.GetInfoLabels", labels=[displayed, art]))[displayed]
+            and current[displayed] == current[art] else None
+        ))
+        press("right")
+        press("right")
+        immediate = rpc("XBMC.GetInfoLabels", labels=[displayed])[displayed]
+        if immediate != initial:
+            raise RuntimeError("Home replaced the hero artwork during rapid navigation")
+        wait_for("Hero changes to the final poster's artwork after focus settles", lambda: (
+            focused_card(19011, "Interstellar")
+            and (current := rpc("XBMC.GetInfoLabels", labels=[displayed, art]))[displayed] != initial
+            and current[displayed] == current[art]
+        ))
+        press("left")
+        press("left")
+        wait_for("Return to the first poster before profiling", lambda: focused_card(19011, "The Shawshank Redemption"))
     measure_focus("home_poster", "Container(19011).ListItem.Label", "right", "left")
     press("right")
     wait_for("Right moves to a second movie card", lambda: focused_card(19011, "The Dark Knight"))
@@ -499,7 +520,7 @@ def verify_home(has_track_picker, redesigned, polished, loading_marker, check_la
              lambda: window_id() == 10000 and focused_card(19012, "Breaking Bad"))
 
 
-def verify_search_and_settings(redesigned, polished, provider_recovery, episode_status, recent_search):
+def verify_search_and_settings(redesigned, polished, provider_recovery, episode_status, recent_search, row_loading):
     press("back")
     wait_for("Home side menu regains focus", lambda: has_focus(9000))
     press("up")
@@ -532,15 +553,28 @@ def verify_search_and_settings(redesigned, polished, provider_recovery, episode_
     screenshot("search-keyboard")
     rpc("Input.SendText", text="Dark", done=True)
     movie, show = (f"Container({control}).ListItem.Label" for control in (19011, 19012))
+    def focus_movie_results():
+        if has_focus(19011):
+            return True
+        press("down")
+        return False
+
+    if row_loading:
+        wait_for("Movie results are available while TV results are still loading", lambda: (
+            rpc("XBMC.GetInfoLabels", labels=[movie])[movie] == "The Dark Knight"
+            and rpc("XBMC.GetInfoBooleans", booleans=["Container(19012).IsUpdating"])["Container(19012).IsUpdating"]
+        ))
+        wait_for("Down reaches the ready movie results", focus_movie_results, timeout=4)
+        wait_for("Search preview is visible before the TV request completes", lambda: all(
+            rpc("XBMC.GetInfoBooleans", booleans=["Control.IsVisible(8890)", "Container(19012).IsUpdating"]).values()
+        ), timeout=4)
     wait_for("POV fixture search renders matching movies and TV shows", lambda: (
         window_id() == 11121 and rpc("XBMC.GetInfoLabels", labels=[movie, show]) == {
             movie: "The Dark Knight", show: "Dark",
         }
     ))
     if redesigned:
-        if not has_focus(19011):
-            press("down")
-            wait_for("Down from search controls focuses the movie results", lambda: has_focus(19011))
+        wait_for("Down from search controls focuses the movie results", focus_movie_results)
         year = "ListItem.Year" if recent_search else "Control.GetLabel(8892)"
         details = ["Control.IsVisible(8892)", "Control.IsVisible(8893)"]
         wait_for("Search shows the movie's release year and description panel",
@@ -595,7 +629,7 @@ def verify_source_picker():
              lambda: rpc("XBMC.GetInfoLabels", labels=[prop])[prop] == "3")
 
 
-def verify_playback_osd(has_track_picker, late_subtitles=False):
+def verify_playback_osd(has_track_picker, late_subtitles=False, focus_active_subtitle=False):
     rpc("Player.Open", item={"file": str(PLAYBACK_FIXTURE)})
     wait_for("Kodi starts the local video fixture", lambda: window_id() == 12005 and rpc("Player.GetActivePlayers"))
     rpc("Input.ShowOSD")
@@ -687,6 +721,13 @@ def verify_playback_osd(has_track_picker, late_subtitles=False):
         screenshot("playback-late-subtitle")
         press("back")
         wait_for("Back returns to CC after the late subtitle arrives", lambda: has_focus(709))
+        if focus_active_subtitle:
+            press("up")
+            wait_for("Opening CC focuses the active external subtitle", lambda: (
+                has_focus(8709) and rpc("XBMC.GetInfoLabels", labels=[selected])[selected] == active
+            ))
+            press("back")
+            wait_for("Back returns to CC after viewing the selected track", lambda: has_focus(709))
         press("back")
         wait_for("OSD closes", lambda: window_id() == 12005)
         rpc("Input.ShowOSD")
@@ -708,7 +749,7 @@ def verify_playback_osd(has_track_picker, late_subtitles=False):
 
 
 
-def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loading_marker=None, provider_recovery=True, check_landscape_end=True, hero_progress=True, episode_status=False, recent_search=False, late_subtitles=False):
+def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loading_marker=None, provider_recovery=True, check_landscape_end=True, hero_progress=True, episode_status=False, recent_search=False, late_subtitles=False, refined_navigation=False):
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     stage_profile(packages)
     trace_library = ARTIFACTS / "frame-swap-trace.so"
@@ -722,11 +763,12 @@ def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loa
                                 stdout=console, stderr=subprocess.STDOUT)
         try:
             verify_home(has_track_picker, redesigned, polished, loading_marker, check_landscape_end,
-                        hero_progress, episode_status)
-            verify_search_and_settings(redesigned, polished, provider_recovery, episode_status, recent_search)
+                        hero_progress, episode_status, refined_navigation)
+            verify_search_and_settings(redesigned, polished, provider_recovery, episode_status, recent_search,
+                                       refined_navigation)
             measure_addon_browser()
             verify_source_picker()
-            verify_playback_osd(has_track_picker, late_subtitles)
+            verify_playback_osd(has_track_picker, late_subtitles, refined_navigation)
             (ARTIFACTS / "performance.json").write_text(json.dumps(METRICS, indent=2) + "\n")
         except Exception:
             try:
@@ -752,7 +794,7 @@ def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loa
 def main():
     global ARTIFACTS
     run_gui(ROOT / "dist/frame", hero_progress=False, episode_status=True, recent_search=True,
-            late_subtitles=True)
+            late_subtitles=True, refined_navigation=True)
     # CI has a disposable Kodi profile. Recreate it so the older skin is
     # measured with the same fixtures and without the candidate's caches.
     if os.environ.get("GITHUB_ACTIONS") != "true":
@@ -765,7 +807,7 @@ def main():
         packages = baseline / "packages"
         subprocess.run(["python3", str(baseline / "tools/build_frame.py"), "--output", str(packages)], check=True)
         shutil.move(PROFILE, baseline / "candidate-profile")
-        ARTIFACTS = ARTIFACTS / "baseline-0.1.125"
+        ARTIFACTS = ARTIFACTS / "baseline-0.1.126"
         METRICS.clear()
         run_gui(packages, hero_progress=False, episode_status=True, recent_search=True, late_subtitles=True)
 

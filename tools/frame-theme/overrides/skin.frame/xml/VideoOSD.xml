@@ -26,13 +26,14 @@
       <param name="button" value="709" />
       <param name="id" value="8709" />
       <param name="kind" value="subtitle" />
-      <param name="label_width" value="420" />
+      <param name="label_width" value="426" />
       <param name="available" value="VideoPlayer.HasSubtitles" />
       <param name="right" value="105" />
       <param name="title" value="$LOCALIZE[287]" />
     </include>
   </controls>
   <onload>ClearProperty(FrameTrackPicker)</onload>
+  <onload>ClearProperty(FrameActiveSubtitleRow)</onload>
   <onload>SetProperty(FrameOSDSeed,$INFO[System.Time(hhmmss)],VideoOSD)</onload>
   <onunload>ClearProperty(FrameTrackPicker)</onunload>
 </window>

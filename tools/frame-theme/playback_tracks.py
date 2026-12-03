@@ -63,6 +63,12 @@ def add_track(handle, row, index, kind, secondary="", active=False):
     xbmcplugin.addDirectoryItem(handle, f"{sys.argv[0]}?kind={kind}&select={index}", item)
 
 
+def select_subtitle_row(window, tracks, active):
+    row = next((row for row, track in enumerate(tracks, start=1)
+                if track["index"] == active), 0)
+    window.setProperty("FrameActiveSubtitleRow", str(row))
+
+
 def main():
     handle = int(sys.argv[1])
     options = parse_qs(sys.argv[2].lstrip("?"))
@@ -97,10 +103,14 @@ def main():
         if result == "OK":
             # Move checkmark instantly via Window property without refreshing/resetting list scroll position.
             window.setProperty(active_property, selection)
+            if not audio:
+                select_subtitle_row(window, tracks, index)
         xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
         return
 
     window.setProperty(active_property, str(active) if active is not None else "off")
+    if not audio:
+        select_subtitle_row(window, tracks, active)
     if not audio:
         add_track(handle, xbmc.getLocalizedString(351), "off", kind, active=(active is None))
     for track in tracks:

@@ -1,4 +1,5 @@
 import xbmc
+import xbmcgui
 import threading
 from typing import Optional, Type
 from dataclasses import dataclass
@@ -38,18 +39,31 @@ class ImageMonitor(threading.Thread):
     def run(self) -> None:
         """Main monitoring loop."""
         monitor = xbmc.Monitor()
+        home = xbmcgui.Window(10000)
         previous_image = ""
+        previous_hero = None
         while not self._stop_event.is_set() and not monitor.abortRequested():
             try:
                 if self._is_paused():
                     previous_image = ""
+                    previous_hero = None
                     monitor.waitForAbort(2)
                     continue
 
                 if self._not_nimbus():
                     previous_image = ""
+                    previous_hero = None
                     monitor.waitForAbort(15)
                     continue
+
+                on_home = xbmcgui.getCurrentWindowId() == 10000
+                if on_home:
+                    hero = xbmc.getInfoLabel("Control.GetLabel(8986)")
+                    if hero == previous_hero and hero != home.getProperty("FrameHeroArt"):
+                        home.setProperty("FrameHeroArt", hero)
+                    previous_hero = hero
+                else:
+                    previous_hero = None
 
                 current_config = ImageAnalysisConfig.from_skin_settings()
 
@@ -65,7 +79,7 @@ class ImageMonitor(threading.Thread):
                     monitor.waitForAbort(0.2)
                 else:
                     previous_image = ""
-                    monitor.waitForAbort(3)
+                    monitor.waitForAbort(0.2 if on_home else 0.5)
 
             except Exception as e:
                 xbmc.log(f"Image analysis error: {str(e)}", xbmc.LOGERROR)

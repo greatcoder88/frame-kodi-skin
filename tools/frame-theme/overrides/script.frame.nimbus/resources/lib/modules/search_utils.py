@@ -4,8 +4,6 @@ import xbmc, xbmcgui, xbmcvfs
 import sqlite3 as database
 from modules import xmls
 from urllib.parse import quote
-from threading import Thread
-from time import monotonic_ns
 
 # from modules.logger import logger
 
@@ -169,7 +167,7 @@ class SPaths:
             self.home_window.clearProperty("nimbus.search.history.empty")
             xbmc.executebuiltin("SetFocus(8090)")
 
-    def search_input(self, search_term=None, from_history=False):
+    def search_input(self, search_term=None):
         if search_term is None or not search_term.strip():
             prompt = "Search" if xbmcgui.getCurrentWindowId() == 10000 else "New Search"
             keyboard = xbmc.Keyboard("", prompt, False)
@@ -180,9 +178,6 @@ class SPaths:
                     return
             else:
                 return
-        generation = str(monotonic_ns())
-        self.home_window.setProperty("nimbus.search.refresh.generation", generation)
-        self.home_window.setProperty("nimbus.search.refreshing", "true")
         self.select_available_provider()
         search_term = search_term.strip()
         encoded_search_term = quote(search_term, safe="")
@@ -197,19 +192,6 @@ class SPaths:
             self.update_search_history_properties(search_term, history_id)
         except Exception as error:
             xbmc.log(f"Frame search history could not be saved: {error}", xbmc.LOGWARNING)
-        xbmc.sleep(200)
-        xbmc.executebuiltin("SetFocus(19012,0,absolute)")
-        xbmc.executebuiltin("SetFocus(19011,0,absolute)")
-        if not from_history:
-            xbmc.executebuiltin("SetFocus(2000)")
-        xbmc.sleep(100)
-        def clear_loading_indicator():
-            xbmc.sleep(800)
-            if self.home_window.getProperty("nimbus.search.refresh.generation") == generation:
-                self.home_window.clearProperty("nimbus.search.refreshing")
-
-        Thread(target=clear_loading_indicator).start()
-
 
     def remove_spath(self, search_term):
         if not search_term:
@@ -247,9 +229,7 @@ class SPaths:
             search_term = xbmc.getInfoLabel("ListItem.Label")
         if not search_term or not search_term.strip():
             return
-        self.search_input(search_term, True)
-        xbmc.sleep(100)
-        xbmc.executebuiltin("SetFocus(2000)")
+        self.search_input(search_term)
 
     @staticmethod
     def available_providers():

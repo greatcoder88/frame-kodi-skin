@@ -553,13 +553,20 @@
       <width>1920</width>
       <height>612</height>
       <visible>$EXP[FrameFeatureVisible]</visible>
+      <control type="label" id="8986">
+        <width>1</width>
+        <height>1</height>
+        <font>FrameProgress</font>
+        <textcolor>00FFFFFF</textcolor>
+        <label>$VAR[FrameFeatureArt]</label>
+      </control>
       <control type="image" id="8983">
         <width>1430</width>
         <height>612</height>
-        <texture diffuse="frame/feature-mask.png" background="true">$VAR[FrameFeatureArt]</texture>
+        <texture diffuse="frame/feature-mask.png" background="true">$INFO[Window(Home).Property(FrameHeroArt)]</texture>
         <aspectratio align="right" aligny="center" scalediffuse="false">scale</aspectratio>
-        <visible>$EXP[FrameFeatureHasFanart]</visible>
-        <fadetime>160</fadetime>
+        <fadetime>300</fadetime>
+        <visible>!String.IsEmpty(Window(Home).Property(FrameHeroArt))</visible>
         <left>490</left>
       </control>
       <control type="group">
@@ -1244,7 +1251,7 @@
       <width>581</width>
       <height>935</height>
       <animation effect="fade" start="0" end="100" time="150" tween="sine" easing="out">Visible</animation>
-      <visible>!String.IsEmpty(Window(Home).Property(nimbus.search.input)) + ControlGroup(2000).HasFocus + !String.IsEmpty(ListItem.Label) + !String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true) + !Container(19011).IsUpdating + !Container(19012).IsUpdating</visible>
+      <visible>!String.IsEmpty(Window(Home).Property(nimbus.search.input)) + ControlGroup(2000).HasFocus + !String.IsEmpty(ListItem.Label) + [[Control.HasFocus(19011) + !Container(19011).IsUpdating] | [Control.HasFocus(19012) + !Container(19012).IsUpdating] | ![Control.HasFocus(19011) | Control.HasFocus(19012)]]</visible>
       <control type="image">
         <texture>frame/search-card-bg.png</texture>
       </control>
@@ -1391,7 +1398,6 @@
     <value condition="!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),custom3) + !String.IsEmpty(Container(25011).ListItem.Art(landscape))">$INFO[Container(25011).ListItem.Art(landscape)]</value>
     <value condition="!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),custom3) + !String.IsEmpty(Container(25011).ListItem.Art(tvshow.fanart))">$INFO[Container(25011).ListItem.Art(tvshow.fanart)]</value>
   </variable>
-  <expression name="FrameFeatureHasFanart">[ControlGroup(2000).HasFocus + [[String.IsEqual(Skin.String(HomeArtworkChoice),1) + String.IsEqual(Skin.String(HomeLandscapeFanart),0)] | [$EXP[isEpisode] + String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),2)]] + !String.IsEmpty(ListItem.Art(landscape))] | [ControlGroup(2000).HasFocus + !String.IsEmpty(ListItem.Art(fanart))] | [ControlGroup(2000).HasFocus + !String.IsEmpty(ListItem.Art(landscape))] | [ControlGroup(2000).HasFocus + !String.IsEmpty(ListItem.Art(tvshow.fanart))] | [ControlGroup(2000).HasFocus + $EXP[isEpisode] + !String.IsEmpty(ListItem.Art(thumb))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),movies) + !String.IsEmpty(Container(19011).ListItem.Art(fanart))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),movies) + !String.IsEmpty(Container(19011).ListItem.Art(landscape))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),movies) + !String.IsEmpty(Container(19011).ListItem.Art(tvshow.fanart))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),tvshows) + !String.IsEmpty(Container(22011).ListItem.Art(fanart))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),tvshows) + !String.IsEmpty(Container(22011).ListItem.Art(landscape))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),tvshows) + !String.IsEmpty(Container(22011).ListItem.Art(tvshow.fanart))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),custom1) + !String.IsEmpty(Container(23011).ListItem.Art(fanart))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),custom1) + !String.IsEmpty(Container(23011).ListItem.Art(landscape))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),custom1) + !String.IsEmpty(Container(23011).ListItem.Art(tvshow.fanart))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),custom2) + !String.IsEmpty(Container(24011).ListItem.Art(fanart))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),custom2) + !String.IsEmpty(Container(24011).ListItem.Art(landscape))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),custom2) + !String.IsEmpty(Container(24011).ListItem.Art(tvshow.fanart))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),custom3) + !String.IsEmpty(Container(25011).ListItem.Art(fanart))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),custom3) + !String.IsEmpty(Container(25011).ListItem.Art(landscape))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),custom3) + !String.IsEmpty(Container(25011).ListItem.Art(tvshow.fanart))]</expression>
   <expression name="FrameFeatureHasLogo">Skin.HasSetting(Enable.Clearlogo) + [[[ControlGroup(2000).HasFocus + !String.IsEmpty(ListItem.Label)] + !String.IsEmpty(ListItem.Art(clearlogo))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),movies) + !String.IsEmpty(Container(19011).ListItem.Art(clearlogo))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),tvshows) + !String.IsEmpty(Container(22011).ListItem.Art(clearlogo))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),custom1) + !String.IsEmpty(Container(23011).ListItem.Art(clearlogo))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),custom2) + !String.IsEmpty(Container(24011).ListItem.Art(clearlogo))] | [!ControlGroup(2000).HasFocus + String.IsEqual(Container(9000).ListItem.Property(id),custom3) + !String.IsEmpty(Container(25011).ListItem.Art(clearlogo))]]</expression>
   <variable name="FrameFeatureTitle">
     <value condition="ControlGroup(2000).HasFocus">$INFO[ListItem.Label]</value>
@@ -1744,7 +1750,8 @@
           <onclick condition="[String.IsEqual(Skin.String(OSDSubtitleButtonSetting),1)] + !VideoPlayer.HasSubtitles">ActivateWindow(osdsubtitlesettings)</onclick>
           <onleft>708</onleft>
           <onright>716</onright>
-          <onup>8709</onup>
+          <onup condition="!String.IsEmpty(Window(VideoOSD).Property(FrameActiveSubtitleRow))">SetFocus(8709,$INFO[Window(VideoOSD).Property(FrameActiveSubtitleRow)],absolute)</onup>
+          <onup condition="String.IsEmpty(Window(VideoOSD).Property(FrameActiveSubtitleRow))">8709</onup>
           <width>84</width>
           <height>68</height>
           <description>$LOCALIZE[287]</description>
@@ -1753,7 +1760,8 @@
           <animation effect="zoom" start="100" end="106" center="auto" time="140" tween="cubic" easing="out">Focus</animation>
           <animation effect="zoom" start="106" end="100" center="auto" time="110" tween="sine" easing="out">UnFocus</animation>
           <onclick condition="VideoPlayer.HasSubtitles">SetProperty(FrameTrackPicker,subtitle)</onclick>
-          <onclick condition="VideoPlayer.HasSubtitles">SetFocus(8709)</onclick>
+          <onclick condition="VideoPlayer.HasSubtitles + !String.IsEmpty(Window(VideoOSD).Property(FrameActiveSubtitleRow))">SetFocus(8709,$INFO[Window(VideoOSD).Property(FrameActiveSubtitleRow)],absolute)</onclick>
+          <onclick condition="VideoPlayer.HasSubtitles + String.IsEmpty(Window(VideoOSD).Property(FrameActiveSubtitleRow))">SetFocus(8709)</onclick>
         </control>
         <control type="button" id="716">
           <align>center</align>
@@ -1929,7 +1937,8 @@
             <texturefocus>frame/subtitles-focus.png</texturefocus>
             <texturenofocus>frame/subtitles.png</texturenofocus>
             <onclick condition="VideoPlayer.HasSubtitles">SetProperty(FrameTrackPicker,subtitle)</onclick>
-            <onclick condition="VideoPlayer.HasSubtitles">SetFocus(8709)</onclick>
+            <onclick condition="VideoPlayer.HasSubtitles + !String.IsEmpty(Window(VideoOSD).Property(FrameActiveSubtitleRow))">SetFocus(8709,$INFO[Window(VideoOSD).Property(FrameActiveSubtitleRow)],absolute)</onclick>
+            <onclick condition="VideoPlayer.HasSubtitles + String.IsEmpty(Window(VideoOSD).Property(FrameActiveSubtitleRow))">SetFocus(8709)</onclick>
           </control>
           <width>112</width>
           <height>122</height>
@@ -1943,7 +1952,8 @@
             <textcolor>grey</textcolor>
             <visible>Control.HasFocus(709) | Control.HasFocus(8709)</visible>
           </control>
-          <onup>8709</onup>
+          <onup condition="!String.IsEmpty(Window(VideoOSD).Property(FrameActiveSubtitleRow))">SetFocus(8709,$INFO[Window(VideoOSD).Property(FrameActiveSubtitleRow)],absolute)</onup>
+          <onup condition="String.IsEmpty(Window(VideoOSD).Property(FrameActiveSubtitleRow))">8709</onup>
         </control>
         <control type="grouplist">
           <orientation>vertical</orientation>

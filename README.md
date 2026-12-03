@@ -12,6 +12,6 @@ The add-on IDs are `skin.frame` and `script.frame.nimbus`.
 
 ## Building
 
-Run `python tools/build_frame.py` to build and validate both ZIPs. Run `python tools/build_repository.py --base https://greatcoder88.github.io/frame-kodi-skin` to assemble the Kodi feed. GitHub Actions runs the Kodi GUI suite on the built ZIPs before publishing the feed through GitHub Pages. The suite checks navigation, search, settings, and playback, and captures frame timings against Frame 0.1.125. The run artifacts contain screenshots, Kodi logs, and timing data for both builds.
+Run `python tools/build_frame.py` to build and validate both ZIPs. Run `python tools/build_repository.py --base https://greatcoder88.github.io/frame-kodi-skin` to assemble the Kodi feed. GitHub Actions runs the Kodi GUI suite on the built ZIPs before publishing the feed through GitHub Pages. The suite checks navigation, search, settings, and playback, and captures frame timings against Frame 0.1.126. The run artifacts contain screenshots, Kodi logs, and timing data for both builds.
 
 See [LICENSE.txt](LICENSE.txt) for upstream code and artwork terms.

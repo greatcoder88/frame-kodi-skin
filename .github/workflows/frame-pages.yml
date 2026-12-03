@@ -39,7 +39,7 @@ jobs:
           flatpak remote-add --user --if-not-exists flathub-beta https://dl.flathub.org/beta-repo/flathub-beta.flatpakrepo
           flatpak install --user --noninteractive -y flathub org.freedesktop.Platform//26.08
           flatpak install --user --noninteractive -y flathub-beta tv.kodi.Kodi//beta
-      - name: Test Frame in Kodi and profile against 0.1.125
+      - name: Test Frame in Kodi and profile against 0.1.126
         run: |
           mkdir -p artifacts/frame-gui
           flatpak info --user tv.kodi.Kodi//beta > artifacts/frame-gui/kodi-version.txt

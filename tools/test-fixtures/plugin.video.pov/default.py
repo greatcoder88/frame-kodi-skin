@@ -135,6 +135,8 @@ def main():
             sleep(6)
         finally:
             window.clearProperty("FrameFixtureWidgetPending")
+    if action == "tmdb_tv_search" and search_term == "dark":
+        sleep(5)
     is_tv = "tv" in action or "tvshow" in action
     records = SHOWS if is_tv else MOVIES
     if action in ("tmdb_movies_search", "tmdb_tv_search"):

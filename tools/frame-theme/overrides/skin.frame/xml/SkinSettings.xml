@@ -344,76 +344,83 @@
           <selected>!Skin.HasSetting(HideTVShowResults)</selected>
           <visible>String.IsEqual(Skin.String(SearchSetting),0)</visible>
         </control>
+        <control type="radiobutton" id="64714">
+          <label>Additional search categories</label>
+          <include>DefaultSettingButton</include>
+          <onclick>Skin.ToggleSetting(Frame.ExtendedSearch)</onclick>
+          <selected>Skin.HasSetting(Frame.ExtendedSearch)</selected>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0)</visible>
+        </control>
         <control type="radiobutton" id="64704">
           <label>   - Anime</label>
           <!-- <label>   - $LOCALIZE[20343]</label> -->
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideAnimeResults)</onclick>
           <selected>!Skin.HasSetting(HideAnimeResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + String.IsEqual(Skin.String(current_search_provider),1)</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + String.IsEqual(Skin.String(current_search_provider),1)</visible>
         </control>
         <control type="radiobutton" id="64705">
           <label>   - Collections</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideCollectionsResults)</onclick>
           <selected>!Skin.HasSetting(HideCollectionsResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),3)]</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),3)]</visible>
         </control>
         <control type="radiobutton" id="64706">
           <label>   - Actors/Actresses</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HidePeopleResults)</onclick>
           <selected>!Skin.HasSetting(HidePeopleResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]</visible>
         </control>
         <control type="radiobutton" id="64707">
           <label>   - Actors/Actresses (Movies)</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideUmbrellaPeopleMovieResults)</onclick>
           <selected>!Skin.HasSetting(HideUmbrellaPeopleMovieResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + String.IsEqual(Skin.String(current_search_provider),2)</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + String.IsEqual(Skin.String(current_search_provider),2)</visible>
         </control>
         <control type="radiobutton" id="64708">
           <label>   - Actors/Actresses (TV Shows)</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideUmbrellaPeopleTVResults)</onclick>
           <selected>!Skin.HasSetting(HideUmbrellaPeopleTVResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + String.IsEqual(Skin.String(current_search_provider),2)</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + String.IsEqual(Skin.String(current_search_provider),2)</visible>
         </control>
         <control type="radiobutton" id="64709">
           <label>   - $VAR[KeywordMoviesLabelVar]</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideMovieKeywordResults)</onclick>
           <selected>!Skin.HasSetting(HideMovieKeywordResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]</visible>
         </control>
         <control type="radiobutton" id="64710">
           <label>   - $VAR[KeywordTVShowsLabelVar]</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideTVShowKeywordResults)</onclick>
           <selected>!Skin.HasSetting(HideTVShowKeywordResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]</visible>
         </control>
         <control type="radiobutton" id="64711">
           <label>   - TRAKT Lists</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideTraktResults)</onclick>
           <selected>!Skin.HasSetting(HideTraktResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]</visible>
         </control>
         <control type="radiobutton" id="64712">
           <label>   - TRAKT Lists (Movies)</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideUmbrellaTraktMovieResults)</onclick>
           <selected>!Skin.HasSetting(HideUmbrellaTraktMovieResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + String.IsEqual(Skin.String(current_search_provider),2)</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + String.IsEqual(Skin.String(current_search_provider),2)</visible>
         </control>
         <control type="radiobutton" id="64713">
           <label>   - TRAKT Lists (TV Shows)</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideUmbrellaTraktTVResults)</onclick>
           <selected>!Skin.HasSetting(HideUmbrellaTraktTVResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + String.IsEqual(Skin.String(current_search_provider),2)</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + String.IsEqual(Skin.String(current_search_provider),2)</visible>
         </control>
       </control>
       <control type="grouplist" id="648">
