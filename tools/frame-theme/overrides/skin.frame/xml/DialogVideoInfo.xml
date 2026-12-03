@@ -199,7 +199,6 @@
         <itemgap>18</itemgap>
         <ondown condition="Integer.IsGreater(Container(50).NumItems,0)">50</ondown>
         <onup>20000</onup>
-        <onback>back</onback>
 
         <!-- Play / Browse Button -->
         <control type="button" id="20001">
