@@ -113,6 +113,10 @@ def main():
         xbmc.executebuiltin("Skin.SetString(valid_api_key,true)")
         xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
         return
+    if action == "focus_search_bar":
+        xbmc.executebuiltin("SetFocus(8090)")
+        xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+        return
     if action == "source_picker":
         rows = [f"Source {index:02d} · 1080p" for index in range(1, 25)]
         chosen = xbmcgui.Dialog().select("Frame source list fixture", rows)
@@ -140,7 +144,10 @@ def main():
     is_tv = "tv" in action or "tvshow" in action
     records = SHOWS if is_tv else MOVIES
     if action in ("tmdb_movies_search", "tmdb_tv_search"):
-        records = [record for record in records if search_term in record[0].casefold()]
+        if search_term == "frame audit":
+            records = [] if is_tv else records[:3]
+        else:
+            records = [record for record in records if search_term in record[0].casefold()]
     addon_path = xbmcaddon.Addon().getAddonInfo("path")
     poster_dir = os.path.join(addon_path, "resources", "posters")
     poster_kind = "tv" if is_tv else "movie"

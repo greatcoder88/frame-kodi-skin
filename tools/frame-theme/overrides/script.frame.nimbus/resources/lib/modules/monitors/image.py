@@ -6,6 +6,12 @@ from dataclasses import dataclass
 from ..image import BLUR_CONTAINER, ImageBlur
 
 
+SETTLED_ARTWORK = {
+    10000: ("Control.GetLabel(8986)", "FrameHeroArt"),
+    11121: ("Control.GetLabel(8895)", "FrameSearchArt"),
+}
+
+
 @dataclass
 class ImageAnalysisConfig:
     enabled: bool = False
@@ -58,12 +64,15 @@ class ImageMonitor(threading.Thread):
                     monitor.waitForAbort(15)
                     continue
 
-                on_home = xbmcgui.getCurrentWindowId() == 10000
-                if on_home:
-                    hero = xbmc.getInfoLabel("Control.GetLabel(8986)")
-                    if hero == previous_hero and hero != home.getProperty("FrameHeroArt"):
-                        home.setProperty("FrameHeroArt", hero)
-                    previous_hero = hero
+                window = xbmcgui.getCurrentWindowId()
+                artwork = SETTLED_ARTWORK.get(window)
+                if artwork:
+                    label, prop = artwork
+                    image = xbmc.getInfoLabel(label)
+                    candidate = (prop, image)
+                    if candidate == previous_hero and image != home.getProperty(prop):
+                        home.setProperty(prop, image)
+                    previous_hero = candidate
                 else:
                     previous_hero = None
 
@@ -81,7 +90,7 @@ class ImageMonitor(threading.Thread):
                     monitor.waitForAbort(0.2)
                 else:
                     previous_image = ""
-                    monitor.waitForAbort(0.2 if on_home else 0.5)
+                    monitor.waitForAbort(0.2 if artwork else 0.5)
 
             except Exception as e:
                 xbmc.log(f"Image analysis error: {str(e)}", xbmc.LOGERROR)

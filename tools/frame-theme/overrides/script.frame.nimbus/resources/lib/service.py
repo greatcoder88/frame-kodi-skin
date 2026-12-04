@@ -29,23 +29,30 @@ class Service(xbmc.Monitor):
     def run(self):
         """Start the service and monitor."""
         self.image_monitor.start()
-        while not self.abortRequested():
-            if self._should_pause():
-                self.waitForAbort(2)
-                continue
-
-            if self.ratings_monitor is None:
-                try:
-                    from modules.databases.ratings import RatingsDatabase
-                    from modules.monitors.ratings import RatingsMonitor
-
-                    self.ratings_monitor = RatingsMonitor(RatingsDatabase(), self.home_window)
-                except ImportError as error:
-                    xbmc.log(f"Frame ratings dependency unavailable: {error}", xbmc.LOGWARNING)
-                    self.waitForAbort(15)
+        try:
+            while not self.abortRequested():
+                if self._should_pause():
+                    self.waitForAbort(2)
                     continue
-            self.ratings_monitor.process_current_item()
-            self.waitForAbort(0.2)
+
+                if self.ratings_monitor is None:
+                    try:
+                        from modules.databases.ratings import RatingsDatabase
+                        from modules.monitors.ratings import RatingsMonitor
+
+                        self.ratings_monitor = RatingsMonitor(RatingsDatabase(), self.home_window)
+                    except ImportError as error:
+                        xbmc.log(f"Frame ratings dependency unavailable: {error}", xbmc.LOGWARNING)
+                        self.waitForAbort(15)
+                        continue
+                self.ratings_monitor.process_current_item()
+                self.waitForAbort(0.2)
+        finally:
+            if self.ratings_monitor is not None:
+                self.ratings_monitor.close()
+            self.image_monitor.stop()
+            if self.subtitle_refresh is not None:
+                self.subtitle_refresh.cancel()
 
     def _should_pause(self):
         """Determine if service should pause."""

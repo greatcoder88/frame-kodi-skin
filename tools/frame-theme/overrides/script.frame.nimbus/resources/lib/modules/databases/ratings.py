@@ -50,7 +50,7 @@ class RatingsDatabase:
             datetime_object = dt.datetime(*(time.strptime(data, str_format)[0:6]))
         return datetime_object
 
-    def get_cached_ratings(self, id_to_check: str) -> Optional[Dict[str, Any]]:
+    def get_cached_ratings(self, id_to_check: str, media_type: str) -> Optional[Dict[str, Any]]:
         """Get cached ratings if they exist and are not expired."""
         with closing(sqlite3.connect(self.db_path, timeout=60)) as conn, conn:
             cursor = conn.cursor()
@@ -58,8 +58,9 @@ class RatingsDatabase:
                 """
                 SELECT ratings, last_updated FROM ratings
                 WHERE imdb_id=? OR tmdb_id=?
+                ORDER BY last_updated DESC LIMIT 1
                 """,
-                (id_to_check, id_to_check),
+                (id_to_check, f"{media_type}:{id_to_check}"),
             )
             result = cursor.fetchone()
 
@@ -74,18 +75,15 @@ class RatingsDatabase:
                     return json.loads(ratings_data)
         return None
 
-    def update_ratings(self, primary_id: str, result: Dict[str, Any]) -> None:
+    def update_ratings(self, primary_id: str, media_type: str, result: Dict[str, Any]) -> None:
         """Update or insert ratings data, using primary_id as fallback."""
-        # Extract IDs from result
-        imdb_id = result.get(
-            "imdbid", primary_id if primary_id.startswith("tt") else None
-        )
-        tmdb_id = result.get("tmdbid", primary_id if primary_id.isdigit() else None)
+        imdb_id = result.get("imdbid") or (primary_id if primary_id.startswith("tt") else "")
+        tmdb_id = result.get("tmdbid") or (primary_id if primary_id.isdigit() else "")
         if not imdb_id and not tmdb_id:
             return
-
-        imdb_id = imdb_id or ""
-        tmdb_id = tmdb_id or ""
+        # The numeric ID alone cannot distinguish a movie from a TV show.
+        # Older rows are still safe to read by their IMDb ID.
+        tmdb_id = f"{media_type}:{tmdb_id}" if tmdb_id else ""
 
         # Create a clean copy of the ratings data without IDs
         ratings_data = result.copy()
@@ -113,7 +111,7 @@ class RatingsDatabase:
                 SELECT imdb_id, tmdb_id FROM id_mappings
                 WHERE title=? AND year=? AND media_type=?
                 """,
-                (title, year, media_type),
+                (title, str(year) if year else "", media_type),
             )
             result = cursor.fetchone()
             return result if result else (None, None)

@@ -3,7 +3,6 @@ import xbmcgui
 from collections import OrderedDict
 from threading import Thread, Lock
 from time import monotonic
-import json
 import re
 from typing import Optional, Tuple, Dict, Any
 from ..config import *
@@ -27,9 +26,13 @@ class RatingsMonitor:
         self.last_trailer_id = None
         self._ratings_in_flight = set()
         self._rating_lock = Lock()
+        self._mdblist_key = None
+        self._idle_mdblist_clients = []
+        self._closed = False
         self._frame_display_lock = Lock()
         self._frame_displayed = None
         self._frame_recent = OrderedDict()
+        self._ratings_cache = OrderedDict()
         self._frame_selection = None
         self._frame_selected_at = 0.0
         self._request_seq = 0
@@ -63,7 +66,7 @@ class RatingsMonitor:
             self._handle_trailer_update(media_id)
             if self._frame_displayed and self._frame_displayed[0] == selection:
                 return
-            result = self._get_cached_ratings(media_id)
+            result = self._get_cached_ratings(media_id, meta["media_type"])
             if result:
                 self._update_window_properties(result, selection, media_id)
                 self.last_set_id = result.get("imdbid") or media_id
@@ -72,17 +75,28 @@ class RatingsMonitor:
         if monotonic() - self._frame_selected_at >= 0.35:
             self._start_new_ratings_thread(meta, selection)
 
-    def _get_cached_ratings(self, media_id):
-        cached = self.home_window.getProperty(f"nimbus.cachedRatings.{media_id}")
-        if cached:
-            try:
-                return json.loads(cached)
-            except json.JSONDecodeError:
-                self.home_window.clearProperty(f"nimbus.cachedRatings.{media_id}")
-        result = self.database.get_cached_ratings(media_id)
+    def _get_cached_ratings(self, media_id, media_type):
+        key = (media_type, media_id)
+        with self._frame_display_lock:
+            if key in self._ratings_cache:
+                until, result = self._ratings_cache.pop(key)
+                if until > monotonic():
+                    self._ratings_cache[key] = (until, result)
+                    return result
+        result = self.database.get_cached_ratings(media_id, media_type)
         if result:
-            self.home_window.setProperty(f"nimbus.cachedRatings.{media_id}", json.dumps(result))
+            self._remember_ratings(media_type, (media_id,), result)
         return result
+
+    def _remember_ratings(self, media_type, ids, result):
+        with self._frame_display_lock:
+            until = monotonic() + 900
+            for media_id in filter(None, ids):
+                key = (media_type, str(media_id))
+                self._ratings_cache[key] = (until, result)
+                self._ratings_cache.move_to_end(key)
+            while len(self._ratings_cache) > 128:
+                self._ratings_cache.popitem(last=False)
 
     def _set_pending_selection(self, selection, req_seq: int) -> None:
         with self._frame_display_lock:
@@ -134,6 +148,36 @@ class RatingsMonitor:
         with self._rating_lock:
             self._ratings_in_flight.discard(key)
 
+    def _fetch_mdblist(self, media_id, media_type):
+        with self._rating_lock:
+            if self._closed:
+                return {}
+            api_key = self.get_infolabel("Skin.String(mdblist_api_key)")
+            if api_key != self._mdblist_key:
+                self._close_idle_mdblist_clients()
+                self._mdblist_key = api_key
+            if not api_key:
+                return {}
+            client = (self._idle_mdblist_clients.pop() if self._idle_mdblist_clients
+                      else MDbListClient(api_key))
+        try:
+            return client.get_ratings_from_api(media_id, media_type)
+        finally:
+            with self._rating_lock:
+                if self._closed or api_key != self._mdblist_key:
+                    client.session.close()
+                else:
+                    self._idle_mdblist_clients.append(client)
+
+    def _close_idle_mdblist_clients(self):
+        while self._idle_mdblist_clients:
+            self._idle_mdblist_clients.pop().session.close()
+
+    def close(self):
+        with self._rating_lock:
+            self._closed = True
+            self._close_idle_mdblist_clients()
+
     def _fetch_ratings_thread(self, meta, selection, request, key):
         try:
             if selection != self._selected_rating_item():
@@ -147,19 +191,17 @@ class RatingsMonitor:
                     imdb_id, tmdb_id = self._lookup_imdb_id(meta)
                     media_id = imdb_id or tmdb_id
                     if media_id:
-                        result = self._get_cached_ratings(media_id)
+                        result = self._get_cached_ratings(media_id, meta["media_type"])
                 if not result and media_id:
                     if selection != self._selected_rating_item():
                         return
-                    client = MDbListClient(api_key)
-                    with client.session:
-                        result = client.get_ratings_from_api(media_id, meta["media_type"])
+                    result = self._fetch_mdblist(media_id, meta["media_type"])
                     if result:
                         if imdb_id:
                             result["imdbid"] = imdb_id
                         if tmdb_id:
                             result["tmdbid"] = tmdb_id
-                        self._cache_ratings(media_id, result)
+                        self._cache_ratings(media_id, meta["media_type"], result)
             if request == self._request_seq and selection == self._selected_rating_item():
                 self._update_window_properties(result or {}, selection, media_id)
                 if result:
@@ -171,21 +213,9 @@ class RatingsMonitor:
         finally:
             self._finish_request(key, selection, request)
 
-    def _cache_ratings(self, primary_id: str, result: Dict[str, Any]) -> None:
-        """Cache ratings in both database and window properties."""
-        self.database.update_ratings(primary_id, result)
-
-        imdb_id = result.get("imdbid")
-        tmdb_id = result.get("tmdbid")
-
-        if imdb_id:
-            self.home_window.setProperty(
-                f"nimbus.cachedRatings.{imdb_id}", json.dumps(result)
-            )
-        if tmdb_id:
-            self.home_window.setProperty(
-                f"nimbus.cachedRatings.{tmdb_id}", json.dumps(result)
-            )
+    def _cache_ratings(self, primary_id, media_type, result):
+        self.database.update_ratings(primary_id, media_type, result)
+        self._remember_ratings(media_type, (primary_id, result.get("imdbid"), result.get("tmdbid")), result)
 
     def _selected_rating_item(self):
         return tuple(self.get_infolabel(label) for label in (
@@ -283,7 +313,7 @@ class RatingsMonitor:
         cached_imdb_id, cached_tmdb_id = self.database.get_cached_ids(
             title, year, media_type
         )
-        if cached_imdb_id:
+        if cached_imdb_id or cached_tmdb_id:
             return cached_imdb_id, cached_tmdb_id
 
         # Try TMDb lookup

@@ -1252,6 +1252,13 @@
       <height>935</height>
       <animation effect="fade" start="0" end="100" time="150" tween="sine" easing="out">Visible</animation>
       <visible>!String.IsEmpty(Window(Home).Property(nimbus.search.input)) + ControlGroup(2000).HasFocus + !String.IsEmpty(ListItem.Label) + [[Control.HasFocus(19011) + !Container(19011).IsUpdating] | [Control.HasFocus(19012) + !Container(19012).IsUpdating] | ![Control.HasFocus(19011) | Control.HasFocus(19012)]]</visible>
+      <control type="label" id="8895">
+        <width>1</width>
+        <height>1</height>
+        <font>FrameProgress</font>
+        <textcolor>00FFFFFF</textcolor>
+        <label>$VAR[FrameSearchFanart]</label>
+      </control>
       <control type="image">
         <texture>frame/search-card-bg.png</texture>
       </control>
@@ -1261,8 +1268,9 @@
         <width>577</width>
         <height>230</height>
         <aspectratio scalediffuse="false">scale</aspectratio>
-        <texture diffuse="frame/search-fanart-mask.png" background="true">$VAR[FrameSearchFanart]</texture>
+        <texture diffuse="frame/search-fanart-mask.png" background="true">$INFO[Window(Home).Property(FrameSearchArt)]</texture>
         <fadetime>160</fadetime>
+        <visible>!String.IsEmpty(Window(Home).Property(FrameSearchArt))</visible>
       </control>
       <control type="textbox" id="8891">
         <left>38</left>
@@ -1313,7 +1321,7 @@
         <height>38</height>
         <orientation>horizontal</orientation>
         <itemgap>7</itemgap>
-        <visible>ControlGroup(2000).HasFocus + !Skin.HasSetting(Disable.AutoInfoRatings) + !String.IsEmpty(Skin.String(mdblist_api_key)) + $EXP[FrameRatingPending] + !$EXP[FrameRatingCurrent]</visible>
+        <visible>ControlGroup(2000).HasFocus + !Skin.HasSetting(Disable.AutoInfoRatings) + $EXP[FrameRatingPending] + !$EXP[FrameHasRatings]</visible>
         <control type="image">
           <width>116</width>
           <height>38</height>
@@ -1336,7 +1344,7 @@
         <top>372</top>
         <width>505</width>
         <height>86</height>
-        <visible>ControlGroup(2000).HasFocus + !Skin.HasSetting(Disable.AutoInfoRatings) + !String.IsEmpty(Skin.String(mdblist_api_key)) + $EXP[FrameHasRatings] + $EXP[FrameRatingCurrent]</visible>
+        <visible>ControlGroup(2000).HasFocus + !Skin.HasSetting(Disable.AutoInfoRatings) + $EXP[FrameHasRatings]</visible>
         <include>FrameSearchRatings</include>
       </control>
       <control type="image">
@@ -1345,14 +1353,14 @@
         <width>505</width>
         <height>1</height>
         <texture colordiffuse="18FFFFFF">colors/white.png</texture>
-        <animation effect="slide" start="0,0" end="0,44" time="120" tween="sine" easing="out" condition="ControlGroup(2000).HasFocus + !Skin.HasSetting(Disable.AutoInfoRatings) + !String.IsEmpty(Skin.String(mdblist_api_key)) + $EXP[FrameHasRatings] + $EXP[FrameRatingCurrent] + [$EXP[FrameRatingSlot5Visible] | $EXP[FrameRatingSlot6Visible]]">Conditional</animation>
+        <animation effect="slide" start="0,0" end="0,44" time="0" condition="!Skin.HasSetting(Disable.AutoInfoRatings) + !String.IsEmpty(Skin.String(valid_api_key)) + [[!String.IsEmpty(Skin.String(RatingSlot5)) + !String.IsEqual(Skin.String(RatingSlot5),none)] | [!String.IsEmpty(Skin.String(RatingSlot6)) + !String.IsEqual(Skin.String(RatingSlot6),none)]]">Conditional</animation>
       </control>
       <control type="grouplist">
         <left>38</left>
         <top>448</top>
         <width>505</width>
         <height>380</height>
-        <animation effect="slide" start="0,0" end="0,44" time="120" tween="sine" easing="out" condition="ControlGroup(2000).HasFocus + !Skin.HasSetting(Disable.AutoInfoRatings) + !String.IsEmpty(Skin.String(mdblist_api_key)) + $EXP[FrameHasRatings] + $EXP[FrameRatingCurrent] + [$EXP[FrameRatingSlot5Visible] | $EXP[FrameRatingSlot6Visible]]">Conditional</animation>
+        <animation effect="slide" start="0,0" end="0,44" time="0" condition="!Skin.HasSetting(Disable.AutoInfoRatings) + !String.IsEmpty(Skin.String(valid_api_key)) + [[!String.IsEmpty(Skin.String(RatingSlot5)) + !String.IsEqual(Skin.String(RatingSlot5),none)] | [!String.IsEmpty(Skin.String(RatingSlot6)) + !String.IsEqual(Skin.String(RatingSlot6),none)]]">Conditional</animation>
         <orientation>vertical</orientation>
         <itemgap>9</itemgap>
         <control type="group">

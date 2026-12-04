@@ -189,6 +189,8 @@ class SPaths:
         def finish_bootstrap():
             if self.home_window.getProperty("nimbus.search.refresh.generation") == generation:
                 self.home_window.clearProperty(bootstrap)
+        if search_term != self.home_window.getProperty("nimbus.search.input"):
+            self.home_window.clearProperty("FrameSearchArt")
         self.home_window.setProperty("nimbus.search.input", search_term)
         self.home_window.setProperty("nimbus.search.input.encoded", encoded_search_term)
         self.home_window.setProperty("nimbus.search.input.trakt.encoded", encoded_search_term)
