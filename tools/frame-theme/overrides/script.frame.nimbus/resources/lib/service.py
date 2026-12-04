@@ -83,10 +83,11 @@ class Service(xbmc.Monitor):
             except (TypeError, ValueError):
                 return
             if "currentsubtitle" in properties or "subtitleenabled" in properties:
-                # Kodi announces selection before the playback thread applies it.
+                # Kodi announces the stream change before the player updates
+                # the selection read by the subtitle directory's JSON-RPC call.
                 if self.subtitle_refresh is not None:
                     self.subtitle_refresh.cancel()
-                self.subtitle_refresh = Timer(0.25, refresh_subtitles)
+                self.subtitle_refresh = Timer(0.6, refresh_subtitles)
                 self.subtitle_refresh.daemon = True
                 self.subtitle_refresh.start()
 
