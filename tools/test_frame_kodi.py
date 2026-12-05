@@ -545,8 +545,9 @@ def verify_search_and_settings(redesigned, polished, provider_recovery, episode_
     search_button = 8090 if recent_search else 802
     wait_for("new-search button is focused", lambda: has_focus(search_button))
     screenshot("search")
-    if settings_batch and saved_provider != "3":
-        fallback = "Control.GetLabel(8893)"
+    using_fallback = settings_batch and saved_provider != "3"
+    fallback = "Control.GetLabel(8896)"
+    if using_fallback:
         wait_for("Search discloses the enabled POV fallback",
                  lambda: "Using POV" in rpc("XBMC.GetInfoLabels", labels=[fallback])[fallback])
         assert rpc("XBMC.GetInfoLabels", labels=[field])[field] == saved_provider
@@ -635,6 +636,8 @@ def verify_search_and_settings(redesigned, polished, provider_recovery, episode_
         wait_for("Search shows the movie's release year and description panel",
                  lambda: "2008" in rpc("XBMC.GetInfoLabels", labels=[year])[year]
                  and all(rpc("XBMC.GetInfoBooleans", booleans=details).values()))
+        if using_fallback:
+            assert "Using POV" in rpc("XBMC.GetInfoLabels", labels=[fallback])[fallback]
         if polished:
             if recent_search:
                 rpc("Files.GetDirectory", directory="plugin://plugin.video.pov/?action=hold_search_ratings", media="files")

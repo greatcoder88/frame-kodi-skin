@@ -17,7 +17,7 @@ from frame_theme import apply_theme
 ROOT = Path(__file__).resolve().parents[1]
 THEME_SOURCE = ROOT / "tools/frame-theme/Includes_FrameTheme.xml"
 SKIN_ID = "skin.frame"
-SKIN_VERSION = "0.1.147"
+SKIN_VERSION = "0.1.150"
 HELPER_VERSION = "0.0.73"
 HELPER_ID = "script.frame.nimbus"
 ADDONS = (
@@ -259,6 +259,31 @@ def apply_package_overrides(root, addon_id):
         copyfile(source, target)
 
 
+def prepare_skin_distribution(root):
+    """Remove upstream build-only files and prepare the installable Frame skin."""
+    for filename in ("Makefile", "xml/DialogVideoInfo-old.xml"):
+        (root / filename).unlink(missing_ok=True)
+
+    packaged_fonts = {font.text.strip().casefold()
+                      for font in ET.parse(root / "xml/Font.xml").iter("filename") if font.text}
+    for filename in ("Inter-Light.ttf", "Inter-ExtraLight.ttf", "NotoSans-Regular.ttf", "SF-Pro.ttf"):
+        if filename.casefold() not in packaged_fonts:
+            (root / "fonts" / filename).unlink(missing_ok=True)
+    copyfile(ROOT / "README.md", root / "README.md")
+    # Helper 0.0.73 opens this filename from the View changelog action.
+    copyfile(root / "changelog.txt", root / "nimbuschangelog.txt")
+
+    # Keep FlixPanel's separator and color while sharing the genre lookup.
+    flix = root / "xml/Variables_FlixPanel.xml"
+    source = flix.read_bytes()
+    start = source.index(b'<variable name="_Genre">')
+    end = source.index(b'</variable>', start) + len(b'</variable>')
+    replacement = '<variable name="_Genre"><value>$VAR[GenreVar, • [COLOR unfocused_text],[/COLOR]]</value></variable>'
+    updated = source[:start] + replacement.encode("utf-8") + source[end:]
+    ET.fromstring(updated)
+    flix.write_bytes(updated)
+
+
 def package_addon(archive, root, output, addon_id, name):
     extract_archive(archive, root)
     manifest_path = root / "addon.xml"
@@ -321,6 +346,8 @@ def package_addon(archive, root, output, addon_id, name):
         ET.ElementTree(manifest).write(manifest_path, encoding="utf-8", xml_declaration=True)
 
     apply_package_overrides(root, addon_id)
+    if addon_id == SKIN_ID:
+        prepare_skin_distribution(root)
 
     destination = output / f"{addon_id}-{manifest.attrib['version']}.zip"
     write_deterministic_zip(root, destination)

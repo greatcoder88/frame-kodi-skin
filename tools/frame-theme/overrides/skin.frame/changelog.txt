@@ -1,0 +1,16 @@
+Version 0.1.150
+- Use the common Home widget scroller in Music Videos and remove the 100-position slide animation. Use the shared landscape list for Music Videos when posters are disabled.
+- Respect the Kodi RSS setting at the Home control and only run trailer keymap setup when a key has been captured.
+- Leave two additional unused fonts out of the skin package and match Dolby Vision filename tags only when Kodi has no HDR metadata.
+
+Version 0.1.148
+- Give the Search provider banner its own control ID so it can appear alongside the synopsis.
+- Share genre rules across information displays and remove the two unused Inter fonts from the skin package.
+- Skip the music video widget slide setup when the library has no music videos.
+- Ship the Frame README and changelog with the add-on.
+
+Version 0.1.147
+- Apply Audio and CC button settings, metadata preferences and auto-close behavior in both OSD styles.
+- Separate Home hero and landscape card artwork preferences and apply appearance settings to the redesigned Home.
+- Use an available Search provider when the saved choice is unavailable.
+- Preserve rating slot preferences when hiding badges or clearing the ratings cache.

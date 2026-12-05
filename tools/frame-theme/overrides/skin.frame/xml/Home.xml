@@ -822,9 +822,7 @@
             <param name="id" value="musicvideos" />
           </include>
           <control type="grouplist" id="16001">
-            <include content="Animation_Widget_Poster_Slide">
-              <param name="container" value="16001" />
-            </include>
+            <include>WidgetGroupListCommon</include>
             <pagecontrol>16010</pagecontrol>
             <include content="WidgetListCategory" condition="Library.HasContent(musicvideos) + !Skin.HasSetting(home_no_categories_widget)">
               <param name="content_path" value="library://video/musicvideos/" />
@@ -832,14 +830,10 @@
               <param name="widget_target" value="videos" />
               <param name="list_id" value="16011" />
             </include>
-            <include content="WidgetListEpisodes" condition="Library.HasContent(musicvideos) + !Skin.HasSetting(show_musicvideoposter)">
+            <include content="WidgetListLandscape" condition="Library.HasContent(musicvideos) + !Skin.HasSetting(show_musicvideoposter)">
               <param name="content_path" value="videodb://recentlyaddedmusicvideos/" />
               <param name="widget_header" value="$LOCALIZE[20390]" />
               <param name="widget_target" value="videos" />
-              <param name="main_label" value="$INFO[ListItem.Label]" />
-              <param name="sub_label" value="$INFO[ListItem.Artist]" />
-              <param name="thumb_label" value="$INFO[ListItem.Year]" />
-              <param name="fallback_image" value="DefaultMusicSongs.png" />
               <param name="list_id" value="16300" />
             </include>
             <include content="WidgetListPoster" condition="Library.HasContent(musicvideos) + Skin.HasSetting(show_musicvideoposter)">
@@ -849,14 +843,10 @@
               <param name="fallback_image" value="DefaultMusicSongs.png" />
               <param name="list_id" value="16300" />
             </include>
-            <include content="WidgetListEpisodes" condition="Library.HasContent(musicvideos) + !Skin.HasSetting(show_musicvideoposter)">
+            <include content="WidgetListLandscape" condition="Library.HasContent(musicvideos) + !Skin.HasSetting(show_musicvideoposter)">
               <param name="content_path" value="special://skin/playlists/unwatched_musicvideos.xsp" />
               <param name="widget_header" value="$LOCALIZE[31151]" />
               <param name="widget_target" value="videos" />
-              <param name="main_label" value="$INFO[ListItem.Label]" />
-              <param name="sub_label" value="$INFO[ListItem.Artist]" />
-              <param name="thumb_label" value="$INFO[ListItem.Year]" />
-              <param name="fallback_image" value="DefaultMusicSongs.png" />
               <param name="list_id" value="16400" />
             </include>
             <include content="WidgetListPoster" condition="Library.HasContent(musicvideos) + Skin.HasSetting(show_musicvideoposter)">
@@ -873,14 +863,10 @@
               <param name="list_id" value="16200" />
               <param name="widget_limit" value="10" />
             </include>
-            <include content="WidgetListEpisodes" condition="Library.HasContent(musicvideos) + !Skin.HasSetting(show_musicvideoposter)">
+            <include content="WidgetListLandscape" condition="Library.HasContent(musicvideos) + !Skin.HasSetting(show_musicvideoposter)">
               <param name="content_path" value="special://skin/playlists/random_musicvideos.xsp" />
               <param name="widget_header" value="$LOCALIZE[31152]" />
               <param name="widget_target" value="videos" />
-              <param name="main_label" value="$INFO[ListItem.Label]" />
-              <param name="sub_label" value="$INFO[ListItem.Artist]" />
-              <param name="thumb_label" value="$INFO[ListItem.Year]" />
-              <param name="fallback_image" value="DefaultMusicSongs.png" />
               <param name="list_id" value="16500" />
             </include>
             <include content="WidgetListPoster" condition="Library.HasContent(musicvideos) + Skin.HasSetting(show_musicvideoposter)">
@@ -1224,7 +1210,7 @@
           <textcolor>$VAR[FocusColorTheme]</textcolor>
           <shadowcolor>text_shadow</shadowcolor>
           <headlinecolor>FFC0C0C0</headlinecolor>
-          <visible>Skin.HasSetting(hide_mediaflags) | !ControlGroup(2000).HasFocus</visible>
+          <visible>System.GetBool(lookandfeel.enablerssfeeds) + [Skin.HasSetting(hide_mediaflags) | !ControlGroup(2000).HasFocus]</visible>
           <animation effect="fade" time="300">VisibleChange</animation>
         </control>
       </control>

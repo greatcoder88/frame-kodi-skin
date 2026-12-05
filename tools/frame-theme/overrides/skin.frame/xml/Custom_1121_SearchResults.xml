@@ -65,7 +65,7 @@
           <visible>Control.HasFocus(8090)</visible>
         </control>
       </control>
-      <control type="label" id="8893">
+      <control type="label" id="8896">
         <left>1290</left>
         <top>53</top>
         <width>560</width>

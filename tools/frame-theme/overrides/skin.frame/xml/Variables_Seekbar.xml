@@ -198,7 +198,18 @@
     <value condition="$EXP[FrameOSDHdr10]">HDR10</value>
     <value condition="$EXP[FrameOSDHdrOther]">$VAR[FrameOSDHdrOtherLabel]</value>
   </variable>
-	<expression name="FrameOSDDolbyVision">String.IsEqual(VideoPlayer.HDRType,dolbyvision) | String.IsEqual(VideoPlayer.HDRType,dv) | [String.IsEmpty(VideoPlayer.HDRType) + [String.Contains(Player.Filename,Dolby.Vision) | String.Contains(Player.Filename,Dolby Vision) | String.Contains(Player.Filename,DoVi) | String.Contains(Player.Filename,.DV.) | String.Contains(Player.Filename, DV.) | String.Contains(Player.Filename, DV ) | String.Contains(Player.Filename,_DV.) | String.Contains(Player.Filename,_DV_)]]</expression>
+  <expression name="FrameOSDDVFilenameTag">
+    String.Contains(Player.Filename,Dolby.Vision) | String.Contains(Player.Filename,Dolby Vision) |
+    String.Contains(Player.Filename,.DV.) | String.Contains(Player.Filename," DV.") |
+    String.Contains(Player.Filename,_DV.) | String.Contains(Player.Filename,-DV.) |
+    String.Contains(Player.Filename,.DV-) | String.Contains(Player.Filename,-DV-) |
+    String.Contains(Player.Filename,.DV_) | String.Contains(Player.Filename,_DV_) |
+    String.Contains(Player.Filename," DV ") |
+    String.Contains(Player.Filename,.DoVi.) | String.Contains(Player.Filename," DoVi.") |
+    String.Contains(Player.Filename,_DoVi.) | String.Contains(Player.Filename,-DoVi.) |
+    String.Contains(Player.Filename," DoVi ")
+  </expression>
+  <expression name="FrameOSDDolbyVision">String.IsEqual(VideoPlayer.HDRType,dolbyvision) | String.IsEqual(VideoPlayer.HDRType,dv) | [String.IsEmpty(VideoPlayer.HDRType) + $EXP[FrameOSDDVFilenameTag]]</expression>
 	<expression name="FrameOSDHdr10Plus">String.IsEqual(VideoPlayer.HDRType,hdr10plus) | [String.IsEmpty(VideoPlayer.HDRType) + [String.Contains(Player.Filename,HDR10Plus) | String.Contains(Player.Filename,HDR10+)]]</expression>
 	<expression name="FrameOSDHdr10">String.IsEqual(VideoPlayer.HDRType,hdr10) | [String.IsEmpty(VideoPlayer.HDRType) + String.Contains(Player.Filename,HDR10)]</expression>
 	<expression name="FrameOSDHdrOther">String.IsEqual(VideoPlayer.HDRType,hlg) | String.IsEqual(VideoPlayer.HDRType,hdr) | [String.IsEmpty(VideoPlayer.HDRType) + [String.Contains(Player.Filename,.HDR.) | String.Contains(Player.Filename,.HLG.)]]</expression>
