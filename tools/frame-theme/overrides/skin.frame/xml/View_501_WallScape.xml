@@ -11,9 +11,87 @@
 				<effect type="fade" start="0" end="100" time="300" tween="cubic" easing="in"/>
 				<effect type="slide" start="0,937" end="0,0" time="500" tween="cubic" easing="out" />
 			</animation>
+			<!-- Frame Polished Episode Header (only active for Episodes in WallScape) -->
+			<control type="group">
+				<visible>Container.Content(episodes)</visible>
+				<left>60</left>
+				<top>80</top>
+				<width>1780</width>
+				<height>138</height>
+				<control type="grouplist">
+					<left>0</left>
+					<top>0</top>
+					<width>1780</width>
+					<height>48</height>
+					<orientation>horizontal</orientation>
+					<itemgap>14</itemgap>
+					<align>left</align>
+					<control type="label">
+						<width>auto</width>
+						<maxwidth>1180</maxwidth>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>FramePanelTitle</font>
+						<textcolor>FFFFFFFF</textcolor>
+						<label>$INFO[ListItem.Title]</label>
+						<visible>!String.IsEmpty(ListItem.Title)</visible>
+					</control>
+					<control type="label">
+						<width>auto</width>
+						<maxwidth>1180</maxwidth>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>FramePanelTitle</font>
+						<textcolor>FFFFFFFF</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+						<visible>String.IsEmpty(ListItem.Title)</visible>
+					</control>
+					<control type="group">
+						<width>118</width>
+						<height>48</height>
+						<visible>!String.IsEmpty(ListItem.Season) + !String.IsEmpty(ListItem.Episode)</visible>
+						<control type="image">
+							<top>8</top>
+							<width>118</width>
+							<height>32</height>
+							<texture border="15" colordiffuse="$VAR[FrameAccent]">frame/badge-pill-solid.png</texture>
+						</control>
+						<control type="label">
+							<top>8</top>
+							<width>118</width>
+							<height>32</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>FrameCornerPct</font>
+							<textcolor>FF0A0D14</textcolor>
+							<label>S$INFO[ListItem.Season] · E$INFO[ListItem.Episode]</label>
+						</control>
+					</control>
+					<control type="label">
+						<width>auto</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>FrameHeroPill</font>
+						<textcolor>B3FFFFFF</textcolor>
+						<label>$INFO[ListItem.Duration(mins),,m]$INFO[ListItem.Rating,  ·  , ★]</label>
+						<visible>!String.IsEmpty(ListItem.Duration) | !String.IsEmpty(ListItem.Rating)</visible>
+					</control>
+				</control>
+				<control type="textbox">
+					<left>0</left>
+					<top>56</top>
+					<width>1540</width>
+					<height>74</height>
+					<font>FrameHeroSynopsis</font>
+					<textcolor>B8FFFFFF</textcolor>
+					<label>$INFO[ListItem.Plot]</label>
+					<autoscroll delay="6000" time="3000" repeat="6000">Skin.HasSetting(autoscroll)</autoscroll>
+				</control>
+			</control>
 			<control type="panel" id="501">
-				<height>100%</height>
-				<onleft>532</onleft>
+				<top>228</top>
+				<height>812</height>
+				<onleft>9000</onleft>
 				<onright>532</onright>
 				<onup condition="Integer.IsGreater(Container.NumPages,1)">501</onup>
 				<onup condition="!Integer.IsGreater(Container.NumPages,1)">9000</onup>
@@ -21,7 +99,7 @@
 				<viewtype label="31983">icon</viewtype>
 				<preloaditems>2</preloaditems>
 				<pagecontrol>532</pagecontrol>
-				<scrolltime tween="cubic" easing="out">500</scrolltime>
+				<scrolltime tween="cubic" easing="out">260</scrolltime>
 				<!-- <visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(artists) | Container.Content(albums) | Container.Content(musicvideos) | Container.Content(images) | Container.Content(videos) | Container.Content(games)</visible> -->
 				<visible>
 					[Container.Content(artists) + [String.IsEqual(Skin.String(Skin.ForcedView.artists),$LOCALIZE[31982]) | String.IsEqual(Skin.String(Skin.ForcedView.artists),$LOCALIZE[31983]) | String.IsEmpty(Skin.String(Skin.ForcedView.artists))]] | 
@@ -48,10 +126,302 @@
 
 					[Container.Content(games) + [String.IsEqual(Skin.String(Skin.ForcedView.games),$LOCALIZE[31982]) | String.IsEqual(Skin.String(Skin.ForcedView.games),$LOCALIZE[31983]) | String.IsEmpty(Skin.String(Skin.ForcedView.games))]]
 				</visible>
+				<itemlayout height="356" width="600" condition="Container.Content(episodes)">
+					<control type="group">
+						<left>56</left>
+						<top>8</top>
+						<width>572</width>
+						<height>324</height>
+						<control type="image">
+							<width>572</width>
+							<height>324</height>
+							<aspectratio scalediffuse="false">scale</aspectratio>
+							<texture diffuse="masks/landscape.png" background="true" fallback="frame/landscape-empty.png">$VAR[ListLandscapeVar]</texture>
+						</control>
+						<control type="image">
+							<width>572</width>
+							<height>324</height>
+							<texture diffuse="masks/landscape.png" colordiffuse="D8FFFFFF">frame/osd-bottom-scrim.png</texture>
+						</control>
+						<control type="group">
+							<left>16</left>
+							<top>14</top>
+							<width>62</width>
+							<height>32</height>
+							<visible>!String.IsEmpty(ListItem.Episode)</visible>
+							<control type="image">
+								<width>62</width>
+								<height>32</height>
+								<texture border="12" colordiffuse="E80A0D14">frame/osd-pill-bg.png</texture>
+							</control>
+							<control type="label">
+								<width>62</width>
+								<height>32</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>FrameCornerPct</font>
+								<textcolor>F2FFFFFF</textcolor>
+								<label>E$INFO[ListItem.Episode]</label>
+							</control>
+						</control>
+						<control type="label">
+							<right>18</right>
+							<top>14</top>
+							<width>34</width>
+							<height>34</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>FrameHeroPill</font>
+							<textcolor>$VAR[FrameAccent]</textcolor>
+							<shadowcolor>D0000000</shadowcolor>
+							<label>✓</label>
+							<visible>[Integer.IsGreater(ListItem.PlayCount,0) | String.IsEqual(ListItem.Overlay,OverlayWatched.png)] + !ListItem.IsResumable</visible>
+						</control>
+						<!-- Flush frosted-glass XX% corner tab (top-right, shown when resumable including rewatch) -->
+						<control type="group">
+							<right>0</right>
+							<top>0</top>
+							<width>94</width>
+							<height>38</height>
+							<visible>$EXP[FrameResumeVisible]</visible>
+							<control type="image">
+								<width>94</width>
+								<height>38</height>
+								<texture>frame/corner-tab-glass.png</texture>
+							</control>
+							<control type="image">
+								<left>24</left>
+								<top>14</top>
+								<width>10</width>
+								<height>10</height>
+								<texture colordiffuse="$VAR[FrameAccent]">frame/seek-marker.png</texture>
+								<visible>Integer.IsGreaterOrEqual(ListItem.PercentPlayed,10)</visible>
+							</control>
+							<control type="image">
+								<left>36</left>
+								<top>14</top>
+								<width>10</width>
+								<height>10</height>
+								<texture colordiffuse="$VAR[FrameAccent]">frame/seek-marker.png</texture>
+								<visible>Integer.IsLess(ListItem.PercentPlayed,10)</visible>
+							</control>
+							<control type="label">
+								<left>38</left>
+								<top>0</top>
+								<width>44</width>
+								<height>38</height>
+								<align>right</align>
+								<aligny>center</aligny>
+								<font>FrameCornerPct</font>
+								<textcolor>white</textcolor>
+								<shadowcolor>44000000</shadowcolor>
+								<label>$INFO[ListItem.PercentPlayed,,%]</label>
+							</control>
+						</control>
+						<!-- Bottom 5px frosted resume progress bar -->
+						<control type="progress">
+							<left>16</left>
+							<top>314</top>
+							<width>540</width>
+							<height>5</height>
+							<texturebg border="2" colordiffuse="4DFFFFFF">frame/resume-track.png</texturebg>
+							<midtexture border="2" colordiffuse="$VAR[FrameAccent]">frame/resume-track.png</midtexture>
+							<reveal>false</reveal>
+							<info>ListItem.PercentPlayed</info>
+							<visible>$EXP[FrameResumeVisible]</visible>
+						</control>
+						<control type="label">
+							<left>18</left>
+							<right>92</right>
+							<bottom>14</bottom>
+							<height>36</height>
+							<aligny>center</aligny>
+							<font>FrameTVLabel</font>
+							<textcolor>F2FFFFFF</textcolor>
+							<shadowcolor>C0000000</shadowcolor>
+							<label>$INFO[ListItem.Title]</label>
+							<visible>!String.IsEmpty(ListItem.Title)</visible>
+						</control>
+						<control type="label">
+							<left>18</left>
+							<right>92</right>
+							<bottom>14</bottom>
+							<height>36</height>
+							<aligny>center</aligny>
+							<font>FrameTVLabel</font>
+							<textcolor>F2FFFFFF</textcolor>
+							<shadowcolor>C0000000</shadowcolor>
+							<label>$INFO[ListItem.Label]</label>
+							<visible>String.IsEmpty(ListItem.Title)</visible>
+						</control>
+						<control type="label">
+							<right>18</right>
+							<bottom>14</bottom>
+							<width>76</width>
+							<height>36</height>
+							<align>right</align>
+							<aligny>center</aligny>
+							<font>FrameCornerPct</font>
+							<textcolor>B3FFFFFF</textcolor>
+							<label>$INFO[ListItem.Duration(mins),,m]</label>
+							<visible>!String.IsEmpty(ListItem.Duration)</visible>
+						</control>
+					</control>
+				</itemlayout>
+				<focusedlayout height="356" width="600" condition="Container.Content(episodes)">
+					<control type="group">
+						<left>56</left>
+						<top>8</top>
+						<width>572</width>
+						<height>324</height>
+						<control type="image">
+							<width>572</width>
+							<height>324</height>
+							<aspectratio scalediffuse="false">scale</aspectratio>
+							<texture diffuse="masks/landscape.png" background="true" fallback="frame/landscape-empty.png">$VAR[ListLandscapeVar]</texture>
+						</control>
+						<control type="image">
+							<width>572</width>
+							<height>324</height>
+							<texture diffuse="masks/landscape.png" colordiffuse="D8FFFFFF">frame/osd-bottom-scrim.png</texture>
+						</control>
+						<control type="group">
+							<left>16</left>
+							<top>14</top>
+							<width>62</width>
+							<height>32</height>
+							<visible>!String.IsEmpty(ListItem.Episode)</visible>
+							<control type="image">
+								<width>62</width>
+								<height>32</height>
+								<texture border="15" colordiffuse="$VAR[FrameAccent]">frame/badge-pill-solid.png</texture>
+							</control>
+							<control type="label">
+								<width>62</width>
+								<height>32</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>FrameCornerPct</font>
+								<textcolor>FF0A0D14</textcolor>
+								<label>E$INFO[ListItem.Episode]</label>
+							</control>
+						</control>
+						<control type="label">
+							<right>18</right>
+							<top>14</top>
+							<width>34</width>
+							<height>34</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>FrameHeroPill</font>
+							<textcolor>$VAR[FrameAccent]</textcolor>
+							<shadowcolor>D0000000</shadowcolor>
+							<label>✓</label>
+							<visible>[Integer.IsGreater(ListItem.PlayCount,0) | String.IsEqual(ListItem.Overlay,OverlayWatched.png)] + !ListItem.IsResumable</visible>
+						</control>
+						<!-- Flush frosted-glass XX% corner tab (top-right, shown when resumable including rewatch) -->
+						<control type="group">
+							<right>0</right>
+							<top>0</top>
+							<width>94</width>
+							<height>38</height>
+							<visible>$EXP[FrameResumeVisible]</visible>
+							<control type="image">
+								<width>94</width>
+								<height>38</height>
+								<texture>frame/corner-tab-glass.png</texture>
+							</control>
+							<control type="image">
+								<left>24</left>
+								<top>14</top>
+								<width>10</width>
+								<height>10</height>
+								<texture colordiffuse="$VAR[FrameAccent]">frame/seek-marker.png</texture>
+								<visible>Integer.IsGreaterOrEqual(ListItem.PercentPlayed,10)</visible>
+							</control>
+							<control type="image">
+								<left>36</left>
+								<top>14</top>
+								<width>10</width>
+								<height>10</height>
+								<texture colordiffuse="$VAR[FrameAccent]">frame/seek-marker.png</texture>
+								<visible>Integer.IsLess(ListItem.PercentPlayed,10)</visible>
+							</control>
+							<control type="label">
+								<left>38</left>
+								<top>0</top>
+								<width>44</width>
+								<height>38</height>
+								<align>right</align>
+								<aligny>center</aligny>
+								<font>FrameCornerPct</font>
+								<textcolor>white</textcolor>
+								<shadowcolor>44000000</shadowcolor>
+								<label>$INFO[ListItem.PercentPlayed,,%]</label>
+							</control>
+						</control>
+						<!-- Bottom 5px frosted resume progress bar -->
+						<control type="progress">
+							<left>16</left>
+							<top>314</top>
+							<width>540</width>
+							<height>5</height>
+							<texturebg border="2" colordiffuse="4DFFFFFF">frame/resume-track.png</texturebg>
+							<midtexture border="2" colordiffuse="$VAR[FrameAccent]">frame/resume-track.png</midtexture>
+							<reveal>false</reveal>
+							<info>ListItem.PercentPlayed</info>
+							<visible>$EXP[FrameResumeVisible]</visible>
+						</control>
+						<control type="label">
+							<left>18</left>
+							<right>92</right>
+							<bottom>14</bottom>
+							<height>36</height>
+							<aligny>center</aligny>
+							<font>FrameTVLabel</font>
+							<textcolor>FFFFFFFF</textcolor>
+							<shadowcolor>C0000000</shadowcolor>
+							<label>$INFO[ListItem.Title]</label>
+							<visible>!String.IsEmpty(ListItem.Title)</visible>
+						</control>
+						<control type="label">
+							<left>18</left>
+							<right>92</right>
+							<bottom>14</bottom>
+							<height>36</height>
+							<aligny>center</aligny>
+							<font>FrameTVLabel</font>
+							<textcolor>FFFFFFFF</textcolor>
+							<shadowcolor>C0000000</shadowcolor>
+							<label>$INFO[ListItem.Label]</label>
+							<visible>String.IsEmpty(ListItem.Title)</visible>
+						</control>
+						<control type="label">
+							<right>18</right>
+							<bottom>14</bottom>
+							<width>76</width>
+							<height>36</height>
+							<align>right</align>
+							<aligny>center</aligny>
+							<font>FrameCornerPct</font>
+							<textcolor>D9FFFFFF</textcolor>
+							<label>$INFO[ListItem.Duration(mins),,m]</label>
+							<visible>!String.IsEmpty(ListItem.Duration)</visible>
+						</control>
+						<control type="image">
+							<left>-6</left>
+							<top>-6</top>
+							<width>584</width>
+							<height>336</height>
+							<texture colordiffuse="$VAR[FrameAccent]">frame/focus-landscape.png</texture>
+							<visible>Control.HasFocus(501)</visible>
+						</control>
+					</control>
+				</focusedlayout>
 				<itemlayout height="365" width="617" condition="Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | [Container.Content(musicvideos) + Skin.HasSetting(show_musicvideoposter)]">
 					<control type="group">
             <left>20</left>
-						<top>105</top>
+						<top>8</top>
 						<include>FlixScapeMovieLayout</include>
 					</control>
 				</itemlayout>
@@ -59,7 +429,7 @@
 					<control type="group">
 						<depth>DepthContentPopout</depth>
             <left>20</left>
-						<top>105</top>
+						<top>8</top>
 						<include content="FlixScapeMovieLayout">
 							<param name="focused" value="true" />
 						</include>
@@ -88,7 +458,7 @@
 				<itemlayout height="425" width="442" condition="Container.Content(images)">
 					<control type="group">
 						<left>40</left>
-						<top>150</top>
+						<top>8</top>
 						<include>FlixPictureLayout</include>
 					</control>
 				</itemlayout>
@@ -96,7 +466,7 @@
 					<control type="group">
 						<depth>DepthContentPopout</depth>
 						<left>40</left>
-						<top>150</top>
+						<top>8</top>
 						<include content="FlixPictureLayout">
 							<param name="focused" value="true" />
 						</include>
@@ -104,7 +474,7 @@
 				</focusedlayout>
 				<!-- <itemlayout height="401" width="300" condition="Container.Content(artists) | Container.Content(albums)">
 					<control type="group">
-						<top>150</top>
+						<top>8</top>
 						<include content="FlixSquareLayout">
 							<param name="fallback_image" value="DefaultMusicSongs.png" />
 						</include>
@@ -113,7 +483,7 @@
 				<focusedlayout height="401" width="300" condition="Container.Content(artists) | Container.Content(albums)">
 					<control type="group">
 						<depth>DepthContentPopout</depth>
-						<top>150</top>
+						<top>8</top>
 						<include content="FlixSquareLayout">
 							<param name="fallback_image" value="DefaultMusicSongs.png" />
 							<param name="focused" value="true" />
@@ -122,7 +492,7 @@
 				</focusedlayout> -->
 				<!-- <itemlayout height="401" width="300" condition="Container.Content(addons)">
 					<control type="group">
-						<top>150</top>
+						<top>8</top>
 						<include content="FlixSquareLayout">
 							<param name="fallback_image" value="DefaultAddon.png" />
 						</include>
@@ -131,7 +501,7 @@
 				<focusedlayout height="401" width="300" condition="Container.Content(addons)">
 					<control type="group">
 						<depth>DepthContentPopout</depth>
-						<top>150</top>
+						<top>8</top>
 						<include content="FlixSquareLayout">
 							<param name="fallback_image" value="DefaultAddon.png" />
 							<param name="focused" value="true" />

@@ -1,0 +1,178 @@
+<?xml version='1.0' encoding='utf-8'?>
+<includes>
+  <variable name="FrameSavedSearchProviderLabel">
+    <value condition="String.IsEqual(Skin.String(current_search_provider),0)">Fen</value>
+    <value condition="String.IsEqual(Skin.String(current_search_provider),1)">Fen Light</value>
+    <value condition="String.IsEqual(Skin.String(current_search_provider),2)">Umbrella</value>
+    <value condition="String.IsEqual(Skin.String(current_search_provider),3)">POV</value>
+    <value condition="String.IsEqual(Skin.String(current_search_provider),4)">Seren</value>
+    <value>Automatic</value>
+  </variable>
+  <variable name="CurrentSearchProviderVar">
+    <value condition="$EXP[FrameSearchProvider0]">FEN</value>
+    <value condition="$EXP[FrameSearchProvider1]">FEN Light</value>
+    <value condition="$EXP[FrameSearchProvider2]">Umbrella</value>
+    <value condition="$EXP[FrameSearchProvider3]">POV</value>
+    <value condition="$EXP[FrameSearchProvider4]">Seren</value>
+  </variable>
+  <variable name="CurrentSearchProviderToggleVar">
+    <value condition="$EXP[FrameSearchProvider0]">Skin.SetString(current_search_provider,1)</value>
+    <value condition="$EXP[FrameSearchProvider1]">Skin.SetString(current_search_provider,3)</value>
+    <value condition="$EXP[FrameSearchProvider3]">Skin.SetString(current_search_provider,2)</value>
+    <value condition="$EXP[FrameSearchProvider2]">Skin.SetString(current_search_provider,4)</value>
+    <value condition="$EXP[FrameSearchProvider4]">Skin.SetString(current_search_provider,0)</value>
+    <value>Skin.SetString(current_search_provider,0)</value>
+  </variable>
+  <variable name="TRAKTButtonActionsVar">
+    <value condition="$EXP[FrameSearchProvider0]">ActivateWindow(10025,plugin://plugin.video.fen/?&amp;mode=navigator.trakt_lists,return)</value>
+    <value condition="$EXP[FrameSearchProvider1]">ActivateWindow(10025,plugin://plugin.video.fenlight/?&amp;mode=navigator.my_content&amp;name=My%20Lists,return)</value>
+    <value condition="$EXP[FrameSearchProvider2]">ActivateWindow(10025,plugin://plugin.video.umbrella/?action=trakt_Navigator,return)</value>
+    <value condition="$EXP[FrameSearchProvider3]">ActivateWindow(10025,plugin://plugin.video.pov/?mode=navigator.my_content&amp;name=32454,return)</value>
+  </variable>
+  <variable name="KeywordMoviesLabelVar">
+    <value condition="$EXP[FrameSearchProvider0] | $EXP[FrameSearchProvider3]">IMDb Keywords (Movies)</value>
+    <value condition="$EXP[FrameSearchProvider1]">TMDb Keywords (Movies)</value>
+  </variable>
+  <variable name="KeywordTVShowsLabelVar">
+    <value condition="$EXP[FrameSearchProvider0] | $EXP[FrameSearchProvider3]">IMDb Keywords (TV Shows)</value>
+    <value condition="$EXP[FrameSearchProvider1]">TMDb Keywords (TV Shows)</value>
+  </variable>
+  <!-- SEARCH PROVIDER VARIABLES -->
+  <variable name="SearchProviderMoviesVar">
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider0]">plugin://plugin.video.fen/?mode=build_movie_list&amp;action=tmdb_movies_search&amp;query=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider1]">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_search&amp;query=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider2]">plugin://plugin.video.umbrella/?action=movieSearchterm&amp;name=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider3]">plugin://plugin.video.pov/?mode=build_movie_list&amp;action=tmdb_movies_search&amp;query=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider4]">plugin://plugin.video.seren/?action=moviesSearchResults&amp;actionArgs=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+  </variable>
+  <variable name="SearchProviderTVShowsVar">
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider0]">plugin://plugin.video.fen/?mode=build_tvshow_list&amp;action=tmdb_tv_search&amp;query=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider1]">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_search&amp;query=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider2]">plugin://plugin.video.umbrella/?action=tvSearchterm&amp;name=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider3]">plugin://plugin.video.pov/?mode=build_tvshow_list&amp;action=tmdb_tv_search&amp;query=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider4]">plugin://plugin.video.seren/?action=showsSearchResults&amp;actionArgs=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+  </variable>
+  <variable name="SearchProviderAnimeVar">
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider1]">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_anime_search&amp;query=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+  </variable>
+  <variable name="SearchProviderCollectionsVar">
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider0]">plugin://plugin.video.fen/?mode=build_movie_list&amp;action=tmdb_movies_search_sets&amp;query=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider3]">plugin://plugin.video.pov/?mode=build_movie_list&amp;action=tmdb_movies_search_collections&amp;query=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+  </variable>
+  <variable name="SearchProviderPeopleVar">
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider0]">plugin://plugin.video.fen/?mode=person_direct.search&amp;query=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider1]">plugin://plugin.video.fenlight/?mode=person_direct.search&amp;key_id=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider3]">plugin://plugin.video.pov/?mode=get_search_term&amp;search_type=people&amp;query=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+  </variable>
+  <variable name="SearchProviderActors/ActressesMoviesVar">
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider2]">plugin://plugin.video.umbrella/?action=actorSearchMovies&amp;name=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+  </variable>
+  <variable name="SearchProviderActors/ActressesTVShowsVar">
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider2]">plugin://plugin.video.umbrella/?action=actorSearchTV&amp;name=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+  </variable>
+  <variable name="SearchProviderKeywordMoviesVar">
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider0]">plugin://plugin.video.fen/?mode=build_movie_list&amp;action=imdb_keywords_list_contents&amp;list_id=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider1]">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movie_keyword_results_direct&amp;key_id=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider3]">plugin://plugin.video.pov/?mode=imdb_build_keyword_results&amp;media_type=movie&amp;query=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+  </variable>
+  <variable name="SearchProviderKeywordTVShowsVar">
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider0]">plugin://plugin.video.fen/?mode=build_tvshow_list&amp;action=imdb_keywords_list_contents&amp;list_id=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider1]">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_keyword_results_direct&amp;key_id=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.encoded)) + $EXP[FrameSearchProvider3]">plugin://plugin.video.pov/?mode=imdb_build_keyword_results&amp;media_type=tvshow&amp;query=$INFO[Window(home).Property(nimbus.search.input.encoded)]</value>
+  </variable>
+  <variable name="SearchProviderTRAKTListsVar">
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.trakt.encoded)) + $EXP[FrameSearchProvider0]">plugin://plugin.video.fen/?mode=trakt.list.search_trakt_lists&amp;query=$INFO[Window(home).Property(nimbus.search.input.trakt.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.trakt.encoded)) + $EXP[FrameSearchProvider1]">plugin://plugin.video.fenlight/?mode=trakt.list.search_trakt_lists&amp;query=$INFO[Window(home).Property(nimbus.search.input.trakt.encoded)]</value>
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.trakt.encoded)) + $EXP[FrameSearchProvider3]">plugin://plugin.video.pov/?mode=build_trakt_list.search_trakt_lists&amp;search_title=$INFO[Window(home).Property(nimbus.search.input.trakt.encoded)]</value>
+  </variable>
+  <variable name="SearchProviderTRAKTListsMoviesVar">
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.trakt.encoded)) + $EXP[FrameSearchProvider2]">plugin://plugin.video.umbrella/?action=trakt_search_lists&amp;media_type=movies&amp;name=$INFO[Window(home).Property(nimbus.search.input.trakt.encoded)]</value>
+  </variable>
+  <variable name="SearchProviderTRAKTListsTVShowsVar">
+    <value condition="!String.IsEmpty(Window(home).Property(nimbus.search.input.trakt.encoded)) + $EXP[FrameSearchProvider2]">plugin://plugin.video.umbrella/?action=trakt_search_lists&amp;media_type=tvshows&amp;name=$INFO[Window(home).Property(nimbus.search.input.trakt.encoded)]</value>
+  </variable>
+  <!-- <variable name="SearchProviderMoviesVar">
+    <value condition="System.HasAddon(plugin.video.fen) + System.AddonIsEnabled(plugin.video.fen) + $EXP[FrameSearchProvider0]">plugin://plugin.video.fen/?mode=build_movie_list&amp;action=tmdb_movies_search&amp;query=$INFO[Skin.String(SearchInputEncoded)]</value>
+    <value condition="System.HasAddon(plugin.video.fenlight) + System.AddonIsEnabled(plugin.video.fenlight) + $EXP[FrameSearchProvider1]">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_search&amp;query=$INFO[Skin.String(SearchInputEncoded)]</value>
+    <value condition="System.HasAddon(plugin.video.umbrella) + System.AddonIsEnabled(plugin.video.umbrella) + $EXP[FrameSearchProvider2]">plugin://plugin.video.umbrella/?action=movieSearchterm&amp;name=$INFO[Skin.String(SearchInputEncoded)]</value>
+    <value condition="System.HasAddon(plugin.video.pov) + System.AddonIsEnabled(plugin.video.pov) + $EXP[FrameSearchProvider3]">plugin://plugin.video.pov/?mode=build_movie_list&amp;action=tmdb_movies_search&amp;query=$INFO[Skin.String(SearchInputEncoded)]</value>
+		<value condition="System.HasAddon(plugin.video.seren) + System.AddonIsEnabled(plugin.video.seren) + $EXP[FrameSearchProvider4]">plugin://plugin.video.seren/?action=moviesSearchResults&amp;actionArgs=$INFO[Skin.String(SearchInputEncoded)]</value>
+	</variable>
+
+	<variable name="SearchProviderTVShowsVar">
+    <value condition="System.HasAddon(plugin.video.fen) + System.AddonIsEnabled(plugin.video.fen) + $EXP[FrameSearchProvider0]">plugin://plugin.video.fen/?mode=build_tvshow_list&amp;action=tmdb_tv_search&amp;query=$INFO[Skin.String(SearchInputEncoded)]</value>
+    <value condition="System.HasAddon(plugin.video.fenlight) + System.AddonIsEnabled(plugin.video.fenlight) + $EXP[FrameSearchProvider1]">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_search&amp;query=$INFO[Skin.String(SearchInputEncoded)]</value>
+    <value condition="System.HasAddon(plugin.video.umbrella) + System.AddonIsEnabled(plugin.video.umbrella) + $EXP[FrameSearchProvider2]">plugin://plugin.video.umbrella/?action=tvSearchterm&amp;name=$INFO[Skin.String(SearchInputEncoded)]</value>
+    <value condition="System.HasAddon(plugin.video.pov) + System.AddonIsEnabled(plugin.video.pov) + $EXP[FrameSearchProvider3]">plugin://plugin.video.pov/?mode=build_tvshow_list&amp;action=tmdb_tv_search&amp;query=$INFO[Skin.String(SearchInputEncoded)]</value>
+		<value condition="System.HasAddon(plugin.video.seren) + System.AddonIsEnabled(plugin.video.seren) + $EXP[FrameSearchProvider4]">plugin://plugin.video.seren/?action=showsSearchResults&amp;actionArgs=$INFO[Skin.String(SearchInputEncoded)]</value>
+	</variable>
+
+	<variable name="SearchProviderAnimeVar">
+    <value condition="System.HasAddon(plugin.video.fenlight) + System.AddonIsEnabled(plugin.video.fenlight) + $EXP[FrameSearchProvider1]">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_anime_search&amp;query=$INFO[Skin.String(SearchInputEncoded)]</value>
+	</variable>
+
+	<variable name="SearchProviderCollectionsVar">
+		<value condition="System.HasAddon(plugin.video.fen) + System.AddonIsEnabled(plugin.video.fen) + $EXP[FrameSearchProvider0]">plugin://plugin.video.fen/?mode=build_movie_list&amp;action=tmdb_movies_search_sets&amp;query=$INFO[Skin.String(SearchInputEncoded)]</value>
+    <value condition="System.HasAddon(plugin.video.pov) + System.AddonIsEnabled(plugin.video.pov) + $EXP[FrameSearchProvider3]">plugin://plugin.video.pov/?mode=build_movie_list&amp;action=tmdb_movies_search_collections&amp;query=$INFO[Skin.String(SearchInputEncoded)]</value>
+	</variable>
+
+	<variable name="SearchProviderPeopleVar">
+		<value condition="System.HasAddon(plugin.video.fen) + System.AddonIsEnabled(plugin.video.fen) + $EXP[FrameSearchProvider0]">plugin://plugin.video.fen/?mode=person_direct.search&amp;query=$INFO[Skin.String(SearchInputEncoded)]</value>
+    <value condition="System.HasAddon(plugin.video.fenlight) + System.AddonIsEnabled(plugin.video.fenlight) + $EXP[FrameSearchProvider1]">plugin://plugin.video.fenlight/?mode=person_direct.search&amp;key_id=$INFO[Skin.String(SearchInputEncoded)]</value>
+    <value condition="System.HasAddon(plugin.video.pov) + System.AddonIsEnabled(plugin.video.pov) + $EXP[FrameSearchProvider3]">plugin://plugin.video.pov/?mode=get_search_term&amp;search_type=people&amp;query=$INFO[Skin.String(SearchInputEncoded)]</value>
+	</variable>
+
+	<variable name="SearchProviderActors/ActressesMoviesVar">
+    <value condition="System.HasAddon(plugin.video.umbrella) + System.AddonIsEnabled(plugin.video.umbrella) + $EXP[FrameSearchProvider2]">plugin://plugin.video.umbrella/?action=actorSearchMovies&amp;name=$INFO[Skin.String(SearchInputEncoded)]</value>
+	</variable>
+
+	<variable name="SearchProviderActors/ActressesTVShowsVar">
+    <value condition="System.HasAddon(plugin.video.umbrella) + System.AddonIsEnabled(plugin.video.umbrella) + $EXP[FrameSearchProvider2]">plugin://plugin.video.umbrella/?action=actorSearchTV&amp;name=$INFO[Skin.String(SearchInputEncoded)]</value>
+	</variable>
+
+	<variable name="SearchProviderKeywordMoviesVar">
+		<value condition="System.HasAddon(plugin.video.fen) + System.AddonIsEnabled(plugin.video.fen) + $EXP[FrameSearchProvider0]">plugin://plugin.video.fen/?mode=build_movie_list&amp;action=imdb_keywords_list_contents&amp;list_id=$INFO[Skin.String(SearchInputEncoded)]</value>
+    <value condition="System.HasAddon(plugin.video.fenlight) + System.AddonIsEnabled(plugin.video.fenlight) + $EXP[FrameSearchProvider1]">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movie_keyword_results_direct&amp;key_id=$INFO[Skin.String(SearchInputEncoded)]</value>
+    <value condition="System.HasAddon(plugin.video.pov) + System.AddonIsEnabled(plugin.video.pov) + $EXP[FrameSearchProvider3]">plugin://plugin.video.pov/?mode=imdb_build_keyword_results&amp;media_type=movie&amp;query=$INFO[Skin.String(SearchInputEncoded)]</value>
+	</variable>
+
+	<variable name="SearchProviderKeywordTVShowsVar">
+		<value condition="System.HasAddon(plugin.video.fen) + System.AddonIsEnabled(plugin.video.fen) + $EXP[FrameSearchProvider0]">plugin://plugin.video.fen/?mode=build_tvshow_list&amp;action=imdb_keywords_list_contents&amp;list_id=$INFO[Skin.String(SearchInputEncoded)]</value>
+    <value condition="System.HasAddon(plugin.video.fenlight) + System.AddonIsEnabled(plugin.video.fenlight) + $EXP[FrameSearchProvider1]">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_keyword_results_direct&amp;key_id=$INFO[Skin.String(SearchInputEncoded)]</value>
+    <value condition="System.HasAddon(plugin.video.pov) + System.AddonIsEnabled(plugin.video.pov) + $EXP[FrameSearchProvider3]">plugin://plugin.video.pov/?mode=imdb_build_keyword_results&amp;media_type=tvshow&amp;query=$INFO[Skin.String(SearchInputEncoded)]</value>
+	</variable>
+
+	<variable name="SearchProviderTRAKTListsVar">
+		<value condition="System.HasAddon(plugin.video.fen) + System.AddonIsEnabled(plugin.video.fen) + $EXP[FrameSearchProvider0]">plugin://plugin.video.fen/?mode=trakt.list.search_trakt_lists&amp;query=$INFO[Skin.String(SearchInputTraktEncoded)]</value>
+    <value condition="System.HasAddon(plugin.video.fenlight) + System.AddonIsEnabled(plugin.video.fenlight) + $EXP[FrameSearchProvider1]">plugin://plugin.video.fenlight/?mode=trakt.list.search_trakt_lists&amp;query=$INFO[Skin.String(SearchInputTraktEncoded)]</value>
+    <value condition="System.HasAddon(plugin.video.pov) + System.AddonIsEnabled(plugin.video.pov) + $EXP[FrameSearchProvider3]">plugin://plugin.video.pov/?mode=build_trakt_list.search_trakt_lists&amp;search_title=$INFO[Skin.String(SearchInputTraktEncoded)]</value>
+	</variable>
+
+  <variable name="SearchProviderTRAKTListsMoviesVar">
+    <value condition="System.HasAddon(plugin.video.umbrella) + System.AddonIsEnabled(plugin.video.umbrella) + $EXP[FrameSearchProvider2]">plugin://plugin.video.umbrella/?action=trakt_search_lists&amp;media_type=movies&amp;name=$INFO[Skin.String(SearchInputTraktEncoded)]</value>
+	</variable>
+
+	<variable name="SearchProviderTRAKTListsTVShowsVar">
+    <value condition="System.HasAddon(plugin.video.umbrella) + System.AddonIsEnabled(plugin.video.umbrella) + $EXP[FrameSearchProvider2]">plugin://plugin.video.umbrella/?action=trakt_search_lists&amp;media_type=tvshows&amp;name=$INFO[Skin.String(SearchInputTraktEncoded)]</value>
+	</variable> -->
+
+  <expression name="FrameSearchPreferred3">String.IsEqual(Skin.String(current_search_provider),3) + System.AddonIsEnabled(plugin.video.pov)</expression>
+  <expression name="FrameSearchPreferred2">String.IsEqual(Skin.String(current_search_provider),2) + System.AddonIsEnabled(plugin.video.umbrella)</expression>
+  <expression name="FrameSearchPreferred1">String.IsEqual(Skin.String(current_search_provider),1) + System.AddonIsEnabled(plugin.video.fenlight)</expression>
+  <expression name="FrameSearchPreferred0">String.IsEqual(Skin.String(current_search_provider),0) + System.AddonIsEnabled(plugin.video.fen)</expression>
+  <expression name="FrameSearchPreferred4">String.IsEqual(Skin.String(current_search_provider),4) + System.AddonIsEnabled(plugin.video.seren)</expression>
+  <expression name="FrameSearchPreferenceAvailable">$EXP[FrameSearchPreferred3] | $EXP[FrameSearchPreferred2] | $EXP[FrameSearchPreferred1] | $EXP[FrameSearchPreferred0] | $EXP[FrameSearchPreferred4]</expression>
+  <expression name="FrameSearchProvider3">$EXP[FrameSearchPreferred3] | [!$EXP[FrameSearchPreferenceAvailable] + System.AddonIsEnabled(plugin.video.pov)]</expression>
+  <expression name="FrameSearchProvider2">$EXP[FrameSearchPreferred2] | [!$EXP[FrameSearchPreferenceAvailable] + System.AddonIsEnabled(plugin.video.umbrella) + !System.AddonIsEnabled(plugin.video.pov)]</expression>
+  <expression name="FrameSearchProvider1">$EXP[FrameSearchPreferred1] | [!$EXP[FrameSearchPreferenceAvailable] + System.AddonIsEnabled(plugin.video.fenlight) + !System.AddonIsEnabled(plugin.video.pov) + !System.AddonIsEnabled(plugin.video.umbrella)]</expression>
+  <expression name="FrameSearchProvider0">$EXP[FrameSearchPreferred0] | [!$EXP[FrameSearchPreferenceAvailable] + System.AddonIsEnabled(plugin.video.fen) + !System.AddonIsEnabled(plugin.video.pov) + !System.AddonIsEnabled(plugin.video.umbrella) + !System.AddonIsEnabled(plugin.video.fenlight)]</expression>
+  <expression name="FrameSearchProvider4">$EXP[FrameSearchPreferred4] | [!$EXP[FrameSearchPreferenceAvailable] + System.AddonIsEnabled(plugin.video.seren) + !System.AddonIsEnabled(plugin.video.pov) + !System.AddonIsEnabled(plugin.video.umbrella) + !System.AddonIsEnabled(plugin.video.fenlight) + !System.AddonIsEnabled(plugin.video.fen)]</expression>
+  <expression name="FrameSearchUsingFallback">!$EXP[FrameSearchPreferenceAvailable] + [$EXP[FrameSearchProvider3] | $EXP[FrameSearchProvider2] | $EXP[FrameSearchProvider1] | $EXP[FrameSearchProvider0] | $EXP[FrameSearchProvider4]]</expression>
+  <variable name="FrameSearchFallbackLabel">
+    <value condition="!$EXP[FrameSearchPreferenceAvailable] + $EXP[FrameSearchProvider3]">Using POV · set provider in Skin Settings</value>
+    <value condition="!$EXP[FrameSearchPreferenceAvailable] + $EXP[FrameSearchProvider2]">Using Umbrella · set provider in Skin Settings</value>
+    <value condition="!$EXP[FrameSearchPreferenceAvailable] + $EXP[FrameSearchProvider1]">Using Fen Light · set provider in Skin Settings</value>
+    <value condition="!$EXP[FrameSearchPreferenceAvailable] + $EXP[FrameSearchProvider0]">Using Fen · set provider in Skin Settings</value>
+    <value condition="!$EXP[FrameSearchPreferenceAvailable] + $EXP[FrameSearchProvider4]">Using Seren · set provider in Skin Settings</value>
+  </variable>
+</includes>

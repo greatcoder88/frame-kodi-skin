@@ -155,20 +155,8 @@
 	</variable>
 
 	<variable name="Resolution_Label">
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,8K) | String.Contains(Player.FileNameAndPath,4320p)]">8K $VAR[Nimbus_Divider] </value>
-		<value condition="VideoPlayer.IsFullscreen + [String.StartsWith(VideoPlayer.VideoResolution,4K) | String.Contains(Player.FileNameAndPath,2160p)] + String.Contains(VideoPlayer.HDRType,dolbyvision)">4K Dolby Vision $VAR[Nimbus_Divider] </value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,4K) | String.Contains(Player.FileNameAndPath,2160p)] + String.Contains(VideoPlayer.HDRType,hdr10)">4K HDR $VAR[Nimbus_Divider] </value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,4K) | String.Contains(Player.FileNameAndPath,2160p)] + String.Contains(VideoPlayer.HDRType,hlg)">4K HLG $VAR[Nimbus_Divider] </value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,4K) | String.Contains(Player.FileNameAndPath,2160p)] + [String.Contains(Player.FilenameAndPath,DV) | String.Contains(Player.FilenameAndPath,Dolby.Vision)]">4K Dolby Vision $VAR[Nimbus_Divider] </value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,4K) | String.Contains(Player.FileNameAndPath,2160p)] + String.Contains(Player.FilenameAndPath,HDR)">4K HDR $VAR[Nimbus_Divider] </value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,4K) | String.Contains(Player.FileNameAndPath,2160p)]">4K UHD $VAR[Nimbus_Divider] </value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,1080) | String.Contains(Player.FileNameAndPath,1080p)]">FHD $VAR[Nimbus_Divider] </value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,720) | String.Contains(Player.FileNameAndPath,720p)]">HD $VAR[Nimbus_Divider] </value>
-		<value condition="String.StartsWith(VideoPlayer.VideoResolution,576)">SD $VAR[Nimbus_Divider] </value>
-		<value condition="String.StartsWith(VideoPlayer.VideoResolution,540)">SD $VAR[Nimbus_Divider] </value>
-		<value condition="String.StartsWith(VideoPlayer.VideoResolution,480)">SD $VAR[Nimbus_Divider] </value>
-		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">$INFO[VideoPlayer.VideoResolution] $VAR[Nimbus_Divider] </value>
-	</variable>
+    <value condition="!String.IsEmpty(VideoPlayer.VideoResolution) | $EXP[FrameOSDHdrVisible]">$VAR[DO_Resolution_Label] $VAR[Nimbus_Divider] </value>
+  </variable>
 
 	<variable name="DO_AudioCodec_Label">
 		<value condition="String.IsEqual(VideoPlayer.AudioCodec,AC3)">Dolby Digital</value>
@@ -189,61 +177,109 @@
 	</variable>
 
 	<variable name="DO_Resolution_Label">
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,8K) | String.Contains(Player.FileNameAndPath,4320p)]">8K</value>
-		<value condition="VideoPlayer.IsFullscreen + [String.StartsWith(VideoPlayer.VideoResolution,4K) | String.Contains(Player.FileNameAndPath,2160p)] + String.Contains(VideoPlayer.HDRType,dolbyvision)">4K Dolby Vision</value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,4K) | String.Contains(Player.FileNameAndPath,2160p)] + String.Contains(VideoPlayer.HDRType,hdr10)">4K HDR</value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,4K) | String.Contains(Player.FileNameAndPath,2160p)] + String.Contains(VideoPlayer.HDRType,hlg)">4K HLG</value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,4K) | String.Contains(Player.FileNameAndPath,2160p)] + [String.Contains(Player.FilenameAndPath,DV) | String.Contains(Player.FilenameAndPath,Dolby.Vision)]">4K Dolby Vision</value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,4K) | String.Contains(Player.FileNameAndPath,2160p)] + String.Contains(Player.FilenameAndPath,HDR)">4K HDR</value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,4K) | String.Contains(Player.FileNameAndPath,2160p)]">4K UHD</value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,1080) | String.Contains(Player.FileNameAndPath,1080p)]">FULL HD</value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,720) | String.Contains(Player.FileNameAndPath,720p)]">HD</value>
-		<value condition="String.StartsWith(VideoPlayer.VideoResolution,576)">SD</value>
-		<value condition="String.StartsWith(VideoPlayer.VideoResolution,540)">SD</value>
-		<value condition="String.StartsWith(VideoPlayer.VideoResolution,480)">SD</value>
-		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">$INFO[VideoPlayer.VideoResolution]</value>
-	</variable>
+    <value condition="$EXP[FrameOSDHdrVisible] + !String.IsEmpty(VideoPlayer.VideoResolution)">$VAR[FrameOSDResPill] · $VAR[FrameOSDHdrPill]</value>
+    <value condition="$EXP[FrameOSDHdrVisible]">$VAR[FrameOSDHdrPill]</value>
+    <value>$VAR[FrameOSDResPill]</value>
+  </variable>
 
 
 	<variable name="FrameOSDResPill">
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,8K) | String.Contains(Player.FileNameAndPath,4320p)]">8K</value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,4K) | String.Contains(Player.FileNameAndPath,2160p)]">4K</value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,1080) | String.Contains(Player.FileNameAndPath,1080p)]">FHD</value>
-		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,720) | String.Contains(Player.FileNameAndPath,720p)]">HD</value>
+		<value condition="[[String.StartsWith(VideoPlayer.VideoResolution,8K) | String.StartsWith(VideoPlayer.VideoResolution,4320)] | [String.IsEmpty(VideoPlayer.VideoResolution) + String.Contains(Player.Filename,4320p)]]">8K</value>
+		<value condition="[[String.StartsWith(VideoPlayer.VideoResolution,4K) | String.StartsWith(VideoPlayer.VideoResolution,2160)] | [String.IsEmpty(VideoPlayer.VideoResolution) + String.Contains(Player.Filename,2160p)]]">4K</value>
+		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,1080) | [String.IsEmpty(VideoPlayer.VideoResolution) + String.Contains(Player.Filename,1080p)]]">FHD</value>
+		<value condition="[String.StartsWith(VideoPlayer.VideoResolution,720) | [String.IsEmpty(VideoPlayer.VideoResolution) + String.Contains(Player.Filename,720p)]]">HD</value>
 		<value condition="String.StartsWith(VideoPlayer.VideoResolution,576) | String.StartsWith(VideoPlayer.VideoResolution,540) | String.StartsWith(VideoPlayer.VideoResolution,480)">SD</value>
 		<value condition="!String.IsEmpty(VideoPlayer.VideoResolution)">$INFO[VideoPlayer.VideoResolution]</value>
 	</variable>
 
 	<variable name="FrameOSDHdrPill">
-		<value condition="String.Contains(VideoPlayer.HDRType,dolbyvision) | String.Contains(Player.FilenameAndPath,DV) | String.Contains(Player.FilenameAndPath,Dolby.Vision)">DV</value>
-		<value condition="String.Contains(VideoPlayer.HDRType,hdr10plus)">HDR10+</value>
-		<value condition="String.Contains(VideoPlayer.HDRType,hdr10) | String.Contains(Player.FilenameAndPath,HDR)">HDR</value>
-		<value condition="String.Contains(VideoPlayer.HDRType,hlg)">HLG</value>
+    <value condition="$EXP[FrameOSDDolbyVision]">Dolby Vision</value>
+    <value condition="$EXP[FrameOSDHdr10Plus]">HDR10+</value>
+    <value condition="$EXP[FrameOSDHdr10]">HDR10</value>
+    <value condition="$EXP[FrameOSDHdrOther]">$VAR[FrameOSDHdrOtherLabel]</value>
+  </variable>
+	<expression name="FrameOSDDolbyVision">String.IsEqual(VideoPlayer.HDRType,dolbyvision) | String.IsEqual(VideoPlayer.HDRType,dv) | [String.IsEmpty(VideoPlayer.HDRType) + [String.Contains(Player.Filename,Dolby.Vision) | String.Contains(Player.Filename,Dolby Vision) | String.Contains(Player.Filename,DoVi) | String.Contains(Player.Filename,.DV.) | String.Contains(Player.Filename, DV.) | String.Contains(Player.Filename, DV ) | String.Contains(Player.Filename,_DV.) | String.Contains(Player.Filename,_DV_)]]</expression>
+	<expression name="FrameOSDHdr10Plus">String.IsEqual(VideoPlayer.HDRType,hdr10plus) | [String.IsEmpty(VideoPlayer.HDRType) + [String.Contains(Player.Filename,HDR10Plus) | String.Contains(Player.Filename,HDR10+)]]</expression>
+	<expression name="FrameOSDHdr10">String.IsEqual(VideoPlayer.HDRType,hdr10) | [String.IsEmpty(VideoPlayer.HDRType) + String.Contains(Player.Filename,HDR10)]</expression>
+	<expression name="FrameOSDHdrOther">String.IsEqual(VideoPlayer.HDRType,hlg) | String.IsEqual(VideoPlayer.HDRType,hdr) | [String.IsEmpty(VideoPlayer.HDRType) + [String.Contains(Player.Filename,.HDR.) | String.Contains(Player.Filename,.HLG.)]]</expression>
+	<expression name="FrameOSDHdrVisible">$EXP[FrameOSDDolbyVision] | $EXP[FrameOSDHdr10Plus] | $EXP[FrameOSDHdr10] | $EXP[FrameOSDHdrOther]</expression>
+	<variable name="FrameOSDHdrOtherLabel">
+		<value condition="String.IsEqual(VideoPlayer.HDRType,hlg)">HLG</value>
+		<value>HDR</value>
+	</variable>
+	<expression name="FrameOSDTrueHDAtmos">String.Contains(VideoPlayer.AudioCodec,truehd) + [String.Contains(VideoPlayer.AudioCodec,atmos) | String.Contains(Player.FilenameAndPath,Atmos)]</expression>
+	<expression name="FrameOSDDolbyAtmos">String.Contains(VideoPlayer.AudioCodec,atmos) | [String.Contains(VideoPlayer.AudioCodec,eac3) + String.Contains(Player.FilenameAndPath,Atmos)]</expression>
+	<expression name="FrameOSDDolbyPlus">String.Contains(VideoPlayer.AudioCodec,eac3) | String.Contains(VideoPlayer.AudioCodec,ddp)</expression>
+	<expression name="FrameOSDDolbyAC3">String.IsEqual(VideoPlayer.AudioCodec,ac3)</expression>
+	<expression name="FrameOSDDolbyTrueHD">String.Contains(VideoPlayer.AudioCodec,truehd)</expression>
+	<expression name="FrameOSDAnyDolby">$EXP[FrameOSDTrueHDAtmos] | $EXP[FrameOSDDolbyAtmos] | $EXP[FrameOSDDolbyPlus] | $EXP[FrameOSDDolbyAC3] | $EXP[FrameOSDDolbyTrueHD]</expression>
+	<variable name="FrameOSDDolbyPlusLabel">
+		<value condition="!Skin.HasSetting(Disable.OSDAudioChannels) + !String.IsEmpty(VideoPlayer.AudioChannels)">+ $VAR[AudioChannels_Label]</value>
+		<value>+</value>
+	</variable>
+	<variable name="FrameOSDDolbyAC3Label">
+		<value condition="!Skin.HasSetting(Disable.OSDAudioChannels) + !String.IsEmpty(VideoPlayer.AudioChannels)">$VAR[AudioChannels_Label]</value>
+		<value>DD</value>
+	</variable>
+	<variable name="FrameOSDDolbyTrueHDLabel">
+		<value condition="!Skin.HasSetting(Disable.OSDAudioChannels) + !String.IsEmpty(VideoPlayer.AudioChannels)">TRUEHD $VAR[AudioChannels_Label]</value>
+		<value>TRUEHD</value>
 	</variable>
 
 	<variable name="FrameOSDAudioPill">
-		<value condition="String.IsEqual(VideoPlayer.AudioCodec,atmos) + !String.IsEmpty(VideoPlayer.AudioChannels)">Atmos $VAR[AudioChannels_Label]</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioCodec,atmos)">Atmos</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioCodec,EAC3) + !String.IsEmpty(VideoPlayer.AudioChannels)">DD+ $VAR[AudioChannels_Label]</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioCodec,EAC3)">DD+</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioCodec,AC3) + !String.IsEmpty(VideoPlayer.AudioChannels)">DD $VAR[AudioChannels_Label]</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioCodec,AC3)">DD</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioCodec,truehd) + !String.IsEmpty(VideoPlayer.AudioChannels)">TrueHD $VAR[AudioChannels_Label]</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioCodec,truehd)">TrueHD</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dtshd_ma) + !String.IsEmpty(VideoPlayer.AudioChannels)">DTS-HD MA $VAR[AudioChannels_Label]</value>
-		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dtshd) + !String.IsEmpty(VideoPlayer.AudioChannels)">DTS-HD $VAR[AudioChannels_Label]</value>
-		<value condition="[String.IsEqual(VideoPlayer.AudioCodec,dts) | String.IsEqual(VideoPlayer.AudioCodec,dca)] + !String.IsEmpty(VideoPlayer.AudioChannels)">DTS $VAR[AudioChannels_Label]</value>
-		<value condition="!String.IsEmpty(VideoPlayer.AudioCodec) + !String.IsEmpty(VideoPlayer.AudioChannels)">[UPPERCASE]$INFO[VideoPlayer.AudioCodec][/UPPERCASE] $VAR[AudioChannels_Label]</value>
+		<value condition="String.Contains(VideoPlayer.AudioCodec,truehd) + [String.Contains(VideoPlayer.AudioCodec,atmos) | String.Contains(Player.FilenameAndPath,Atmos)]">TrueHD Atmos</value>
+		<value condition="String.Contains(VideoPlayer.AudioCodec,atmos) | [String.Contains(VideoPlayer.AudioCodec,eac3) + String.Contains(Player.FilenameAndPath,Atmos)]">Dolby Atmos</value>
+		<value condition="String.Contains(VideoPlayer.AudioCodec,dtsx) | String.Contains(VideoPlayer.AudioCodec,dts_x)">DTS:X</value>
+		<value condition="[String.Contains(VideoPlayer.AudioCodec,eac3) | String.Contains(VideoPlayer.AudioCodec,ddp)] + !Skin.HasSetting(Disable.OSDAudioChannels) + !String.IsEmpty(VideoPlayer.AudioChannels)">DD+ $VAR[AudioChannels_Label]</value>
+		<value condition="String.Contains(VideoPlayer.AudioCodec,eac3) | String.Contains(VideoPlayer.AudioCodec,ddp)">DD+</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,ac3) + !Skin.HasSetting(Disable.OSDAudioChannels) + !String.IsEmpty(VideoPlayer.AudioChannels)">DD $VAR[AudioChannels_Label]</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,ac3)">DD</value>
+		<value condition="String.Contains(VideoPlayer.AudioCodec,truehd) + !Skin.HasSetting(Disable.OSDAudioChannels) + !String.IsEmpty(VideoPlayer.AudioChannels)">TrueHD $VAR[AudioChannels_Label]</value>
+		<value condition="String.Contains(VideoPlayer.AudioCodec,truehd)">TrueHD</value>
+		<value condition="String.Contains(VideoPlayer.AudioCodec,dtshd_ma) + !Skin.HasSetting(Disable.OSDAudioChannels) + !String.IsEmpty(VideoPlayer.AudioChannels)">DTS-HD MA $VAR[AudioChannels_Label]</value>
+		<value condition="String.Contains(VideoPlayer.AudioCodec,dtshd_ma)">DTS-HD MA</value>
+		<value condition="String.Contains(VideoPlayer.AudioCodec,dtshd) + !Skin.HasSetting(Disable.OSDAudioChannels) + !String.IsEmpty(VideoPlayer.AudioChannels)">DTS-HD $VAR[AudioChannels_Label]</value>
+		<value condition="String.Contains(VideoPlayer.AudioCodec,dtshd)">DTS-HD</value>
+		<value condition="[String.IsEqual(VideoPlayer.AudioCodec,dts) | String.IsEqual(VideoPlayer.AudioCodec,dca)] + !Skin.HasSetting(Disable.OSDAudioChannels) + !String.IsEmpty(VideoPlayer.AudioChannels)">DTS $VAR[AudioChannels_Label]</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,dts) | String.IsEqual(VideoPlayer.AudioCodec,dca)">DTS</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,aac) + !Skin.HasSetting(Disable.OSDAudioChannels) + !String.IsEmpty(VideoPlayer.AudioChannels)">AAC $VAR[AudioChannels_Label]</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,aac)">AAC</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,flac)">FLAC</value>
+		<value condition="String.IsEqual(VideoPlayer.AudioCodec,opus)">Opus</value>
+		<value condition="!String.IsEmpty(VideoPlayer.AudioCodec) + !Skin.HasSetting(Disable.OSDAudioChannels) + !String.IsEmpty(VideoPlayer.AudioChannels)">[UPPERCASE]$INFO[VideoPlayer.AudioCodec][/UPPERCASE] $VAR[AudioChannels_Label]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.AudioCodec)">[UPPERCASE]$INFO[VideoPlayer.AudioCodec][/UPPERCASE]</value>
 	</variable>
 
 
-	<variable name="FrameOSDTopRightInfo">
-		<value condition="Integer.IsGreater(Player.ChapterCount,0) + !String.IsEmpty(Player.ChapterName) + !String.IsEmpty(Player.FinishTime)">Ch $INFO[Player.Chapter]/$INFO[Player.ChapterCount] · $INFO[Player.ChapterName]  ·  Ends at $INFO[Player.FinishTime]</value>
-		<value condition="Integer.IsGreater(Player.ChapterCount,0) + !String.IsEmpty(Player.FinishTime)">Ch $INFO[Player.Chapter]/$INFO[Player.ChapterCount]  ·  Ends at $INFO[Player.FinishTime]</value>
-		<value condition="Integer.IsGreater(Player.ChapterCount,0) + !String.IsEmpty(Player.ChapterName)">Ch $INFO[Player.Chapter]/$INFO[Player.ChapterCount] · $INFO[Player.ChapterName]</value>
-		<value condition="!String.IsEmpty(Player.FinishTime)">Ends at $INFO[Player.FinishTime]</value>
-	</variable>
+  <expression name="FrameAudioPickerAction">![String.IsEqual(Skin.String(OSDAudioButtonSetting),1) | String.IsEqual(Skin.String(OSDAudioButtonSetting),2)]</expression>
+  <expression name="FrameSubtitlePickerAction">![String.IsEqual(Skin.String(OSDSubtitleButtonSetting),1) | String.IsEqual(Skin.String(OSDSubtitleButtonSetting),2)]</expression>
+  <expression name="FrameOSDHasLogo">!Skin.HasSetting(Disable.OSDClearlogo) + [!String.IsEmpty(Player.Art(clearlogo)) | !String.IsEmpty(Player.Art(tvshow.clearlogo))] + [Skin.HasSetting(Disable.OSDTitle) | !$EXP[FrameOSDDynamicPhase]]</expression>
+  <expression name="FrameOSDFilenameVisible">Skin.HasSetting(Enable.OSDFileNameLabel) + !VideoPlayer.Content(livetv) + !String.IsEmpty(Player.Filename)</expression>
+  <expression name="FrameOSDEpisodeDetail">VideoPlayer.Content(episodes) + !Skin.HasSetting(Disable.OSDEpisodeInfo)</expression>
+  <expression name="FrameOSDDynamicPhase">Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(frameosdlabelcycle),6) + [[VideoPlayer.Content(livetv) + !Skin.HasSetting(Disable.OSDDynamicLabelPVR)] | [!VideoPlayer.Content(livetv) + !Skin.HasSetting(Disable.OSDDynamicLabelContent)]]</expression>
+  <expression name="FrameOSDTitleVisible">!Skin.HasSetting(Disable.OSDTitle) + [!$EXP[FrameOSDHasLogo] | $EXP[FrameOSDDynamicPhase]]</expression>
+  <expression name="FrameOSDPlotVisible">[VideoPlayer.Content(episodes) + !Skin.HasSetting(Disable.OSDEpisodePlot)] | [!VideoPlayer.Content(episodes) + !VideoPlayer.Content(livetv) + !Skin.HasSetting(Disable.OSDMoviePlot)]</expression>
+  <variable name="FrameOSDPlot">
+    <value condition="$EXP[FrameOSDPlotVisible]">$INFO[VideoPlayer.Plot]</value>
+  </variable>
+  <variable name="FrameOSDTitle">
+    <value condition="VideoPlayer.Content(livetv) + !Skin.HasSetting(Disable.OSDDynamicLabelPVR) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(frameosdlabelcycle),6) + !String.IsEmpty(VideoPlayer.ChannelName)">$INFO[VideoPlayer.ChannelName]</value>
+    <value condition="VideoPlayer.Content(episodes) + !Skin.HasSetting(Disable.OSDEpisodeInfo) + $EXP[FrameOSDDynamicPhase] + !String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.TVShowTitle]$INFO[VideoPlayer.Season, · S,]$INFO[VideoPlayer.Episode,E,]</value>
+    <value condition="!VideoPlayer.Content(episodes) + !VideoPlayer.Content(livetv) + !Skin.HasSetting(Disable.OSDDynamicLabelContent) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(frameosdlabelcycle),6) + !String.IsEmpty(VideoPlayer.Year)">$INFO[VideoPlayer.Title]$INFO[VideoPlayer.Year, (,)]</value>
+    <value>$INFO[VideoPlayer.Title]</value>
+  </variable>
+  <variable name="FrameOSDEndTime">
+    <value condition="VideoPlayer.Content(livetv)">$INFO[PVR.EpgEventFinishTime]</value>
+    <value>$INFO[Player.FinishTime]</value>
+  </variable>
+  <expression name="FrameOSDEndVisible">!Skin.HasSetting(Disable.OSDEndTime) + [[VideoPlayer.Content(livetv) + !String.IsEmpty(PVR.EpgEventFinishTime)] | [!VideoPlayer.Content(livetv) + !String.IsEmpty(Player.FinishTime)]]</expression>
+  <variable name="FrameOSDEndSuffix">
+    <value condition="$EXP[FrameOSDEndVisible]">  ·  Ends at $VAR[FrameOSDEndTime]</value>
+  </variable>
+  <variable name="FrameOSDTopRightInfo">
+    <value condition="Integer.IsGreater(Player.ChapterCount,0)">Ch $INFO[Player.Chapter]/$INFO[Player.ChapterCount]$INFO[Player.ChapterName, · ,]$VAR[FrameOSDEndSuffix]</value>
+    <value condition="$EXP[FrameOSDEndVisible]">Ends at $VAR[FrameOSDEndTime]</value>
+  </variable>
 
 	<variable name="FrameOSDSubMicro">
 		<value condition="VideoPlayer.SubtitlesEnabled + !String.IsEmpty(VideoPlayer.SubtitlesLanguage)">[UPPERCASE]$INFO[VideoPlayer.SubtitlesLanguage][/UPPERCASE]</value>

@@ -56,7 +56,7 @@
         <visible>Player.SeekEnabled + Player.Seeking</visible>
       </control>
       <control type="label">
-        <visible>!Window.IsActive(VideoOSD.xml)</visible>
+        <visible>!Window.IsActive(VideoOSD.xml) + String.IsEqual(Skin.String(OSDStyleSetting),1)</visible>
         <top>68</top>
         <height>40</height>
         <font>PlayerTime</font>
@@ -156,7 +156,7 @@
         <visible>Player.SeekEnabled + Player.Seeking</visible>
       </control>
       <control type="group">
-        <!-- <visible>[!VideoPlayer.Content(livetv) + !Window.IsActive(VideoOSD.xml)] | VideoPlayer.Content(livetv)</visible> -->
+        <!-- <visible>true</visible> -->
         <bottom>60</bottom>
         <!-- <width>auto</width> -->
         <height>40</height>
@@ -211,7 +211,7 @@
         <!-- <height>153</height> -->
         <texture>$VAR[PlayerClearLogoVar]</texture>
         <aspectratio align="left" aligny="top">keep</aspectratio>
-        <visible>!VideoPlayer.Content(livetv) + !Skin.HasSetting(Disable.OSDClearlogo)</visible>
+        <visible>!VideoPlayer.Content(livetv) + $EXP[FrameOSDHasLogo]</visible>
       </control>
       <control type="image">
         <left>99</left>
@@ -221,7 +221,7 @@
         <!-- <height>153</height> -->
         <texture>$INFO[Player.Icon]</texture>
         <aspectratio align="left" aligny="top">keep</aspectratio>
-        <visible>VideoPlayer.Content(livetv) + !Skin.HasSetting(Disable.OSDClearlogo)</visible>
+        <visible>VideoPlayer.Content(livetv) + !Skin.HasSetting(Disable.OSDClearlogo) + [Skin.HasSetting(Disable.OSDTitle) | !$EXP[FrameOSDDynamicPhase]]</visible>
       </control>
       <control type="textbox">
         <top>-763</top>
@@ -232,8 +232,8 @@
         <textcolor>osd_light</textcolor>
         <align>left</align>
         <aligny>center</aligny>
-        <label>$VAR[NowPlayingBreadcrumbsVar]</label>
-        <visible>!VideoPlayer.Content(livetv) + [[String.IsEmpty(Player.Art(clearlogo)) + String.IsEmpty(Player.Art(tvshow.clearlogo))] | [Skin.HasSetting(Disable.OSDClearlogo) + !Skin.HasSetting(Disable.OSDTitle)]]</visible>
+        <label>$VAR[FrameOSDTitle]</label>
+        <visible>$EXP[FrameOSDTitleVisible] + [!VideoPlayer.Content(livetv) | Skin.HasSetting(Disable.OSDClearlogo) | $EXP[FrameOSDDynamicPhase] | String.IsEmpty(Player.Icon)]</visible>
       </control>
       <control type="image">
         <top>-763</top>
@@ -242,11 +242,11 @@
         <height>153</height>
         <fadetime>160</fadetime>
         <aspectratio align="right" aligny="top">keep</aspectratio>
-        <texture>$INFO[$PARAM[infolabel_prefix]VideoPlayer.Studio,resource://resource.images.studios.coloured/,.png]</texture>
+        <texture>$INFO[VideoPlayer.Studio,resource://resource.images.studios.coloured/,.png]</texture>
         <visible>!Skin.HasSetting(Disable.OSDStudiologo)</visible>
       </control>
       <control type="textbox">
-        <visible>!String.IsEmpty(VideoPlayer.Plot)</visible>
+        <visible>[!String.IsEmpty(VideoPlayer.Plot) + [$EXP[FrameOSDPlotVisible] | VideoPlayer.Content(livetv)]] | $EXP[FrameOSDEpisodeDetail]</visible>
         <top>-95</top>
         <left>88</left>
         <height>180</height>
@@ -256,7 +256,27 @@
         <align>center</align>
         <aligny>center</aligny>
         <label>$VAR[DynamicContentInfo]</label>
-        <autoscroll delay="10000" time="5000" repeat="10000">Window.IsVisible(seekbar)</autoscroll>
+        <autoscroll delay="10000" time="5000" repeat="10000">Skin.HasSetting(autoscroll)</autoscroll>
+      </control>
+      <control type="label">
+        <left>100</left>
+        <top>-540</top>
+        <width>900</width>
+        <height>34</height>
+        <font>FrameProgress</font>
+        <textcolor>osd_light</textcolor>
+        <label>$INFO[Player.Filename]</label>
+        <visible>$EXP[FrameOSDFilenameVisible]</visible>
+      </control>
+      <control type="label">
+        <right>62</right>
+        <top>-780</top>
+        <width>920</width>
+        <height>32</height>
+        <align>right</align>
+        <font>FrameProgress</font>
+        <textcolor>osd_light</textcolor>
+        <label>$VAR[FrameOSDTopRightInfo]</label>
       </control>
       <control type="grouplist">
         <bottom>60</bottom>
@@ -270,10 +290,10 @@
           <effect type="slide" start="0,0" end="0,-839.5" time="500" tween="cubic" easing="inout" />
         </animation>
         <!-- <visible>![Window.IsVisible(dialogbusy) | Player.HasMedia] + $EXP[isContent] + !String.IsEmpty(ListItem.Genre)</visible> -->
-        <visible>[!VideoPlayer.Content(livetv) + !Window.IsActive(VideoOSD.xml)] | VideoPlayer.Content(livetv)</visible>
+        <include>FrameOSDNativeRating</include>
         <include content="DO_FlixInfoIcon">
           <param name="flixlabel" value="$VAR[DO_Resolution_Label]" />
-          <param name="visible" value="!String.IsEmpty(VideoPlayer.VideoResolution) + !Skin.HasSetting(Disable.OSDVideoCodec)" />
+          <param name="visible" value="[!String.IsEmpty(VideoPlayer.VideoResolution) | $EXP[FrameOSDHdrVisible]] + !Skin.HasSetting(Disable.OSDVideoCodec)" />
         </include>
         <include content="DO_FlixInfoIcon">
           <param name="flixlabel" value="$VAR[DO_AudioCodec_Label]" />
@@ -284,11 +304,6 @@
           <param name="visible" value="!String.IsEmpty(VideoPlayer.AudioChannels) + !Skin.HasSetting(Disable.OSDAudioChannels)" />
         </include>
       </control>
-      <include condition="!String.IsEmpty(Skin.String(valid_api_key))" content="HorizontalRatings">
-        <param name="left" value="50" />
-        <param name="top" value="120" />
-        <param name="visible" value="!String.IsEmpty(VideoPlayer.Genre) +        !Window.IsVisible(videoosd) +        !Skin.HasSetting(Disable.OSDRatings) +       [         [String.IsEqual(Skin.String(RatingSlot1),metacritic) + !String.IsEmpty(Window(Home).Property(nimbus.metascore))] |          [String.IsEqual(Skin.String(RatingSlot1),trakt) + !String.IsEmpty(Window(Home).Property(nimbus.traktRating))] |         [String.IsEqual(Skin.String(RatingSlot1),letterboxd) + !String.IsEmpty(Window(Home).Property(nimbus.letterboxdRating)) + !String.IsEqual(Window(Home).Property(nimbus.letterboxdRating),0.0)] |         [String.IsEqual(Skin.String(RatingSlot1),mdblist) + !String.IsEmpty(Window(Home).Property(nimbus.mdblistRating))] |         [String.IsEqual(Skin.String(RatingSlot1),rtc) + !String.IsEmpty(Window(Home).Property(nimbus.tomatoMeter))] |         [String.IsEqual(Skin.String(RatingSlot1),rta) + !String.IsEmpty(Window(Home).Property(nimbus.tomatoUserMeter))] |         [String.IsEqual(Skin.String(RatingSlot1),imdb) + !String.IsEmpty(Window(Home).Property(nimbus.imdbRating))] |         [String.IsEqual(Skin.String(RatingSlot1),imdbpop) + !String.IsEmpty(Window(Home).Property(nimbus.popularRating))] |         [String.IsEqual(Skin.String(RatingSlot1),tmdb) + !String.IsEmpty(Window(Home).Property(nimbus.tmdbRating))] |         [String.IsEqual(Skin.String(RatingSlot2),metacritic) + !String.IsEmpty(Window(Home).Property(nimbus.metascore))] |         [String.IsEqual(Skin.String(RatingSlot2),trakt) + !String.IsEmpty(Window(Home).Property(nimbus.traktRating))] |         [String.IsEqual(Skin.String(RatingSlot2),letterboxd) + !String.IsEmpty(Window(Home).Property(nimbus.letterboxdRating)) + !String.IsEqual(Window(Home).Property(nimbus.letterboxdRating),0.0)] |         [String.IsEqual(Skin.String(RatingSlot2),mdblist) + !String.IsEmpty(Window(Home).Property(nimbus.mdblistRating))] |         [String.IsEqual(Skin.String(RatingSlot2),rtc) + !String.IsEmpty(Window(Home).Property(nimbus.tomatoMeter))] |         [String.IsEqual(Skin.String(RatingSlot2),rta) + !String.IsEmpty(Window(Home).Property(nimbus.tomatoUserMeter))] |         [String.IsEqual(Skin.String(RatingSlot2),imdb) + !String.IsEmpty(Window(Home).Property(nimbus.imdbRating))] |         [String.IsEqual(Skin.String(RatingSlot2),imdbpop) + !String.IsEmpty(Window(Home).Property(nimbus.popularRating))] |         [String.IsEqual(Skin.String(RatingSlot2),tmdb) + !String.IsEmpty(Window(Home).Property(nimbus.tmdbRating))] |         [String.IsEqual(Skin.String(RatingSlot3),metacritic) + !String.IsEmpty(Window(Home).Property(nimbus.metascore))] |         [String.IsEqual(Skin.String(RatingSlot3),trakt) + !String.IsEmpty(Window(Home).Property(nimbus.traktRating))] |         [String.IsEqual(Skin.String(RatingSlot3),letterboxd) + !String.IsEmpty(Window(Home).Property(nimbus.letterboxdRating)) + !String.IsEqual(Window(Home).Property(nimbus.letterboxdRating),0.0)] |         [String.IsEqual(Skin.String(RatingSlot3),mdblist) + !String.IsEmpty(Window(Home).Property(nimbus.mdblistRating))] |         [String.IsEqual(Skin.String(RatingSlot3),rtc) + !String.IsEmpty(Window(Home).Property(nimbus.tomatoMeter))] |         [String.IsEqual(Skin.String(RatingSlot3),rta) + !String.IsEmpty(Window(Home).Property(nimbus.tomatoUserMeter))] |         [String.IsEqual(Skin.String(RatingSlot3),imdb) + !String.IsEmpty(Window(Home).Property(nimbus.imdbRating))] |         [String.IsEqual(Skin.String(RatingSlot3),imdbpop) + !String.IsEmpty(Window(Home).Property(nimbus.popularRating))] |         [String.IsEqual(Skin.String(RatingSlot3),tmdb) + !String.IsEmpty(Window(Home).Property(nimbus.tmdbRating))] |         [String.IsEqual(Skin.String(RatingSlot4),metacritic) + !String.IsEmpty(Window(Home).Property(nimbus.metascore))] |         [String.IsEqual(Skin.String(RatingSlot4),trakt) + !String.IsEmpty(Window(Home).Property(nimbus.traktRating))] |         [String.IsEqual(Skin.String(RatingSlot4),letterboxd) + !String.IsEmpty(Window(Home).Property(nimbus.letterboxdRating)) + !String.IsEqual(Window(Home).Property(nimbus.letterboxdRating),0.0)] |         [String.IsEqual(Skin.String(RatingSlot4),mdblist) + !String.IsEmpty(Window(Home).Property(nimbus.mdblistRating))] |         [String.IsEqual(Skin.String(RatingSlot4),rtc) + !String.IsEmpty(Window(Home).Property(nimbus.tomatoMeter))] |         [String.IsEqual(Skin.String(RatingSlot4),rta) + !String.IsEmpty(Window(Home).Property(nimbus.tomatoUserMeter))] |         [String.IsEqual(Skin.String(RatingSlot4),imdb) + !String.IsEmpty(Window(Home).Property(nimbus.imdbRating))] |         [String.IsEqual(Skin.String(RatingSlot4),imdbpop) + !String.IsEmpty(Window(Home).Property(nimbus.popularRating))] |         [String.IsEqual(Skin.String(RatingSlot4),tmdb) + !String.IsEmpty(Window(Home).Property(nimbus.tmdbRating))] |         [String.IsEqual(Skin.String(RatingSlot5),metacritic) + !String.IsEmpty(Window(Home).Property(nimbus.metascore))] |         [String.IsEqual(Skin.String(RatingSlot5),trakt) + !String.IsEmpty(Window(Home).Property(nimbus.traktRating))] |         [String.IsEqual(Skin.String(RatingSlot5),letterboxd) + !String.IsEmpty(Window(Home).Property(nimbus.letterboxdRating)) + !String.IsEqual(Window(Home).Property(nimbus.letterboxdRating),0.0)] |         [String.IsEqual(Skin.String(RatingSlot5),mdblist) + !String.IsEmpty(Window(Home).Property(nimbus.mdblistRating))] |         [String.IsEqual(Skin.String(RatingSlot5),rtc) + !String.IsEmpty(Window(Home).Property(nimbus.tomatoMeter))] |         [String.IsEqual(Skin.String(RatingSlot5),rta) + !String.IsEmpty(Window(Home).Property(nimbus.tomatoUserMeter))] |         [String.IsEqual(Skin.String(RatingSlot5),imdb) + !String.IsEmpty(Window(Home).Property(nimbus.imdbRating))] |         [String.IsEqual(Skin.String(RatingSlot5),imdbpop) + !String.IsEmpty(Window(Home).Property(nimbus.popularRating))] |         [String.IsEqual(Skin.String(RatingSlot5),tmdb) + !String.IsEmpty(Window(Home).Property(nimbus.tmdbRating))] |         [String.IsEqual(Skin.String(RatingSlot6),metacritic) + !String.IsEmpty(Window(Home).Property(nimbus.metascore))] |         [String.IsEqual(Skin.String(RatingSlot6),trakt) + !String.IsEmpty(Window(Home).Property(nimbus.traktRating))] |         [String.IsEqual(Skin.String(RatingSlot6),letterboxd) + !String.IsEmpty(Window(Home).Property(nimbus.letterboxdRating)) + !String.IsEqual(Window(Home).Property(nimbus.letterboxdRating),0.0)] |         [String.IsEqual(Skin.String(RatingSlot6),mdblist) + !String.IsEmpty(Window(Home).Property(nimbus.mdblistRating))] |         [String.IsEqual(Skin.String(RatingSlot6),rtc) + !String.IsEmpty(Window(Home).Property(nimbus.tomatoMeter))] |         [String.IsEqual(Skin.String(RatingSlot6),rta) + !String.IsEmpty(Window(Home).Property(nimbus.tomatoUserMeter))] |         [String.IsEqual(Skin.String(RatingSlot6),imdb) + !String.IsEmpty(Window(Home).Property(nimbus.imdbRating))] |         [String.IsEqual(Skin.String(RatingSlot6),imdbpop) + !String.IsEmpty(Window(Home).Property(nimbus.popularRating))] |         [String.IsEqual(Skin.String(RatingSlot6),tmdb) + !String.IsEmpty(Window(Home).Property(nimbus.tmdbRating))]       ]" />
-      </include>
     </control>
   </include>
   <include name="OSDBackgrounds">

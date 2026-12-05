@@ -305,7 +305,7 @@ def focused_card(container, prefix):
 
 
 def verify_home(has_track_picker, redesigned, polished, loading_marker, check_landscape_end,
-                hero_progress, episode_status, stable_hero):
+                hero_progress, episode_status, stable_hero, settings_batch):
     wait_for("Kodi JSON-RPC is ready", lambda: rpc("JSONRPC.Ping") == "pong", timeout=100)
     for name in DEPENDENCIES:
         rpc("Addons.SetAddonEnabled", addonid=f"script.module.{name}", enabled=True)
@@ -381,7 +381,7 @@ def verify_home(has_track_picker, redesigned, polished, loading_marker, check_la
     press("right")
     wait_for("Right from the side menu focuses the first movie card",
              lambda: focused_card(19011, "The Shawshank Redemption"))
-    panel = "Control.IsVisible(8985)"
+    panel = f"Control.IsVisible({8940 if settings_batch else 8985})"
     wait_for("the side menu hides while browsing cards",
              lambda: not rpc("XBMC.GetInfoBooleans", booleans=[panel])[panel])
     rating = f"Control.GetLabel({8991 if redesigned else 8984})"
@@ -527,7 +527,7 @@ def verify_home(has_track_picker, redesigned, polished, loading_marker, check_la
 
 
 def verify_search_and_settings(redesigned, polished, provider_recovery, episode_status,
-                               recent_search, row_loading, faster_search_preview):
+                               recent_search, row_loading, faster_search_preview, settings_batch):
     press("back")
     wait_for("Home side menu regains focus", lambda: has_focus(9000))
     press("up")
@@ -538,13 +538,19 @@ def verify_search_and_settings(redesigned, polished, provider_recovery, episode_
         press("right")
         time.sleep(0.15)
     wait_for("Home Search shortcut is focused", lambda: has_focus(803))
+    field = "Skin.String(current_search_provider)"
+    saved_provider = rpc("XBMC.GetInfoLabels", labels=[field])[field]
     press("select")
     wait_for("Search opens from Home", lambda: window_id() == 11121)
     search_button = 8090 if recent_search else 802
     wait_for("new-search button is focused", lambda: has_focus(search_button))
     screenshot("search")
-    field = "Skin.String(current_search_provider)"
-    if provider_recovery:
+    if settings_batch and saved_provider != "3":
+        fallback = "Control.GetLabel(8893)"
+        wait_for("Search discloses the enabled POV fallback",
+                 lambda: "Using POV" in rpc("XBMC.GetInfoLabels", labels=[fallback])[fallback])
+        assert rpc("XBMC.GetInfoLabels", labels=[field])[field] == saved_provider
+    elif provider_recovery:
         wait_for("Opening Search automatically picks the enabled POV fixture",
                  lambda: rpc("XBMC.GetInfoLabels", labels=[field])[field] == "3")
     if not recent_search:
@@ -826,7 +832,7 @@ def verify_playback_osd(has_track_picker, late_subtitles=False, focus_active_sub
 
 
 
-def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loading_marker=None, provider_recovery=True, check_landscape_end=True, hero_progress=True, episode_status=False, recent_search=False, late_subtitles=False, refined_navigation=False, event_subtitle_refresh=False, faster_search_preview=False):
+def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loading_marker=None, provider_recovery=True, check_landscape_end=True, hero_progress=True, episode_status=False, recent_search=False, late_subtitles=False, refined_navigation=False, event_subtitle_refresh=False, faster_search_preview=False, settings_batch=False):
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     stage_profile(packages)
     trace_library = ARTIFACTS / "frame-swap-trace.so"
@@ -840,9 +846,9 @@ def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loa
                                 stdout=console, stderr=subprocess.STDOUT)
         try:
             verify_home(has_track_picker, redesigned, polished, loading_marker, check_landscape_end,
-                        hero_progress, episode_status, refined_navigation)
+                        hero_progress, episode_status, refined_navigation, settings_batch)
             verify_search_and_settings(redesigned, polished, provider_recovery, episode_status, recent_search,
-                                       refined_navigation, faster_search_preview)
+                                       refined_navigation, faster_search_preview, settings_batch)
             measure_addon_browser()
             verify_source_picker()
             verify_playback_osd(has_track_picker, late_subtitles, refined_navigation, event_subtitle_refresh)
@@ -872,7 +878,7 @@ def main():
     global ARTIFACTS
     run_gui(ROOT / "dist/frame", hero_progress=False, episode_status=True, recent_search=True,
             late_subtitles=True, refined_navigation=True, event_subtitle_refresh=True,
-            faster_search_preview=True)
+            faster_search_preview=True, settings_batch=True)
     # CI has a disposable Kodi profile. Recreate it so the older skin is
     # measured with the same fixtures and without the candidate's caches.
     if os.environ.get("GITHUB_ACTIONS") != "true":

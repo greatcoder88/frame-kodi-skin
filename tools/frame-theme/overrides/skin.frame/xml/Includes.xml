@@ -816,7 +816,7 @@
         <height>24</height>
         <texturefocus colordiffuse="$VAR[MenuSelectorColor]">overlays/arrowdown1.png</texturefocus>
         <texturenofocus colordiffuse="$VAR[MenuSelectorColor]">overlays/arrowdown1.png</texturenofocus>
-        <visible>Integer.IsGreater(Skin.Numeric(TotalWidgetCount),Container($PARAM[container_id]).Position) + Control.IsVisible($PARAM[container_id])</visible>
+        <visible>Container($PARAM[container_id]).HasNext + Control.IsVisible($PARAM[container_id])</visible>
         <visible>$PARAM[visible]</visible>
       </control>
       <control type="button" id="$PARAM[container_id]589">
@@ -827,29 +827,7 @@
         <height>24</height>
         <texturefocus colordiffuse="$VAR[MenuSelectorColor]" flipy="true">overlays/arrowdown1.png</texturefocus>
         <texturenofocus colordiffuse="$VAR[MenuSelectorColor]" flipy="true">overlays/arrowdown1.png</texturenofocus>
-        <visible>!String.IsEqual(Container($PARAM[container_id]).Position,1) + Control.IsVisible($PARAM[container_id])</visible>
-        <visible>$PARAM[visible]</visible>
-      </control>
-      <control type="button" id="$PARAM[container_id]590">
-        <include>WidgetNavigationAnimations</include>
-        <left>1854</left>
-        <top>70</top>
-        <width>24</width>
-        <height>24</height>
-        <texturefocus colordiffuse="$VAR[MenuSelectorColor]">overlays/arrowdown1.png</texturefocus>
-        <texturenofocus colordiffuse="$VAR[MenuSelectorColor]">overlays/arrowdown1.png</texturenofocus>
-        <visible>String.IsEqual(Container($PARAM[container_id]).Position,1) + Control.IsVisible($PARAM[container_id])</visible>
-        <visible>$PARAM[visible]</visible>
-      </control>
-      <control type="button" id="$PARAM[container_id]591">
-        <include>WidgetNavigationAnimations</include>
-        <left>1854</left>
-        <top>39</top>
-        <width>24</width>
-        <height>24</height>
-        <texturefocus colordiffuse="$VAR[MenuSelectorColor]" flipy="true">overlays/arrowdown1.png</texturefocus>
-        <texturenofocus colordiffuse="$VAR[MenuSelectorColor]" flipy="true">overlays/arrowdown1.png</texturenofocus>
-        <visible>Integer.IsEqual(Container($PARAM[container_id]).Position,Skin.Numeric(TotalWidgetCount)) + Control.IsVisible($PARAM[container_id])</visible>
+        <visible>Container($PARAM[container_id]).HasPrevious + Control.IsVisible($PARAM[container_id])</visible>
         <visible>$PARAM[visible]</visible>
       </control>
     </definition>

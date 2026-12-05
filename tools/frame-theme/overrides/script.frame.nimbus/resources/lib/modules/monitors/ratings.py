@@ -31,6 +31,8 @@ class RatingsMonitor:
         self._closed = False
         self._frame_display_lock = Lock()
         self._frame_displayed = None
+        self._cache_generation = database.cache_generation()
+        self._cache_signal = self.get_property("FrameRatingsCacheGeneration")
         self._frame_recent = OrderedDict()
         self._ratings_cache = OrderedDict()
         self._frame_selection = None
@@ -41,6 +43,17 @@ class RatingsMonitor:
 
     def process_current_item(self) -> None:
         """Process the current media item."""
+        signal = self.get_property("FrameRatingsCacheGeneration")
+        if signal != self._cache_signal:
+            generation = self.database.cache_generation()
+            with self._frame_display_lock:
+                self._cache_generation = generation
+                self._cache_signal = signal
+                self._ratings_cache.clear()
+                self._frame_recent.clear()
+                self._frame_displayed = None
+            self._frame_selection = None
+            self.last_set_id = None
         selection = self._selected_rating_item()
         if selection != self._frame_selection:
             self._frame_selection = selection
@@ -75,9 +88,13 @@ class RatingsMonitor:
         if monotonic() - self._frame_selected_at >= 0.35:
             self._start_new_ratings_thread(meta, selection)
 
-    def _get_cached_ratings(self, media_id, media_type):
+    def _get_cached_ratings(self, media_id, media_type, generation=None):
+        if generation is None:
+            generation = self._cache_generation
         key = (media_type, media_id)
         with self._frame_display_lock:
+            if not self._is_current_generation(generation):
+                return None
             if key in self._ratings_cache:
                 until, result = self._ratings_cache.pop(key)
                 if until > monotonic():
@@ -85,11 +102,13 @@ class RatingsMonitor:
                     return result
         result = self.database.get_cached_ratings(media_id, media_type)
         if result:
-            self._remember_ratings(media_type, (media_id,), result)
+            self._remember_ratings(media_type, (media_id,), result, generation)
         return result
 
-    def _remember_ratings(self, media_type, ids, result):
+    def _remember_ratings(self, media_type, ids, result, generation):
         with self._frame_display_lock:
+            if not self._is_current_generation(generation):
+                return
             until = monotonic() + 900
             for media_id in filter(None, ids):
                 key = (media_type, str(media_id))
@@ -136,7 +155,7 @@ class RatingsMonitor:
             request = self._request_seq
             self._set_pending_selection(selection, request)
         worker = Thread(target=self._fetch_ratings_thread,
-                        args=(meta, selection, request, key), daemon=True)
+                        args=(meta, selection, request, key, self._cache_generation), daemon=True)
         try:
             worker.start()
         except RuntimeError as error:
@@ -178,9 +197,9 @@ class RatingsMonitor:
             self._closed = True
             self._close_idle_mdblist_clients()
 
-    def _fetch_ratings_thread(self, meta, selection, request, key):
+    def _fetch_ratings_thread(self, meta, selection, request, key, generation):
         try:
-            if selection != self._selected_rating_item():
+            if not self._is_current_generation(generation) or selection != self._selected_rating_item():
                 return
             api_key = self.get_infolabel("Skin.String(mdblist_api_key)")
             media_id = meta.get("id")
@@ -191,7 +210,7 @@ class RatingsMonitor:
                     imdb_id, tmdb_id = self._lookup_imdb_id(meta)
                     media_id = imdb_id or tmdb_id
                     if media_id:
-                        result = self._get_cached_ratings(media_id, meta["media_type"])
+                        result = self._get_cached_ratings(media_id, meta["media_type"], generation)
                 if not result and media_id:
                     if selection != self._selected_rating_item():
                         return
@@ -201,21 +220,26 @@ class RatingsMonitor:
                             result["imdbid"] = imdb_id
                         if tmdb_id:
                             result["tmdbid"] = tmdb_id
-                        self._cache_ratings(media_id, meta["media_type"], result)
+                        if not self.database.update_ratings(media_id, meta["media_type"], result, generation):
+                            return
+                        self._remember_ratings(
+                            meta["media_type"], (media_id, result.get("imdbid"), result.get("tmdbid")),
+                            result, generation,
+                        )
             if request == self._request_seq and selection == self._selected_rating_item():
-                self._update_window_properties(result or {}, selection, media_id)
+                self._update_window_properties(result or {}, selection, media_id, generation)
                 if result:
                     self.last_set_id = result.get("imdbid") or media_id
         except Exception as error:
             if request == self._request_seq and selection == self._selected_rating_item():
-                self._update_window_properties({}, selection)
+                self._update_window_properties({}, selection, generation=generation)
             xbmc.log(f"Error fetching ratings: {error}", xbmc.LOGERROR)
         finally:
             self._finish_request(key, selection, request)
 
-    def _cache_ratings(self, primary_id, media_type, result):
-        self.database.update_ratings(primary_id, media_type, result)
-        self._remember_ratings(media_type, (primary_id, result.get("imdbid"), result.get("tmdbid")), result)
+    def _is_current_generation(self, generation):
+        return (generation == self._cache_generation
+                and self._cache_signal == self.get_property("FrameRatingsCacheGeneration"))
 
     def _selected_rating_item(self):
         return tuple(self.get_infolabel(label) for label in (
@@ -236,8 +260,10 @@ class RatingsMonitor:
             self._handle_trailer_update(media_id)
         return True
 
-    def _update_window_properties(self, result, selection, media_id=None):
+    def _update_window_properties(self, result, selection, media_id=None, generation=None):
         with self._frame_display_lock:
+            if not self._is_current_generation(self._cache_generation if generation is None else generation):
+                return
             if selection != self._selected_rating_item() or not selection[0]:
                 return
             if self._frame_displayed == (selection, result):
@@ -249,6 +275,7 @@ class RatingsMonitor:
             path, label, year = selection
             self.set_property("nimbus.frameRatingLabel", label)
             self.set_property("nimbus.frameRatingYear", year)
+            self.set_property("nimbus.frameRatingCacheGeneration", self._cache_signal)
             self.set_property("nimbus.frameRatingPath", path)
             self._frame_displayed = (selection, result)
             if result:

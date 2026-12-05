@@ -266,16 +266,17 @@
   </variable>	 -->
 
   <variable name="HomeEpisodeArtworkChoiceToggleVar">
-    <value condition="!Container.Content(episodes) + String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),0)">Skin.SetString(HomeEpisodeArtworkChoice,1)</value>
-    <value condition="!Container.Content(episodes) + String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),1) + !String.IsEqual(Skin.String(HomeArtworkChoice),0)">Skin.SetString(HomeEpisodeArtworkChoice,2)</value>
-    <value condition="!Container.Content(episodes) + String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),1) + String.IsEqual(Skin.String(HomeArtworkChoice),0)">Skin.SetString(HomeEpisodeArtworkChoice,0)</value>
-    <value condition="!Container.Content(episodes) + String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),2)">Skin.SetString(HomeEpisodeArtworkChoice,0)</value>
+    <value condition="String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),0)">Skin.SetString(HomeEpisodeArtworkChoice,1)</value>
+    <value condition="String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),1)">Skin.SetString(HomeEpisodeArtworkChoice,2)</value>
+    <value condition="String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),2)">Skin.SetString(HomeEpisodeArtworkChoice,3)</value>
+    <value>Skin.SetString(HomeEpisodeArtworkChoice,0)</value>
   </variable>
-
   <variable name="HomeEpisodeArtworkChoiceSettingVar">
-    <value condition="!Container.Content(episodes) + String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),0)">Default</value>
-    <value condition="!Container.Content(episodes) + String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),1)">Fanart</value>
-    <value condition="!Container.Content(episodes) + String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),2) + !String.IsEqual(Skin.String(HomeArtworkChoice),0)">Landscape</value>
+    <value condition="String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),0)">Episode thumbnail</value>
+    <value condition="String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),1)">Episode fanart</value>
+    <value condition="String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),2)">Landscape</value>
+    <value condition="String.IsEqual(Skin.String(HomeEpisodeArtworkChoice),3)">Show fanart</value>
+    <value>Episode thumbnail</value>
   </variable>
 
   <variable name="HomeItemArtworkChoiceToggleVar">
@@ -332,5 +333,17 @@
   <variable name="BlurStateVar">
     <value condition="!Skin.HasSetting(Enable.BackgroundBlur)">Disabled</value>
     <value condition="Skin.HasSetting(Enable.BackgroundBlur)">Enabled</value>
+  </variable>
+  <variable name="FrameEpisodeCardArtworkLabel">
+    <value condition="String.IsEqual(Skin.String(Frame.EpisodeCardArtwork),1)">Episode thumbnail</value>
+    <value condition="String.IsEqual(Skin.String(Frame.EpisodeCardArtwork),2)">Episode fanart</value>
+    <value condition="String.IsEqual(Skin.String(Frame.EpisodeCardArtwork),3)">Show fanart</value>
+    <value>Landscape</value>
+  </variable>
+  <variable name="FrameEpisodeCardArtworkToggle">
+    <value condition="String.IsEqual(Skin.String(Frame.EpisodeCardArtwork),1)">Skin.SetString(Frame.EpisodeCardArtwork,2)</value>
+    <value condition="String.IsEqual(Skin.String(Frame.EpisodeCardArtwork),2)">Skin.SetString(Frame.EpisodeCardArtwork,3)</value>
+    <value condition="String.IsEqual(Skin.String(Frame.EpisodeCardArtwork),3)">Skin.Reset(Frame.EpisodeCardArtwork)</value>
+    <value>Skin.SetString(Frame.EpisodeCardArtwork,1)</value>
   </variable>
 </includes>

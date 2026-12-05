@@ -13,61 +13,61 @@
       <param name="widget_target" value="videos" />
       <param name="list_id" value="19012" />
     </include>
-    <include content="WidgetListPoster" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideAnimeResults) + String.IsEqual(Skin.String(current_search_provider),1)">
+    <include content="WidgetListPoster" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideAnimeResults) + $EXP[FrameSearchProvider1]">
       <param name="content_path" value="$VAR[SearchProviderAnimeVar]" />
       <param name="widget_header" value="Anime" />
       <param name="widget_target" value="videos" />
       <param name="list_id" value="19013" />
     </include>
-    <include content="WidgetListPoster" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideCollectionsResults) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),3)]">
+    <include content="WidgetListPoster" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideCollectionsResults) + [$EXP[FrameSearchProvider0] | $EXP[FrameSearchProvider3]]">
       <param name="content_path" value="$VAR[SearchProviderCollectionsVar]" />
       <param name="widget_header" value="Collections" />
       <param name="widget_target" value="videos" />
       <param name="list_id" value="19014" />
     </include>
-    <include content="WidgetListPoster" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HidePeopleResults) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]">
+    <include content="WidgetListPoster" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HidePeopleResults) + [$EXP[FrameSearchProvider0] | $EXP[FrameSearchProvider1] | $EXP[FrameSearchProvider3]]">
       <param name="content_path" value="$VAR[SearchProviderPeopleVar]" />
       <param name="widget_header" value="Actors/Actresses" />
       <param name="widget_target" value="videos" />
       <param name="list_id" value="19015" />
     </include>
-    <include content="WidgetListPoster" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideUmbrellaPeopleMovieResults) + String.IsEqual(Skin.String(current_search_provider),2)">
+    <include content="WidgetListPoster" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideUmbrellaPeopleMovieResults) + $EXP[FrameSearchProvider2]">
       <param name="content_path" value="$VAR[SearchProviderActors/ActressesMoviesVar]" />
       <param name="widget_header" value="Actors/Actresses (Movies)" />
       <param name="widget_target" value="videos" />
       <param name="list_id" value="19016" />
     </include>
-    <include content="WidgetListPoster" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideUmbrellaPeopleTVResults) + String.IsEqual(Skin.String(current_search_provider),2)">
+    <include content="WidgetListPoster" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideUmbrellaPeopleTVResults) + $EXP[FrameSearchProvider2]">
       <param name="content_path" value="$VAR[SearchProviderActors/ActressesTVShowsVar]" />
       <param name="widget_header" value="Actors/Actresses (TV Shows)" />
       <param name="widget_target" value="videos" />
       <param name="list_id" value="19017" />
     </include>
-    <include content="WidgetListPoster" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideMovieKeywordResults) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]">
+    <include content="WidgetListPoster" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideMovieKeywordResults) + [$EXP[FrameSearchProvider0] | $EXP[FrameSearchProvider1] | $EXP[FrameSearchProvider3]]">
       <param name="content_path" value="$VAR[SearchProviderKeywordMoviesVar]" />
       <param name="widget_header" value="$VAR[KeywordMoviesLabelVar]" />
       <param name="widget_target" value="videos" />
       <param name="list_id" value="19018" />
     </include>
-    <include content="WidgetListPoster" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideTVShowKeywordResults) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]">
+    <include content="WidgetListPoster" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideTVShowKeywordResults) + [$EXP[FrameSearchProvider0] | $EXP[FrameSearchProvider1] | $EXP[FrameSearchProvider3]]">
       <param name="content_path" value="$VAR[SearchProviderKeywordTVShowsVar]" />
       <param name="widget_header" value="$VAR[KeywordTVShowsLabelVar]" />
       <param name="widget_target" value="videos" />
       <param name="list_id" value="19019" />
     </include>
-    <include content="WidgetListSquare" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideTraktResults) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]">
+    <include content="WidgetListSquare" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideTraktResults) + [$EXP[FrameSearchProvider0] | $EXP[FrameSearchProvider1] | $EXP[FrameSearchProvider3]]">
       <param name="content_path" value="$VAR[SearchProviderTRAKTListsVar]" />
       <param name="widget_header" value="TRAKT Lists" />
       <param name="widget_target" value="videos" />
       <param name="list_id" value="19020" />
     </include>
-    <include content="WidgetListSquare" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideUmbrellaTraktMovieResults) + String.IsEqual(Skin.String(current_search_provider),2)">
+    <include content="WidgetListSquare" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideUmbrellaTraktMovieResults) + $EXP[FrameSearchProvider2]">
       <param name="content_path" value="$VAR[SearchProviderTRAKTListsMoviesVar]" />
       <param name="widget_header" value="TRAKT Lists (Movies)" />
       <param name="widget_target" value="videos" />
       <param name="list_id" value="19021" />
     </include>
-    <include content="WidgetListSquare" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideUmbrellaTraktTVResults) + String.IsEqual(Skin.String(current_search_provider),2)">
+    <include content="WidgetListSquare" condition="Skin.HasSetting(Frame.ExtendedSearch) + !Skin.HasSetting(HideUmbrellaTraktTVResults) + $EXP[FrameSearchProvider2]">
       <param name="content_path" value="$VAR[SearchProviderTRAKTListsTVShowsVar]" />
       <param name="widget_header" value="TRAKT Lists (TV Shows)" />
       <param name="widget_target" value="videos" />

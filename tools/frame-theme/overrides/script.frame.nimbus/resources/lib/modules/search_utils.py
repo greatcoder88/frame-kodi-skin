@@ -147,8 +147,7 @@ class SPaths:
                 self.home_window.setProperty("nimbus.search.history.count", str(count + 1))
 
     def open_search_window(self):
-        """Open search and select an installed provider when needed."""
-        self.select_available_provider()
+        """Open Search and focus its input."""
         if xbmcgui.getCurrentWindowId() == 10000:
             xbmc.executebuiltin("ActivateWindow(11121)")
         self.home_window.clearProperty("nimbus.search.input")
@@ -176,7 +175,6 @@ class SPaths:
                     return
             else:
                 return
-        self.select_available_provider()
         search_term = search_term.strip()
         encoded_search_term = quote(search_term, safe="")
         # Kodi only starts a hidden result container's first provider call
@@ -247,23 +245,15 @@ class SPaths:
         return [key for key, addon in ids
                 if xbmc.getCondVisibility(f"System.AddonIsEnabled(plugin.video.{addon})")]
 
-    def select_available_provider(self, advance=False):
-        available = self.available_providers()
-        if not available:
-            return
-        current = xbmc.getInfoLabel("Skin.String(current_search_provider)")
-        if current not in available:
-            next_provider = available[0]
-        elif advance:
-            next_provider = available[(available.index(current) + 1) % len(available)]
-        else:
-            return
-        xbmc.executebuiltin(f"Skin.SetString(current_search_provider,{next_provider})")
 
     def toggle_search_provider(self):
         for key in ("input", "input.encoded", "input.trakt.encoded"):
             self.home_window.clearProperty(f"nimbus.search.{key}")
-        self.select_available_provider(advance=True)
+        available = self.available_providers()
+        if available:
+            current = xbmc.getInfoLabel("Skin.String(current_search_provider)")
+            index = available.index(current) + 1 if current in available else 0
+            xbmc.executebuiltin(f"Skin.SetString(current_search_provider,{available[index % len(available)]})")
 
 
 

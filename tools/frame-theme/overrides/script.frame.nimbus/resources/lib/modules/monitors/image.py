@@ -50,16 +50,19 @@ class ImageMonitor(threading.Thread):
         home = xbmcgui.Window(10000)
         previous_image = ""
         previous_hero = None
+        analyzed = None
         while not self._stop_event.is_set() and not monitor.abortRequested():
             try:
                 if self._is_paused():
                     previous_image = ""
+                    analyzed = None
                     previous_hero = None
                     monitor.waitForAbort(2)
                     continue
 
                 if self._not_nimbus():
                     previous_image = ""
+                    analyzed = None
                     previous_hero = None
                     monitor.waitForAbort(15)
                     continue
@@ -69,10 +72,15 @@ class ImageMonitor(threading.Thread):
                 if artwork:
                     label, prop = artwork
                     image = xbmc.getInfoLabel(label)
-                    candidate = (prop, image)
-                    if candidate == previous_hero and image != home.getProperty(prop):
-                        home.setProperty(prop, image)
-                    previous_hero = candidate
+                    section = xbmc.getInfoLabel("Container(9000).ListItem.Property(id)") if window == 10000 else ""
+                    candidate = (prop, image, section)
+                    if candidate != previous_hero:
+                        previous_hero = candidate
+                    else:
+                        if image != home.getProperty(prop):
+                            home.setProperty(prop, image)
+                        if window == 10000 and section != home.getProperty("FrameHeroSection"):
+                            home.setProperty("FrameHeroSection", section)
                 else:
                     previous_hero = None
 
@@ -80,16 +88,19 @@ class ImageMonitor(threading.Thread):
 
                 if current_config.enabled:
                     image = xbmc.getInfoLabel(f"Control.GetLabel({BLUR_CONTAINER})")
-                    if image and image == previous_image:
+                    target = (image, current_config)
+                    if image and image == previous_image and target != analyzed:
                         self.analyzer_class(
                             file=image,
                             radius=current_config.radius,
                             saturation=current_config.saturation,
                         )
+                        analyzed = target
                     previous_image = image
                     monitor.waitForAbort(0.2)
                 else:
                     previous_image = ""
+                    analyzed = None
                     monitor.waitForAbort(0.2 if artwork else 0.5)
 
             except Exception as e:

@@ -65,6 +65,17 @@
           <visible>Control.HasFocus(8090)</visible>
         </control>
       </control>
+      <control type="label" id="8893">
+        <left>1290</left>
+        <top>53</top>
+        <width>560</width>
+        <height>30</height>
+        <align>right</align>
+        <font>FrameProgress</font>
+        <textcolor>CCFFFFFF</textcolor>
+        <label>$VAR[FrameSearchFallbackLabel]</label>
+        <visible>$EXP[FrameSearchUsingFallback]</visible>
+      </control>
       <!-- RECENT SEARCHES HORIZONTAL PILL STRIP -->
       <control type="group">
         <left>72</left>

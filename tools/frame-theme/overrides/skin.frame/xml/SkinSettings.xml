@@ -254,7 +254,7 @@
         </control>
         <!-- CLOCK -->
         <control type="radiobutton" id="63706">
-          <label>Enable current time in InfoLine</label>
+          <label>Show Home clock</label>
           <include>DefaultSettingButton</include>
           <selected>Skin.HasSetting(Enable.ClockCrumbs)</selected>
           <onclick>Skin.ToggleSetting(Enable.ClockCrumbs)</onclick>
@@ -319,9 +319,9 @@
         <!-- SEARCH OPTIONS -->
         <control type="button" id="64700">
           <label>Set Search Provider</label>
-          <label2>$VAR[CurrentSearchProviderVar]</label2>
+          <label2>$VAR[FrameSavedSearchProviderLabel]</label2>
           <include>DefaultSettingButton</include>
-          <onclick>$VAR[CurrentSearchProviderToggleVar]</onclick>
+          <onclick>RunScript(script.frame.nimbus,mode=toggle_search_provider)</onclick>
         </control>
         <control type="button" id="64701">
           <label>Home screen search icon opens...</label>
@@ -357,70 +357,70 @@
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideAnimeResults)</onclick>
           <selected>!Skin.HasSetting(HideAnimeResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + String.IsEqual(Skin.String(current_search_provider),1)</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + $EXP[FrameSearchProvider1]</visible>
         </control>
         <control type="radiobutton" id="64705">
           <label>   - Collections</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideCollectionsResults)</onclick>
           <selected>!Skin.HasSetting(HideCollectionsResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),3)]</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + [$EXP[FrameSearchProvider0] | $EXP[FrameSearchProvider3]]</visible>
         </control>
         <control type="radiobutton" id="64706">
           <label>   - Actors/Actresses</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HidePeopleResults)</onclick>
           <selected>!Skin.HasSetting(HidePeopleResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + [$EXP[FrameSearchProvider0] | $EXP[FrameSearchProvider1] | $EXP[FrameSearchProvider3]]</visible>
         </control>
         <control type="radiobutton" id="64707">
           <label>   - Actors/Actresses (Movies)</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideUmbrellaPeopleMovieResults)</onclick>
           <selected>!Skin.HasSetting(HideUmbrellaPeopleMovieResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + String.IsEqual(Skin.String(current_search_provider),2)</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + $EXP[FrameSearchProvider2]</visible>
         </control>
         <control type="radiobutton" id="64708">
           <label>   - Actors/Actresses (TV Shows)</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideUmbrellaPeopleTVResults)</onclick>
           <selected>!Skin.HasSetting(HideUmbrellaPeopleTVResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + String.IsEqual(Skin.String(current_search_provider),2)</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + $EXP[FrameSearchProvider2]</visible>
         </control>
         <control type="radiobutton" id="64709">
           <label>   - $VAR[KeywordMoviesLabelVar]</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideMovieKeywordResults)</onclick>
           <selected>!Skin.HasSetting(HideMovieKeywordResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + [$EXP[FrameSearchProvider0] | $EXP[FrameSearchProvider1] | $EXP[FrameSearchProvider3]]</visible>
         </control>
         <control type="radiobutton" id="64710">
           <label>   - $VAR[KeywordTVShowsLabelVar]</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideTVShowKeywordResults)</onclick>
           <selected>!Skin.HasSetting(HideTVShowKeywordResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + [$EXP[FrameSearchProvider0] | $EXP[FrameSearchProvider1] | $EXP[FrameSearchProvider3]]</visible>
         </control>
         <control type="radiobutton" id="64711">
           <label>   - TRAKT Lists</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideTraktResults)</onclick>
           <selected>!Skin.HasSetting(HideTraktResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + [String.IsEqual(Skin.String(current_search_provider),0) | String.IsEqual(Skin.String(current_search_provider),1) | String.IsEqual(Skin.String(current_search_provider),3)]</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + [$EXP[FrameSearchProvider0] | $EXP[FrameSearchProvider1] | $EXP[FrameSearchProvider3]]</visible>
         </control>
         <control type="radiobutton" id="64712">
           <label>   - TRAKT Lists (Movies)</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideUmbrellaTraktMovieResults)</onclick>
           <selected>!Skin.HasSetting(HideUmbrellaTraktMovieResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + String.IsEqual(Skin.String(current_search_provider),2)</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + $EXP[FrameSearchProvider2]</visible>
         </control>
         <control type="radiobutton" id="64713">
           <label>   - TRAKT Lists (TV Shows)</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.ToggleSetting(HideUmbrellaTraktTVResults)</onclick>
           <selected>!Skin.HasSetting(HideUmbrellaTraktTVResults)</selected>
-          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + String.IsEqual(Skin.String(current_search_provider),2)</visible>
+          <visible>String.IsEqual(Skin.String(SearchSetting),0) + Skin.HasSetting(Frame.ExtendedSearch) + $EXP[FrameSearchProvider2]</visible>
         </control>
       </control>
       <control type="grouplist" id="648">
@@ -441,16 +441,11 @@
           <include>DefaultSettingButton</include>
           <onclick>RunScript(script.frame.nimbus, mode=set_api_key)</onclick>
         </control>
-        <control type="button" id="6481">
-          <label>Reset all ratings</label>
+        <control type="radiobutton" id="6481">
+          <label>Hide all rating badges</label>
           <include>DefaultSettingButton</include>
-          <onclick>Skin.SetString(RatingSlot1,none)</onclick>
-          <onclick>Skin.SetString(RatingSlot2,none)</onclick>
-          <onclick>Skin.SetString(RatingSlot3,none)</onclick>
-          <onclick>Skin.SetString(RatingSlot4,none)</onclick>
-          <onclick>Skin.SetString(RatingSlot5,none)</onclick>
-          <onclick>Skin.SetString(RatingSlot6,none)</onclick>
-          <visible>!String.IsEmpty(Skin.String(valid_api_key))</visible>
+          <selected>Skin.HasSetting(Frame.DisableRatingBadges)</selected>
+          <onclick>Skin.ToggleSetting(Frame.DisableRatingBadges)</onclick>
         </control>
         <control type="button" id="6482">
           <label>    - Rating 1</label>
@@ -611,7 +606,7 @@
         </control>
         <!-- HOME SCREEN ARTWORK STYLE -->
         <control type="button" id="6009">
-          <label>Home screen artwork style</label>
+          <label>Home hero artwork</label>
           <label2>$VAR[HomeFanartSettingVar]</label2>
           <include>DefaultSettingButton</include>
           <onclick>$VAR[HomeFanartToggleVar]</onclick>
@@ -624,11 +619,10 @@
           <visible>String.IsEqual(Skin.String(HomeArtworkChoice),1)</visible>
         </control>
         <control type="button" id="6011">
-          <label>    - Artwork type for episodes (Landscape)</label>
+          <label>    - Episode hero artwork</label>
           <label2>$VAR[HomeEpisodeArtworkChoiceSettingVar]</label2>
           <include>DefaultSettingButton</include>
           <onclick>$VAR[HomeEpisodeArtworkChoiceToggleVar]</onclick>
-          <visible>String.IsEqual(Skin.String(HomeArtworkChoice),1)</visible>
         </control>
         <!-- HOME SCREEN ITEM ARTWORK STYLE -->
         <control type="button" id="6012">
@@ -636,6 +630,12 @@
           <label2>$VAR[HomeItemArtworkChoiceSettingVar]</label2>
           <include>DefaultSettingButton</include>
           <onclick>$VAR[HomeItemArtworkChoiceToggleVar]</onclick>
+        </control>
+        <control type="button" id="6022">
+          <label>Episode landscape card artwork</label>
+          <label2>$VAR[FrameEpisodeCardArtworkLabel]</label2>
+          <include>DefaultSettingButton</include>
+          <onclick>$VAR[FrameEpisodeCardArtworkToggle]</onclick>
         </control>
         <control type="radiobutton" id="6013">
           <label>Enable persistent home screen artwork</label>
@@ -727,24 +727,24 @@
           <include>DefaultSettingButton</include>
           <selected>!Skin.HasSetting(Disable.OSDDynamicLabelContent)</selected>
           <onclick>Skin.ToggleSetting(Disable.OSDDynamicLabelContent)</onclick>
-          <visible>String.IsEqual(Skin.String(OSDStyleSetting),0)</visible>
+
         </control>
         <control type="radiobutton" id="62207">
           <label>    - Enable dynamic title label (live tv)</label>
           <include>DefaultSettingButton</include>
           <selected>!Skin.HasSetting(Disable.OSDDynamicLabelPVR)</selected>
           <onclick>Skin.ToggleSetting(Disable.OSDDynamicLabelPVR)</onclick>
-          <visible>String.IsEqual(Skin.String(OSDStyleSetting),0)</visible>
+
         </control>
         <control type="radiobutton" id="62208">
-          <label>    - Show full filename</label>
+          <label>    - Show filename</label>
           <include>DefaultSettingButton</include>
           <selected>Skin.HasSetting(Enable.OSDFileNameLabel)</selected>
           <onclick>Skin.ToggleSetting(Enable.OSDFileNameLabel)</onclick>
-          <visible>String.IsEqual(Skin.String(OSDStyleSetting),0)</visible>
+
         </control>
         <control type="button" id="62209">
-          <label>Show all OSD elements</label>
+          <label>Show standard OSD details</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.Reset(Disable.OSDClearlogo)</onclick>
           <onclick>Skin.Reset(Disable.OSDTitle)</onclick>
@@ -757,13 +757,14 @@
           <onclick>Skin.Reset(Disable.OSDVideoCodec)</onclick>
           <onclick>Skin.Reset(Disable.OSDAudioCodec)</onclick>
           <onclick>Skin.Reset(Disable.OSDAudioChannels)</onclick>
-          <visible>String.IsEqual(Skin.String(OSDStyleSetting),1)</visible>
+
         </control>
         <control type="button" id="62210">
-          <label>Hide all OSD elements</label>
+          <label>Hide all optional OSD details</label>
           <include>DefaultSettingButton</include>
           <onclick>Skin.SetBool(Disable.OSDClearlogo)</onclick>
           <onclick>Skin.SetBool(Disable.OSDTitle)</onclick>
+          <onclick>Skin.Reset(Enable.OSDFileNameLabel)</onclick>
           <onclick>Skin.SetBool(Disable.OSDStudiologo)</onclick>
           <onclick>Skin.SetBool(Disable.OSDEpisodeInfo)</onclick>
           <onclick>Skin.SetBool(Disable.OSDEpisodePlot)</onclick>
@@ -773,21 +774,21 @@
           <onclick>Skin.SetBool(Disable.OSDVideoCodec)</onclick>
           <onclick>Skin.SetBool(Disable.OSDAudioCodec)</onclick>
           <onclick>Skin.SetBool(Disable.OSDAudioChannels)</onclick>
-          <visible>String.IsEqual(Skin.String(OSDStyleSetting),1)</visible>
+
         </control>
         <control type="radiobutton" id="62211">
           <label>    - Clearlogo</label>
           <include>DefaultSettingButton</include>
           <selected>!Skin.HasSetting(Disable.OSDClearlogo)</selected>
           <onclick>Skin.ToggleSetting(Disable.OSDClearlogo)</onclick>
-          <visible>String.IsEqual(Skin.String(OSDStyleSetting),1)</visible>
+
         </control>
         <control type="radiobutton" id="62212">
           <label>        - Title label</label>
           <include>DefaultSettingButton</include>
           <selected>!Skin.HasSetting(Disable.OSDTitle)</selected>
           <onclick>Skin.ToggleSetting(Disable.OSDTitle)</onclick>
-          <visible>String.IsEqual(Skin.String(OSDStyleSetting),1) + Skin.HasSetting(Disable.OSDClearlogo)</visible>
+          <visible>true</visible>
         </control>
         <control type="radiobutton" id="62213">
           <label>    - Studio logo</label>
@@ -801,7 +802,7 @@
           <include>DefaultSettingButton</include>
           <selected>!Skin.HasSetting(Disable.OSDEpisodeInfo)</selected>
           <onclick>Skin.ToggleSetting(Disable.OSDEpisodeInfo)</onclick>
-          <visible>String.IsEqual(Skin.String(OSDStyleSetting),1)</visible>
+
         </control>
         <control type="radiobutton" id="62215">
           <label>    - Episode plot</label>
@@ -822,7 +823,7 @@
           <include>DefaultSettingButton</include>
           <selected>!Skin.HasSetting(Disable.OSDEndTime)</selected>
           <onclick>Skin.ToggleSetting(Disable.OSDEndTime)</onclick>
-          <visible>String.IsEqual(Skin.String(OSDStyleSetting),1)</visible>
+
         </control>
         <control type="radiobutton" id="62218">
           <label>    - Ratings</label>
@@ -832,25 +833,24 @@
           <visible>String.IsEqual(Skin.String(OSDStyleSetting),1)</visible>
         </control>
         <control type="radiobutton" id="62219">
-          <label>    - Video codec</label>
+          <label>    - Resolution and HDR badges</label>
           <include>DefaultSettingButton</include>
           <selected>!Skin.HasSetting(Disable.OSDVideoCodec)</selected>
           <onclick>Skin.ToggleSetting(Disable.OSDVideoCodec)</onclick>
-          <visible>String.IsEqual(Skin.String(OSDStyleSetting),1)</visible>
+
         </control>
         <control type="radiobutton" id="62220">
           <label>    - Audio codec</label>
           <include>DefaultSettingButton</include>
           <selected>!Skin.HasSetting(Disable.OSDAudioCodec)</selected>
           <onclick>Skin.ToggleSetting(Disable.OSDAudioCodec)</onclick>
-          <visible>String.IsEqual(Skin.String(OSDStyleSetting),1)</visible>
+
         </control>
         <control type="radiobutton" id="62221">
           <label>    - Audio channels</label>
           <include>DefaultSettingButton</include>
           <selected>!Skin.HasSetting(Disable.OSDAudioChannels)</selected>
           <onclick>Skin.ToggleSetting(Disable.OSDAudioChannels)</onclick>
-          <visible>String.IsEqual(Skin.String(OSDStyleSetting),1)</visible>
         </control>
       </control>
       <control type="grouplist" id="630">
@@ -934,7 +934,7 @@
         </control>
         <!-- ITEM TITLE -->
         <control type="radiobutton" id="64004">
-          <label>Show item title in InfoLine</label>
+          <label>Show Home hero title</label>
           <include>DefaultSettingButton</include>
           <selected>!Skin.HasSetting(Disable.WidgetInfoLineTitle)</selected>
           <onclick>Skin.ToggleSetting(Disable.WidgetInfoLineTitle)</onclick>

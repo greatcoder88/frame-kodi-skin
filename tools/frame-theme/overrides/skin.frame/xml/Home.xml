@@ -144,7 +144,7 @@
         <textcolor>88FFFFFF</textcolor>
         <shadowcolor>C8000000</shadowcolor>
         <label>$INFO[System.Time]</label>
-        <visible>!Player.HasMedia + ![Control.HasFocus(9000) | ControlGroup(700).HasFocus]</visible>
+        <visible>Skin.HasSetting(Enable.ClockCrumbs) + !Player.HasMedia + ![Control.HasFocus(9000) | ControlGroup(700).HasFocus]</visible>
       </control>
       <!-- WIDGETS GROUP -->
       <include>FrameHomeFeature</include>
@@ -161,7 +161,7 @@
           <effect type="slide" end="0,-20" time="60" tween="sine" />
           <effect type="slide" end="0,20" time="180" tween="sine" delay="80" />
         </animation>
-        <top>460</top>
+        <top>496</top>
         <include>OpenClose_Right</include>
         <control type="group" id="27000">
           <visible>false</visible>

@@ -13,14 +13,16 @@
     <param name="visible">true</param>
     <param name="item_treshold">0</param>
     <param name="label_focus">$VAR[FlixCrumbsVar]</param>
+    <param name="label_top">37</param>
+    <param name="label_height">56</param>
     <definition>
       <control type="group" id="$PARAM[list_id]665">
         <include content="WidgetVisibilityAnimations">
           <param name="list_id" value="$PARAM[list_id]" />
         </include>
         <left>72</left>
-        <top>37</top>
-        <height>56</height>
+        <top>$PARAM[label_top]</top>
+        <height>$PARAM[label_height]</height>
         <width>1815</width>
         <visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,$PARAM[item_treshold]) | [Container($PARAM[list_id]).IsUpdating + Integer.IsEqual(Container($PARAM[list_id]).NumItems,0)]</visible>
         <visible>$PARAM[visible]</visible>
@@ -64,6 +66,22 @@
           <height>56</height>
           <aligny>center</aligny>
         </control>
+        <!-- Subtle active-row item counter on Home -->
+        <control type="label">
+          <right>54</right>
+          <top>0</top>
+          <width>180</width>
+          <height>56</height>
+          <align>right</align>
+          <aligny>center</aligny>
+          <font>FrameHeroPill</font>
+          <textcolor>B8FFFFFF</textcolor>
+          <shadowcolor>C8000000</shadowcolor>
+          <label>$INFO[Container($PARAM[list_id]).CurrentItem] / $INFO[Container($PARAM[list_id]).NumItems]</label>
+          <visible>Window.IsVisible(Home) + Control.HasFocus($PARAM[list_id]) + Integer.IsGreater(Container($PARAM[list_id]).NumItems,1) + !Container($PARAM[list_id]).IsUpdating</visible>
+          <animation effect="fade" start="0" end="100" time="160" tween="sine" easing="out">Visible</animation>
+          <animation effect="fade" start="100" end="0" time="120" tween="sine" easing="in">Hidden</animation>
+        </control>
         <control type="image">
           <left>-36</left>
           <top>15</top>
@@ -85,13 +103,15 @@
       <include content="CategoryLabel">
         <param name="label">$PARAM[widget_header]</param>
         <param name="list_id" value="$PARAM[list_id]" />
+        <param name="label_top" value="0" />
+        <param name="label_height" value="1" />
       </include>
       <include content="FramePosterLoading">
         <param name="list_id" value="$PARAM[list_id]" />
         <param name="posy" value="240" />
       </include>
       <control type="fixedlist" id="$PARAM[list_id]">
-        <top>18</top>
+        <top>-1</top>
         <onright>$PARAM[list_id]</onright>
         <orientation>horizontal</orientation>
         <movement>5</movement>
@@ -101,7 +121,7 @@
         </animation>
         <visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating | String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true)</visible>
         <right>0</right>
-        <height>436</height>
+        <height>547</height>
         <include content="WidgetVisibilityAnimations">
           <param name="list_id" value="$PARAM[list_id]" />
         </include>
@@ -109,20 +129,20 @@
         <include content="WidgetListCommon">
           <param name="list_id" value="$PARAM[list_id]" />
         </include>
-        <itemlayout width="298" height="436">
+        <itemlayout width="298" height="547">
           <control type="group">
             <left>72</left>
-            <top>12</top>
+            <top>86</top>
             <include content="FramePosterCard">
               <param name="list_id" value="$PARAM[list_id]" />
             </include>
           </control>
         </itemlayout>
-        <focusedlayout width="298" height="436" infoupdate="30">
+        <focusedlayout width="298" height="547" infoupdate="30">
           <control type="group">
             <depth>DepthContentPopout</depth>
             <left>72</left>
-            <top>12</top>
+            <top>86</top>
             <include content="FramePosterCard">
               <param name="focused" value="true" />
               <param name="list_id" value="$PARAM[list_id]" />
@@ -193,19 +213,21 @@
       <include content="CategoryLabel">
         <param name="label">$PARAM[widget_header]</param>
         <param name="list_id" value="$PARAM[list_id]" />
+        <param name="label_top" value="0" />
+        <param name="label_height" value="1" />
       </include>
       <include content="FrameLandscapeLoading">
         <param name="list_id" value="$PARAM[list_id]" />
         <param name="posy" value="240" />
       </include>
       <control type="fixedlist" id="$PARAM[list_id]">
-        <top>18</top>
+        <top>-1</top>
         <onright>$PARAM[list_id]</onright>
         <orientation>horizontal</orientation>
         <movement>3</movement>
         <visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating | [Window.IsVisible(11121) + String.IsEqual(Window(Home).Property(nimbus.search.refreshing),true)]</visible>
         <right>0</right>
-        <height>306</height>
+        <height>417</height>
         <include content="WidgetVisibilityAnimations">
           <param name="list_id" value="$PARAM[list_id]" />
         </include>
@@ -214,20 +236,20 @@
         <include content="WidgetListCommon">
           <param name="list_id" value="$PARAM[list_id]" />
         </include>
-        <itemlayout width="442" height="306">
+        <itemlayout width="442" height="417">
           <control type="group">
             <left>72</left>
-            <top>12</top>
+            <top>86</top>
             <include content="FrameLandscapeCard">
               <param name="list_id" value="$PARAM[list_id]" />
             </include>
           </control>
         </itemlayout>
-        <focusedlayout width="442" height="306" infoupdate="30">
+        <focusedlayout width="442" height="417" infoupdate="30">
           <control type="group">
             <depth>DepthContentPopout</depth>
             <left>72</left>
-            <top>12</top>
+            <top>86</top>
             <include content="FrameLandscapeCard">
               <param name="focused" value="true" />
               <param name="list_id" value="$PARAM[list_id]" />
@@ -1061,6 +1083,7 @@
     <param name="visible">true</param>
     <definition>
       <control type="group" id="$PARAM[list_id]599">
+        <top>55</top>
         <height>1</height>
         <left>0</left>
         <visible>Container($PARAM[list_id]).IsUpdating + !Integer.IsGreater(Container($PARAM[list_id]).NumItems,0)</visible>
@@ -1160,6 +1183,7 @@
     <param name="visible">true</param>
     <definition>
       <control type="group" id="$PARAM[list_id]599">
+        <top>55</top>
         <height>1</height>
         <left>0</left>
         <visible>Container($PARAM[list_id]).IsUpdating + !Integer.IsGreater(Container($PARAM[list_id]).NumItems,0)</visible>

@@ -443,24 +443,28 @@
 	</variable>
 
 	<variable name="OSDAudioButtonSettingVar">
-    <value condition="String.IsEqual(Skin.String(OSDAudioButtonSetting),0)">Next audio track</value>
     <value condition="String.IsEqual(Skin.String(OSDAudioButtonSetting),1)">Open audio settings</value>
-	</variable>
+    <value condition="String.IsEqual(Skin.String(OSDAudioButtonSetting),2)">Next audio track</value>
+    <value>Open track picker</value>
+  </variable>
 
 	<variable name="OSDAudioButtonSettingToggleVar">
-    <value condition="String.IsEqual(Skin.String(OSDAudioButtonSetting),0)">Skin.SetString(OSDAudioButtonSetting,1)</value>
-    <value condition="String.IsEqual(Skin.String(OSDAudioButtonSetting),1)">Skin.SetString(OSDAudioButtonSetting,0)</value>
-	</variable>
+    <value condition="String.IsEqual(Skin.String(OSDAudioButtonSetting),1)">Skin.SetString(OSDAudioButtonSetting,2)</value>
+    <value condition="String.IsEqual(Skin.String(OSDAudioButtonSetting),2)">Skin.SetString(OSDAudioButtonSetting,0)</value>
+    <value>Skin.SetString(OSDAudioButtonSetting,1)</value>
+  </variable>
 
 	<variable name="OSDSubtitleButtonSettingVar">
-    <value condition="String.IsEqual(Skin.String(OSDSubtitleButtonSetting),0)">Next subtitle</value>
     <value condition="String.IsEqual(Skin.String(OSDSubtitleButtonSetting),1)">Open subtitle settings</value>
-	</variable>
+    <value condition="String.IsEqual(Skin.String(OSDSubtitleButtonSetting),2)">Next subtitle</value>
+    <value>Open track picker</value>
+  </variable>
 
 	<variable name="OSDSubtitleButtonSettingToggleVar">
-    <value condition="String.IsEqual(Skin.String(OSDSubtitleButtonSetting),0)">Skin.SetString(OSDSubtitleButtonSetting,1)</value>
-    <value condition="String.IsEqual(Skin.String(OSDSubtitleButtonSetting),1)">Skin.SetString(OSDSubtitleButtonSetting,0)</value>
-	</variable>
+    <value condition="String.IsEqual(Skin.String(OSDSubtitleButtonSetting),1)">Skin.SetString(OSDSubtitleButtonSetting,2)</value>
+    <value condition="String.IsEqual(Skin.String(OSDSubtitleButtonSetting),2)">Skin.SetString(OSDSubtitleButtonSetting,0)</value>
+    <value>Skin.SetString(OSDSubtitleButtonSetting,1)</value>
+  </variable>
 
 	<variable name="OnDownSettingVar.MovieTV">
 		<value condition="String.IsEqual(Skin.String(OnDownSetting.MovieTV),0)">Scrollbar</value>
@@ -598,13 +602,15 @@
     <value condition="String.IsEqual(Skin.String(LandscapeWidgetSublabelSetting),1)">Full genre</value>
     <value condition="String.IsEqual(Skin.String(LandscapeWidgetSublabelSetting),2)">Studio</value>
     <value condition="String.IsEqual(Skin.String(LandscapeWidgetSublabelSetting),3)">Tagline</value>
+    <value>None</value>
 	</variable>
 
 	<variable name="LandscapeWidgetSublabelToggleVar">
 		<value condition="String.IsEqual(Skin.String(LandscapeWidgetSublabelSetting),0)">Skin.SetString(LandscapeWidgetSublabelSetting,1)</value>
 		<value condition="String.IsEqual(Skin.String(LandscapeWidgetSublabelSetting),1)">Skin.SetString(LandscapeWidgetSublabelSetting,2)</value>
 		<value condition="String.IsEqual(Skin.String(LandscapeWidgetSublabelSetting),2)">Skin.SetString(LandscapeWidgetSublabelSetting,3)</value>
-		<value condition="String.IsEqual(Skin.String(LandscapeWidgetSublabelSetting),3)">Skin.SetString(LandscapeWidgetSublabelSetting,0)</value>
+		<value condition="String.IsEqual(Skin.String(LandscapeWidgetSublabelSetting),3)">Skin.SetString(LandscapeWidgetSublabelSetting,4)</value>
+    <value>Skin.SetString(LandscapeWidgetSublabelSetting,0)</value>
 	</variable>
 
 	<variable name="LandscapeWidgetMainLabel">
