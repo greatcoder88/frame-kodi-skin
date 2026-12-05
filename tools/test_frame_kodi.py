@@ -877,15 +877,9 @@ def run_gui(packages, has_track_picker=True, redesigned=True, polished=True, loa
             trace_library.unlink(missing_ok=True)
 
 
-def main():
+def run_baseline():
     global ARTIFACTS
-    run_gui(ROOT / "dist/frame", hero_progress=False, episode_status=True, recent_search=True,
-            late_subtitles=True, refined_navigation=True, event_subtitle_refresh=True,
-            faster_search_preview=True, settings_batch=True)
-    # CI has a disposable Kodi profile. Recreate it so the older skin is
-    # measured with the same fixtures and without the candidate's caches.
-    if os.environ.get("GITHUB_ACTIONS") != "true":
-        return
+    # Give the historical comparison the same fixtures and a clean Kodi profile.
     with tempfile.TemporaryDirectory(prefix="frame-baseline-") as workspace:
         baseline = Path(workspace)
         subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", BASELINE], cwd=ROOT, check=True)
@@ -898,6 +892,25 @@ def main():
         METRICS.clear()
         run_gui(packages, hero_progress=False, episode_status=True, recent_search=True,
                 late_subtitles=True, refined_navigation=True, event_subtitle_refresh=True)
+
+
+def main():
+    run_gui(ROOT / "dist/frame", hero_progress=False, episode_status=True, recent_search=True,
+            late_subtitles=True, refined_navigation=True, event_subtitle_refresh=True,
+            faster_search_preview=True, settings_batch=True)
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+
+    # The candidate must pass every GUI check above. An older build may fail
+    # those same checks, which makes its timings unavailable without rejecting
+    # an otherwise passing candidate.
+    baseline_failure = ARTIFACTS / "baseline-failure.txt"
+    try:
+        run_baseline()
+    except (AssertionError, OSError, RuntimeError, subprocess.SubprocessError) as error:
+        message = f"Historical Kodi benchmark unavailable: {type(error).__name__}: {error}"
+        baseline_failure.write_text(message + "\n", encoding="utf-8")
+        print(f"::warning::{message}", flush=True)
 
 
 if __name__ == "__main__":
