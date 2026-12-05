@@ -12,6 +12,6 @@ The add-on IDs are `skin.frame` and `script.frame.nimbus`.
 
 ## Building
 
-Run `python tools/build_frame.py` to build and validate both ZIPs. Run `python tools/build_repository.py --base https://greatcoder88.github.io/frame-kodi-skin` to assemble the Kodi feed. GitHub Actions runs the Kodi GUI suite on the built ZIPs before publishing the feed through GitHub Pages. The suite checks navigation, search, settings, and playback, and captures frame timings against Frame 0.1.128. The run artifacts contain screenshots, Kodi logs, and timing data for both builds.
+Install Kodi TexturePacker 20.x to build the skin ZIP. Run `python tools/build_frame.py` to build and validate both ZIPs, or pass `--texture-packer /path/to/TexturePacker` for a custom installation. The builder packs the Frame PNGs into the existing Kodi texture bundle. Run `python tools/build_repository.py --base https://greatcoder88.github.io/frame-kodi-skin` to assemble the Kodi feed. GitHub Actions runs the Kodi GUI suite on the built ZIPs before publishing the feed through GitHub Pages. The suite checks navigation, search, settings, and playback, and captures frame timings against Frame 0.1.128. The run artifacts contain screenshots, Kodi logs, and timing data for both builds.
 
 See [LICENSE.txt](LICENSE.txt) for upstream code and artwork terms.

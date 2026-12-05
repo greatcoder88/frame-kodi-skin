@@ -1,3 +1,8 @@
+Version 0.1.151
+- Pack the Frame textures into Kodi’s texture bundle while retaining the Nimbus textures.
+- Run Home maintenance once when the version, profile or configured trailer key requires it.
+- Remove six unused Frame and Search definitions.
+
 Version 0.1.150
 - Use the common Home widget scroller in Music Videos and remove the 100-position slide animation. Use the shared landscape list for Music Videos when posters are disabled.
 - Respect the Kodi RSS setting at the Home control and only run trailer keymap setup when a key has been captured.

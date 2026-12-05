@@ -292,11 +292,5 @@
     <value condition="$EXP[FrameOSDEndVisible]">Ends at $VAR[FrameOSDEndTime]</value>
   </variable>
 
-	<variable name="FrameOSDSubMicro">
-		<value condition="VideoPlayer.SubtitlesEnabled + !String.IsEmpty(VideoPlayer.SubtitlesLanguage)">[UPPERCASE]$INFO[VideoPlayer.SubtitlesLanguage][/UPPERCASE]</value>
-		<value condition="VideoPlayer.SubtitlesEnabled">ON</value>
-		<value condition="VideoPlayer.HasSubtitles">OFF</value>
-		<value>NONE</value>
-	</variable>
 
 </includes>

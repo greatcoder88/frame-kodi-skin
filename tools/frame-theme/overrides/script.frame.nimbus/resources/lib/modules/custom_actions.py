@@ -328,6 +328,28 @@ def capture_user_key():
     return captured_key
 
 
+def initialize_home(skin_id):
+    """Apply startup, profile and trailer-key changes in one Kodi invocation."""
+    from modules.version_monitor import check_for_profile_change, check_for_update
+
+    home = xbmcgui.Window(10000)
+    profile = xbmc.getInfoLabel("System.ProfileName")
+    profile_changed = home.getProperty("FrameHome.Profile") != profile
+    if profile_changed:
+        check_for_profile_change(skin_id)
+    if xbmc.getCondVisibility("Skin.HasSetting(firsttimerun)"):
+        check_for_update(skin_id)
+
+    key = xbmc.getInfoLabel("Skin.String(CapturedKeyCode)")
+    trailer = xbmc.getInfoLabel("Skin.String(trailerSetting)")
+    if key and (profile_changed or home.getProperty("FrameHome.Key") != key
+                or home.getProperty("FrameHome.Trailer") != trailer):
+        modify_keymap()
+    home.setProperty("FrameHome.Key", key)
+    home.setProperty("FrameHome.Trailer", trailer)
+    home.setProperty("FrameHome.Profile", profile)
+
+
 def modify_keymap():
     keymap_paths = get_all_existing_keymap_paths()
     if not keymap_paths:

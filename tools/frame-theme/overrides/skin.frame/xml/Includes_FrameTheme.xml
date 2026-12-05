@@ -1,46 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <includes>
-  <include name="FrameDetailsActionItems">
-    <itemlayout width="370" height="75">
-      <control type="label">
-        <left>22</left>
-        <width>310</width>
-        <height>66</height>
-        <aligny>center</aligny>
-        <font>FrameTVLabel</font>
-        <textcolor>grey</textcolor>
-        <label>$INFO[ListItem.Label]</label>
-      </control>
-    </itemlayout>
-    <focusedlayout width="370" height="75">
-      <control type="image">
-        <width>328</width>
-        <height>64</height>
-        <texture border="24" colordiffuse="button_focus">masks/focus-long.png</texture>
-        <visible>Control.HasFocus(20000)</visible>
-      </control>
-      <control type="label">
-        <left>22</left>
-        <width>302</width>
-        <height>64</height>
-        <aligny>center</aligny>
-        <font>FrameTVLabel</font>
-        <textcolor>focused_text</textcolor>
-        <label>$INFO[ListItem.Label]</label>
-        <visible>Control.HasFocus(20000)</visible>
-      </control>
-      <control type="label">
-        <left>22</left>
-        <width>302</width>
-        <height>64</height>
-        <aligny>center</aligny>
-        <font>FrameTVLabel</font>
-        <textcolor>unfocused_text</textcolor>
-        <label>$INFO[ListItem.Label]</label>
-        <visible>!Control.HasFocus(20000)</visible>
-      </control>
-    </focusedlayout>
-  </include>
   <variable name="FrameCardArt">
     <value condition="$EXP[isEpisode] + String.IsEqual(Skin.String(Frame.EpisodeCardArtwork),1) + !String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
     <value condition="$EXP[isEpisode] + String.IsEqual(Skin.String(Frame.EpisodeCardArtwork),2) + !String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
@@ -1516,22 +1475,6 @@
     <value condition="String.IsEqual(Container(9000).ListItem.Property(id),custom2)">$INFO[Container(24011).ListItem.Year]</value>
     <value condition="String.IsEqual(Container(9000).ListItem.Property(id),custom3)">$INFO[Container(25011).ListItem.Year]</value>
   </variable>
-  <variable name="FrameFeatureGenre">
-    <value condition="ControlGroup(2000).HasFocus">$INFO[ListItem.Genre,  •  ]</value>
-    <value condition="String.IsEqual(Container(9000).ListItem.Property(id),movies)">$INFO[Container(19011).ListItem.Genre,  •  ]</value>
-    <value condition="String.IsEqual(Container(9000).ListItem.Property(id),tvshows)">$INFO[Container(22011).ListItem.Genre,  •  ]</value>
-    <value condition="String.IsEqual(Container(9000).ListItem.Property(id),custom1)">$INFO[Container(23011).ListItem.Genre,  •  ]</value>
-    <value condition="String.IsEqual(Container(9000).ListItem.Property(id),custom2)">$INFO[Container(24011).ListItem.Genre,  •  ]</value>
-    <value condition="String.IsEqual(Container(9000).ListItem.Property(id),custom3)">$INFO[Container(25011).ListItem.Genre,  •  ]</value>
-  </variable>
-  <variable name="FrameFeatureRuntime">
-    <value condition="ControlGroup(2000).HasFocus">$INFO[ListItem.Duration,  •  ]</value>
-    <value condition="String.IsEqual(Container(9000).ListItem.Property(id),movies)">$INFO[Container(19011).ListItem.Duration,  •  ]</value>
-    <value condition="String.IsEqual(Container(9000).ListItem.Property(id),tvshows)">$INFO[Container(22011).ListItem.Duration,  •  ]</value>
-    <value condition="String.IsEqual(Container(9000).ListItem.Property(id),custom1)">$INFO[Container(23011).ListItem.Duration,  •  ]</value>
-    <value condition="String.IsEqual(Container(9000).ListItem.Property(id),custom2)">$INFO[Container(24011).ListItem.Duration,  •  ]</value>
-    <value condition="String.IsEqual(Container(9000).ListItem.Property(id),custom3)">$INFO[Container(25011).ListItem.Duration,  •  ]</value>
-  </variable>
   <variable name="FrameFeatureGenreRaw">
     <value condition="ControlGroup(2000).HasFocus">$INFO[ListItem.Genre]</value>
     <value condition="String.IsEqual(Container(9000).ListItem.Property(id),movies)">$INFO[Container(19011).ListItem.Genre]</value>
@@ -1582,13 +1525,6 @@
     <value condition="ControlGroup(2000).HasFocus + !String.IsEmpty(ListItem.Label)">$INFO[ListItem.Year]</value>
     <value condition="!String.IsEmpty(Container(19011).ListItem.Label)">$INFO[Container(19011).ListItem.Year]</value>
     <value condition="!String.IsEmpty(Container(19012).ListItem.Label)">$INFO[Container(19012).ListItem.Year]</value>
-  </variable>
-  <variable name="FrameSearchGenre">
-    <value condition="Control.HasFocus(19011)">$INFO[Container(19011).ListItem.Genre,  •  ]</value>
-    <value condition="Control.HasFocus(19012)">$INFO[Container(19012).ListItem.Genre,  •  ]</value>
-    <value condition="ControlGroup(2000).HasFocus + !String.IsEmpty(ListItem.Label)">$INFO[ListItem.Genre,  •  ]</value>
-    <value condition="!String.IsEmpty(Container(19011).ListItem.Label)">$INFO[Container(19011).ListItem.Genre,  •  ]</value>
-    <value condition="!String.IsEmpty(Container(19012).ListItem.Label)">$INFO[Container(19012).ListItem.Genre,  •  ]</value>
   </variable>
   <variable name="FrameSearchGenreRaw">
     <value condition="Control.HasFocus(19011)">$INFO[Container(19011).ListItem.Genre]</value>

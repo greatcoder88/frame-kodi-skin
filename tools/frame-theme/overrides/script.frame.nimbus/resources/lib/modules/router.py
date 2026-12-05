@@ -20,6 +20,11 @@ def routing():
 
         return refresh_subtitles()
 
+    if mode == "initialize_home":
+        from modules.custom_actions import initialize_home
+
+        return initialize_home(_get("skin_id"))
+
     if mode == "check_for_update":
         from modules.version_monitor import check_for_update
 

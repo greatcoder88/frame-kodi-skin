@@ -958,9 +958,9 @@
   </include>
   <include name="NimbusSkinStringsInitialization">
     <onload condition="!Skin.HasSetting(firsttimerun)">ActivateWindow(11112)</onload>
-    <onload condition="Skin.HasSetting(firsttimerun)">RunScript(script.frame.nimbus,mode=check_for_update&amp;skin_id=skin.frame)</onload>
-    <onload>RunScript(script.frame.nimbus,mode=check_for_profile_change&amp;skin_id=skin.frame)</onload>
-    <onload condition="!String.IsEmpty(Skin.String(CapturedKeyCode))">RunScript(script.frame.nimbus,mode=modify_keymap)</onload>
+    <onload condition="!String.IsEqual(Window(Home).Property(FrameHome.Profile),System.ProfileName) |
+      [Skin.HasSetting(firsttimerun) + !String.IsEqual(Window(Home).Property(skin.frame.installed_version),System.AddonVersion(skin.frame))] |
+      [!String.IsEmpty(Skin.String(CapturedKeyCode)) + [!String.IsEqual(Window(Home).Property(FrameHome.Key),Skin.String(CapturedKeyCode)) | !String.IsEqual(Window(Home).Property(FrameHome.Trailer),Skin.String(trailerSetting))]]">RunScript(script.frame.nimbus,mode=initialize_home&amp;skin_id=skin.frame)</onload>
     <onload condition="!String.IsEmpty(Skin.String(TrailerPlaying))">Skin.Reset(TrailerPlaying)</onload>
     <onload condition="String.IsEmpty(Skin.String(BlurRadius))">Skin.SetString(BlurRadius,30)</onload>
     <onload condition="String.IsEmpty(Skin.String(BlurSaturation))">Skin.SetString(BlurSaturation,1.5)</onload>

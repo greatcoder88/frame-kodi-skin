@@ -24,8 +24,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Build and validate Frame packages
-        run: python tools/build_frame.py
       - name: Install Kodi GUI test runtime
         run: |
           for source in /etc/apt/sources.list.d/*; do
@@ -34,11 +32,13 @@ jobs:
             fi
           done
           sudo apt-get update -o Acquire::Retries=3
-          sudo apt-get install -y flatpak xvfb imagemagick ffmpeg
+          sudo apt-get install -y flatpak xvfb imagemagick ffmpeg kodi-tools-texturepacker
           flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           flatpak remote-add --user --if-not-exists flathub-beta https://dl.flathub.org/beta-repo/flathub-beta.flatpakrepo
           flatpak install --user --noninteractive -y flathub org.freedesktop.Platform//26.08
           flatpak install --user --noninteractive -y flathub-beta tv.kodi.Kodi//beta
+      - name: Build and validate Frame packages
+        run: python tools/build_frame.py
       - name: Test Frame in Kodi and profile against 0.1.128
         run: |
           mkdir -p artifacts/frame-gui

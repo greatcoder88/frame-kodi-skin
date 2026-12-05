@@ -12,13 +12,14 @@ from nimbus_source import (
     extract_archive, fetch_archive, patch_nimbus_timer_start_conditions, write_deterministic_zip,
 )
 from frame_theme import apply_theme
+from frame_textures import pack_frame_textures
 
 
 ROOT = Path(__file__).resolve().parents[1]
 THEME_SOURCE = ROOT / "tools/frame-theme/Includes_FrameTheme.xml"
 SKIN_ID = "skin.frame"
-SKIN_VERSION = "0.1.150"
-HELPER_VERSION = "0.0.73"
+SKIN_VERSION = "0.1.151"
+HELPER_VERSION = "0.0.74"
 HELPER_ID = "script.frame.nimbus"
 ADDONS = (
     ("ivarbrandt/skin.nimbus", "8b5071b8cd0db3a8e813eb00e9a821d3efad2454", SKIN_ID, "Frame"),
@@ -39,9 +40,8 @@ def patch_menu_recovery(path):
         for name, _, _ in default_xmls.values()
     )
     if missing or (property_version and property_version != installed_version):
-        set_installed_version(skin_id, installed_version)
         remake_all_cpaths(silent=True)
-    elif not property_version:
+    if property_version != installed_version:
         set_installed_version(skin_id, installed_version)
 ''' + source[end:]
     compile(source, str(path), "exec")
@@ -284,7 +284,7 @@ def prepare_skin_distribution(root):
     flix.write_bytes(updated)
 
 
-def package_addon(archive, root, output, addon_id, name):
+def package_addon(archive, root, output, addon_id, name, texture_packer=None):
     extract_archive(archive, root)
     manifest_path = root / "addon.xml"
     upstream_name = ET.parse(manifest_path).getroot().attrib["name"].encode()
@@ -348,6 +348,7 @@ def package_addon(archive, root, output, addon_id, name):
     apply_package_overrides(root, addon_id)
     if addon_id == SKIN_ID:
         prepare_skin_distribution(root)
+        pack_frame_textures(root / "media", texture_packer)
 
     destination = output / f"{addon_id}-{manifest.attrib['version']}.zip"
     write_deterministic_zip(root, destination)
@@ -361,12 +362,13 @@ def package_addon(archive, root, output, addon_id, name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "dist" / "frame")
+    parser.add_argument("--texture-packer", help="Path to a TexturePacker that emits XBTF v2")
     args = parser.parse_args()
 
     with tempfile.TemporaryDirectory(prefix="frame-build-") as workspace:
         for repository, commit, addon_id, name in ADDONS:
             source = fetch_archive(repository, commit)
-            path = package_addon(source, Path(workspace) / addon_id, args.output, addon_id, name)
+            path = package_addon(source, Path(workspace) / addon_id, args.output, addon_id, name, args.texture_packer)
             print(f"Built and verified {path}", flush=True)
 
 

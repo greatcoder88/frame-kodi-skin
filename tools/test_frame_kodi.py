@@ -332,6 +332,12 @@ def verify_home(has_track_picker, redesigned, polished, loading_marker, check_la
     wait_for("Nimbus welcome opens after keeping Frame", lambda: window_id() == 11112)
     press("select")
 
+    if settings_batch:
+        rpc("Files.GetDirectory", directory="plugin://plugin.video.pov/?action=check_skin_textures", media="files")
+        texture_check = "Window(Home).Property(FrameTest.bundleTextures)"
+        assert rpc("XBMC.GetInfoLabels", labels=[texture_check])[texture_check] == "ok"
+        print("PASS: Kodi resolves the packed Frame textures and existing subtitle icons", flush=True)
+
     settings = PROFILE / "addons/skin.frame/xml/script-nimbus-widget_movies.xml"
     setup_confirmation_dismissed = False
     def populated_home():

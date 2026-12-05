@@ -5,6 +5,7 @@ import sys
 from time import sleep
 from urllib.parse import parse_qs
 
+import xbmc
 import xbmcaddon
 import xbmcgui
 import xbmcplugin
@@ -80,6 +81,16 @@ def main():
     handle = int(sys.argv[1])
     query = parse_qs(sys.argv[2].lstrip("?")) if len(sys.argv) > 2 else {}
     action = query.get("action", [""])[-1]
+    if action == "check_skin_textures":
+        paths = (
+            "frame/sidebar-panel.png", "frame/focus-poster.png", "frame/playback-dock.png",
+            "frame/track-panel-4.png", "frame/badge-pill-dv.png",
+            "windows/subtitles/icon_close_caption.png", "windows/subtitles/icon_sync.png",
+        )
+        missing = [path for path in paths if not xbmc.skinHasImage(path)]
+        xbmcgui.Window(10000).setProperty("FrameTest.bundleTextures", ", ".join(missing) or "ok")
+        xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+        return
     if action == "reload_frame_without_version":
         xbmcgui.Window(10000).clearProperty("skin.frame.installed_version")
         xbmc.executebuiltin("AlarmClock(FrameTestReload,ReloadSkin(),00:00:01,silent)")
